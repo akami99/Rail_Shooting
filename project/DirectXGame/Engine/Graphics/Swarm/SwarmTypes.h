@@ -12,6 +12,29 @@ enum class DroneState : uint32_t {
     Returning = 4  // 帰還 (カバーされて本隊アンカーへ帰還中)
 };
 
+// 突撃グループの編隊・螺旋回転パラメータ
+struct ChargeFormationSettings {
+    float orbitSpeed = 3.6f;          // 螺旋周回速度 (rad/s)
+    float spiralTwist = 0.8f;         // 前後位置に応じた螺旋ねじれ (rad/m)
+
+    // 3機編成 (リーダー中心 + 左右2機)
+    float radius3 = 1.25f;            // 左右2機の中心からの距離 (1まわり外)
+
+    // 10機編成 (リーダー中心 + 前方1機 + ずらし四方4機 + 四方4機)
+    float frontOffset10 = 1.55f;      // 進行方向前方1機の前方距離
+    float innerRadius10 = 1.25f;      // 前方と四方の間 4機の距離 (1まわり外)
+    float innerFront10 = 0.80f;       // 同4機の前方オフセット
+    float outerRadius10 = 2.35f;      // 四方4機の距離 (2まわり外)
+    float outerFront10 = 0.0f;        // 同4機の前後オフセット
+
+    // 最終攻撃時 (リーダー中心 + 四方4機 + 残り前方配置)
+    float finalQuadRadius = 2.10f;    // 四方4機の距離
+    float finalQuadFront = 0.0f;      // 四方4機の前後オフセット
+    float finalFrontStart = 1.10f;    // 残り前方機体の開始前方オフセット
+    float finalFrontStepZ = 0.42f;    // 残り前方機体の前後間隔
+    float finalFrontRadius = 1.00f;   // 残り前方機体の螺旋半径
+};
+
 // GPU/CPU 共通構造体 (48 bytes, 16バイト境界アライメント)
 struct DroneData {
     Vector3 position;           // 位置 (12 bytes)

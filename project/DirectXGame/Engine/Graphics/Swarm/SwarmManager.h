@@ -35,8 +35,11 @@ public:
     struct ChargeGroup {
         std::vector<uint32_t> droneIndices;
         std::vector<Vector3> localOffsets;
+        std::vector<bool> orbitableFlags;
+        uint32_t leaderIndex = 0; // グループリーダー（爆発実行機）
         Vector3 centerPos = { 0.0f, 0.0f, 0.0f };
         Vector3 velocity = { 0.0f, 0.0f, 0.0f };
+        float orbitTimer = 0.0f;
         float speed = 6.0f;
         float hitRadius = 2.2f;
         int hp = 1;
@@ -160,6 +163,16 @@ public:
     void SetCrashBounciness(float bounciness) { crashBounciness_ = bounciness; }
     float GetCrashPushStrength() const { return crashPushStrength_; }
     void SetCrashPushStrength(float strength) { crashPushStrength_ = strength; }
+    // 突撃グループ編隊・螺旋設定の取得/設定とスロット座標計算（実戦・エディタ共有）
+    const Swarm::ChargeFormationSettings& GetChargeFormationSettings() const { return formationSettings_; }
+    void SetChargeFormationSettings(const Swarm::ChargeFormationSettings& settings) { formationSettings_ = settings; }
+    void ComputeChargeFormationSlots(size_t count, bool isFinalGroup,
+                                     std::vector<Vector3>& outLocalSlots,
+                                     std::vector<bool>& outOrbitable) const;
+    static Vector3 EvaluateFormationOffset(const Vector3& localSlot, bool orbitable,
+                                           float orbitTimer, float orbitSpeed, float spiralTwist,
+                                           const Vector3& right, const Vector3& up, const Vector3& forward);
+
     const std::vector<Swarm::DroneData>& GetDronesData() const { return dronesShadow_; }
     uint32_t GetAliveDroneCount() const;
 
@@ -239,6 +252,7 @@ private:
 
     // シミュレーション設定値
     Swarm::SwarmGlobalConstants settings_{};
+    Swarm::ChargeFormationSettings formationSettings_{};
 
     // リスポーン制限
     uint32_t maxRespawnCount_ = 200;

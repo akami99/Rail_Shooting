@@ -56,6 +56,7 @@ public:
     // 描画
     void DrawAmmoAndWeaponUI();
     void DrawDropEffects();
+    void ClearDropEffects();
     void DrawCrosshair();
 
     // 状態取得・設定
@@ -92,6 +93,8 @@ private:
         float timer = 0.0f;
         std::unique_ptr<Sprite> sprite;
         bool isVisible = false;
+        Vector2 absorbStartScreenPos = { 0.0f, 0.0f };
+        bool hasAbsorbStartPos = false;
     };
 
     // プレイヤー・無敵・カバー状態

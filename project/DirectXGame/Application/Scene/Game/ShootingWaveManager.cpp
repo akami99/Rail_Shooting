@@ -1622,4 +1622,77 @@ bool ShootingWaveManager::UpdateSwarmCollisionDebugImGui(float& outDroneScale, f
   }
   return true;
 }
+
+bool ShootingWaveManager::UpdateSwarmFormationDebugImGui(int& ioFormationMode, int& ioFinalCount, float& outDroneScale) {
+  if (!swarmManager_) return false;
+  outDroneScale = swarmManager_->GetDroneScale();
+
+  const char* modeNames[] = { "3-Drone (3機編成)", "10-Drone (10機編成)", "Final Attack (最終攻撃時)" };
+  ImGui::Combo("Formation Type", &ioFormationMode, modeNames, IM_ARRAYSIZE(modeNames));
+  if (ioFormationMode == 2) {
+    ImGui::SliderInt("Final Drone Count", &ioFinalCount, 1, 15);
+  }
+
+  Swarm::ChargeFormationSettings fs = swarmManager_->GetChargeFormationSettings();
+  bool changed = false;
+
+  ImGui::Separator();
+  ImGui::Text("Spiral Orbit Params");
+  changed |= ImGui::SliderFloat("Orbit Speed (rad/s)", &fs.orbitSpeed, 0.0f, 12.0f, "%.2f");
+  changed |= ImGui::SliderFloat("Spiral Twist (rad/m)", &fs.spiralTwist, -3.0f, 3.0f, "%.2f");
+
+  ImGui::Separator();
+  if (ioFormationMode == 0) {
+    ImGui::Text("3-Drone Params");
+    changed |= ImGui::SliderFloat("Side Radius (1x)", &fs.radius3, 0.3f, 4.0f, "%.2f m");
+  } else if (ioFormationMode == 1) {
+    ImGui::Text("10-Drone Params");
+    changed |= ImGui::SliderFloat("Front 1 Offset Z", &fs.frontOffset10, 0.0f, 4.0f, "%.2f m");
+    changed |= ImGui::SliderFloat("Inner Quad Radius (1x)", &fs.innerRadius10, 0.3f, 4.0f, "%.2f m");
+    changed |= ImGui::SliderFloat("Inner Quad Front Z", &fs.innerFront10, -2.0f, 3.0f, "%.2f m");
+    changed |= ImGui::SliderFloat("Outer Quad Radius (2x)", &fs.outerRadius10, 0.5f, 6.0f, "%.2f m");
+    changed |= ImGui::SliderFloat("Outer Quad Front Z", &fs.outerFront10, -2.0f, 3.0f, "%.2f m");
+  } else {
+    ImGui::Text("Final Attack Params");
+    changed |= ImGui::SliderFloat("Quad Radius", &fs.finalQuadRadius, 0.5f, 6.0f, "%.2f m");
+    changed |= ImGui::SliderFloat("Quad Front Z", &fs.finalQuadFront, -2.0f, 3.0f, "%.2f m");
+    changed |= ImGui::SliderFloat("Front Start Z", &fs.finalFrontStart, 0.2f, 4.0f, "%.2f m");
+    changed |= ImGui::SliderFloat("Front Step Z", &fs.finalFrontStepZ, 0.1f, 1.5f, "%.2f m");
+    changed |= ImGui::SliderFloat("Front Spiral Radius", &fs.finalFrontRadius, 0.0f, 3.5f, "%.2f m");
+  }
+
+  ImGui::Separator();
+  if (ImGui::Button("Reset Formation Defaults")) {
+    fs = Swarm::ChargeFormationSettings{};
+    changed = true;
+  }
+
+  if (changed) {
+    swarmManager_->SetChargeFormationSettings(fs);
+  }
+  return true;
+}
+
+bool ShootingWaveManager::ComputeSwarmFormationPreviewOffsets(
+    int formationMode, int finalCount, float orbitTimer,
+    const Vector3& right, const Vector3& up, const Vector3& forward,
+    std::vector<Vector3>& outOffsets, std::vector<bool>& outOrbitable) const {
+  if (!swarmManager_) return false;
+  size_t count = (formationMode == 0) ? 3 : ((formationMode == 1) ? 10 : static_cast<size_t>((std::clamp)(finalCount, 1, 15)));
+  bool isFinal = (formationMode == 2);
+
+  std::vector<Vector3> localSlots;
+  swarmManager_->ComputeChargeFormationSlots(count, isFinal, localSlots, outOrbitable);
+  const auto& fs = swarmManager_->GetChargeFormationSettings();
+
+  outOffsets.resize(count);
+  for (size_t i = 0; i < count; ++i) {
+    outOffsets[i] = SwarmManager::EvaluateFormationOffset(
+        localSlots[i], outOrbitable[i],
+        orbitTimer, fs.orbitSpeed, fs.spiralTwist,
+        right, up, forward
+    );
+  }
+  return true;
+}
 #endif // USE_IMGUI

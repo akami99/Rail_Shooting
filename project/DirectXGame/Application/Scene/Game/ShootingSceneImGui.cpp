@@ -76,6 +76,13 @@ void ShootingScene::UpdateImGui_GlobalSettings() {
       playerController_->UpdateGlobalDebugImGui();
     }
     ImGui::Checkbox("Debug Pause", &isDebugPaused_);
+    if (ImGui::Checkbox("Swarm Collision Debug (O)", &isSwarmCollisionDebug_)) {
+      if (isSwarmCollisionDebug_) isSwarmFormationDebug_ = false;
+    }
+    ImGui::SameLine();
+    if (ImGui::Checkbox("Swarm Formation Editor (P)", &isSwarmFormationDebug_)) {
+      if (isSwarmFormationDebug_) isSwarmCollisionDebug_ = false;
+    }
     ImGui::Separator();
 
     if (!sectionProgresses_.empty()) {
@@ -114,6 +121,9 @@ void ShootingScene::UpdateImGui_GlobalSettings() {
         railManager_->SetProgress(railManager_->GetMaxProgress());
         railManager_->SetMovementPaused(false);
         phase_ = Phase::SwarmBattle;
+        if (playerController_) {
+          playerController_->ClearDropEffects();
+        }
         if (waveManager_) {
           waveManager_->JumpToBossBattle(basePos, baseYaw);
         }
@@ -477,6 +487,81 @@ void ShootingScene::UpdateImGui_SwarmCollisionDebug() {
           debugCollisionSphereObj2_->SetRotation({ 0.0f, 0.0f, 0.0f });
           debugCollisionSphereObj2_->SetScale({ colRadius, colRadius, colRadius });
           debugCollisionSphereObj2_->Update(mainViewIndex_, camera_.get());
+        }
+      }
+    }
+  }
+  ImGui::End();
+}
+
+void ShootingScene::UpdateImGui_SwarmFormationDebug() {
+  ImGui::SetNextWindowPos(ImVec2(240.0f, 10.0f), ImGuiCond_Once);
+  ImGui::SetNextWindowSize(ImVec2(410.0f, 520.0f), ImGuiCond_Once);
+  if (ImGui::Begin("Swarm Formation Editor (P: Exit)")) {
+    ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.5f, 1.0f), "Mode Active: Game Paused (Press 'P' to resume)");
+    ImGui::Separator();
+
+    ImGui::SliderFloat("Preview Distance", &debugFormationDist_, 3.0f, 25.0f, "%.2f m");
+    ImGui::SliderFloat("Preview Yaw", &debugFormationYaw_, -3.14159f, 3.14159f, "%.2f rad");
+    ImGui::SliderFloat("Preview Pitch", &debugFormationPitch_, -1.2f, 1.2f, "%.2f rad");
+    ImGui::Checkbox("Animate Spiral", &debugFormationAnimate_);
+    ImGui::SameLine();
+    ImGui::Checkbox("Show Leader Sphere", &debugFormationShowLeaderSphere_);
+    if (debugFormationAnimate_) {
+      debugFormationOrbitTimer_ += ApplicationConfig::kDeltaTime;
+    } else {
+      ImGui::SliderFloat("Orbit Time", &debugFormationOrbitTimer_, 0.0f, 10.0f, "%.2f s");
+    }
+    ImGui::Separator();
+
+    float droneScale = 0.32f;
+    if (waveManager_ && waveManager_->UpdateSwarmFormationDebugImGui(debugFormationMode_, debugFormationFinalCount_, droneScale)) {
+      Vector3 camPos = camera_->GetTranslate();
+      Vector3 camRot = camera_->GetRotate();
+      Vector3 camForward = {
+        std::cos(camRot.x) * std::sin(camRot.y),
+        -std::sin(camRot.x),
+        std::cos(camRot.x) * std::cos(camRot.y)
+      };
+      Vector3 anchorPos = Add(camPos, Multiply(debugFormationDist_, camForward));
+
+      // デフォルト(Yaw=0, Pitch=0)でカメラ方向(=プレイヤー)へ向かって突撃してくる向き
+      float targetYaw = camRot.y + 3.14159265359f + debugFormationYaw_;
+      float targetPitch = -camRot.x + debugFormationPitch_;
+      Vector3 groupForward = Normalize({
+        std::cos(targetPitch) * std::sin(targetYaw),
+        -std::sin(targetPitch),
+        std::cos(targetPitch) * std::cos(targetYaw)
+      });
+      Vector3 worldUp = { 0.0f, 1.0f, 0.0f };
+      Vector3 groupRight = Cross(worldUp, groupForward);
+      if (Length(groupRight) < 0.001f) {
+        groupRight = { 1.0f, 0.0f, 0.0f };
+      } else {
+        groupRight = Normalize(groupRight);
+      }
+      Vector3 groupUp = Normalize(Cross(groupForward, groupRight));
+
+      std::vector<Vector3> offsets;
+      std::vector<bool> orbitable;
+      if (waveManager_->ComputeSwarmFormationPreviewOffsets(
+              debugFormationMode_, debugFormationFinalCount_, debugFormationOrbitTimer_,
+              groupRight, groupUp, groupForward, offsets, orbitable)) {
+        size_t count = (std::min)(offsets.size(), debugFormationDroneObjs_.size());
+        for (size_t i = 0; i < count; ++i) {
+          if (debugFormationDroneObjs_[i]) {
+            debugFormationDroneObjs_[i]->SetTranslate(Add(anchorPos, offsets[i]));
+            debugFormationDroneObjs_[i]->SetRotation({ targetPitch, targetYaw, 0.0f });
+            debugFormationDroneObjs_[i]->SetScale({ droneScale, droneScale, droneScale });
+            debugFormationDroneObjs_[i]->Update(mainViewIndex_, camera_.get());
+          }
+        }
+        if (debugFormationShowLeaderSphere_ && debugCollisionSphereObj_) {
+          float leaderRadius = (std::max)(0.45f, droneScale * 1.5f);
+          debugCollisionSphereObj_->SetTranslate(anchorPos);
+          debugCollisionSphereObj_->SetRotation({ 0.0f, 0.0f, 0.0f });
+          debugCollisionSphereObj_->SetScale({ leaderRadius, leaderRadius, leaderRadius });
+          debugCollisionSphereObj_->Update(mainViewIndex_, camera_.get());
         }
       }
     }

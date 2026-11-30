@@ -730,11 +730,138 @@ void SwarmManager::UpdateBossEntrance(float deltaTime, const Vector3& anchorPos,
     *mappedConstants_ = settings_;
 }
 
+void SwarmManager::ComputeChargeFormationSlots(size_t count, bool isFinalGroup,
+                                               std::vector<Vector3>& outLocalSlots,
+                                               std::vector<bool>& outOrbitable) const {
+    outLocalSlots.assign(count, { 0.0f, 0.0f, 0.0f });
+    outOrbitable.assign(count, false);
+    if (count == 0) return;
+
+    constexpr float kTwoPi = 6.28318530718f;
+    constexpr float kHalfPi = 1.57079632679f;
+    constexpr float kQuarterPi = 0.78539816339f;
+    constexpr float kGoldenAngle = 2.39996322973f;
+
+    // 0番目は常にグループリーダー（爆発実行機）：中心に配置し非回転
+    outLocalSlots[0] = { 0.0f, 0.0f, 0.0f };
+    outOrbitable[0] = false;
+    if (count == 1) return;
+
+    if (isFinalGroup) {
+        // 最終攻撃時：リーダー中心 + 四方に4機配備 + 残り機体分前方に配置
+        size_t quadCount = (std::min)(static_cast<size_t>(4), count - 1);
+        for (size_t k = 0; k < quadCount; ++k) {
+            float angle = static_cast<float>(k) * kHalfPi;
+            outLocalSlots[1 + k] = {
+                std::cos(angle) * formationSettings_.finalQuadRadius,
+                std::sin(angle) * formationSettings_.finalQuadRadius,
+                formationSettings_.finalQuadFront
+            };
+            outOrbitable[1 + k] = true;
+        }
+        for (size_t i = 1 + quadCount; i < count; ++i) {
+            size_t frontIdx = i - (1 + quadCount);
+            float angle = static_cast<float>(frontIdx) * kGoldenAngle;
+            float z = formationSettings_.finalFrontStart + static_cast<float>(frontIdx) * formationSettings_.finalFrontStepZ;
+            outLocalSlots[i] = {
+                std::cos(angle) * formationSettings_.finalFrontRadius,
+                std::sin(angle) * formationSettings_.finalFrontRadius,
+                z
+            };
+            outOrbitable[i] = true;
+        }
+        return;
+    }
+
+    if (count <= 4) {
+        // 3機編成（および4機以下の少人数）：リーダー中心 + 左右に計2機（端数は等間隔）
+        size_t wingCount = count - 1;
+        for (size_t k = 0; k < wingCount; ++k) {
+            float angle = (wingCount == 2)
+                ? (k == 0 ? 0.0f : 3.14159265359f)
+                : (static_cast<float>(k) * (kTwoPi / static_cast<float>(wingCount)));
+            outLocalSlots[1 + k] = {
+                std::cos(angle) * formationSettings_.radius3,
+                std::sin(angle) * formationSettings_.radius3,
+                0.0f
+            };
+            outOrbitable[1 + k] = true;
+        }
+        return;
+    }
+
+    // 10機編成（および5機以上）：リーダー中心 + 前方1機 + ずらし四方4機(1まわり外) + 四方4機(2まわり外)
+    outLocalSlots[1] = { 0.0f, 0.0f, formationSettings_.frontOffset10 };
+    outOrbitable[1] = false; // 進行方向前方の1機も中心軸上
+
+    size_t innerCount = (std::min)(static_cast<size_t>(4), count - 2);
+    for (size_t k = 0; k < innerCount; ++k) {
+        float angle = kQuarterPi + static_cast<float>(k) * kHalfPi;
+        outLocalSlots[2 + k] = {
+            std::cos(angle) * formationSettings_.innerRadius10,
+            std::sin(angle) * formationSettings_.innerRadius10,
+            formationSettings_.innerFront10
+        };
+        outOrbitable[2 + k] = true;
+    }
+
+    if (count > 6) {
+        size_t outerCount = (std::min)(static_cast<size_t>(4), count - 6);
+        for (size_t k = 0; k < outerCount; ++k) {
+            float angle = static_cast<float>(k) * kHalfPi;
+            outLocalSlots[6 + k] = {
+                std::cos(angle) * formationSettings_.outerRadius10,
+                std::sin(angle) * formationSettings_.outerRadius10,
+                formationSettings_.outerFront10
+            };
+            outOrbitable[6 + k] = true;
+        }
+    }
+
+    // 11機以上の端数フォールバック
+    if (count > 10) {
+        size_t extraCount = count - 10;
+        float extraRadius = formationSettings_.outerRadius10 * 1.25f;
+        for (size_t k = 0; k < extraCount; ++k) {
+            float angle = static_cast<float>(k) * (kTwoPi / static_cast<float>(extraCount));
+            outLocalSlots[10 + k] = {
+                std::cos(angle) * extraRadius,
+                std::sin(angle) * extraRadius,
+                formationSettings_.outerFront10 - 0.5f
+            };
+            outOrbitable[10 + k] = true;
+        }
+    }
+}
+
+Vector3 SwarmManager::EvaluateFormationOffset(const Vector3& localSlot, bool orbitable,
+                                              float orbitTimer, float orbitSpeed, float spiralTwist,
+                                              const Vector3& right, const Vector3& up, const Vector3& forward) {
+    float lx = localSlot.x;
+    float ly = localSlot.y;
+    float lz = localSlot.z;
+    if (orbitable) {
+        float angle = orbitTimer * orbitSpeed + lz * spiralTwist;
+        float c = std::cos(angle);
+        float s = std::sin(angle);
+        float rx = lx * c - ly * s;
+        float ry = lx * s + ly * c;
+        lx = rx;
+        ly = ry;
+    }
+    return MathUtils::Add(
+        MathUtils::Multiply(lx, right),
+        MathUtils::Add(MathUtils::Multiply(ly, up), MathUtils::Multiply(lz, forward))
+    );
+}
+
 void SwarmManager::CreateChargeGroup(const std::vector<uint32_t>& indices, bool isFinalGroup, const Vector3& playerPos) {
     if (indices.empty()) return;
 
     ChargeGroup group;
     group.droneIndices = indices;
+    group.leaderIndex = indices[0];
+    group.orbitTimer = 0.0f;
     group.isFinalGroup = isFinalGroup;
     group.maxHp = static_cast<int>(indices.size());
     group.hp = group.maxHp;
@@ -743,7 +870,6 @@ void SwarmManager::CreateChargeGroup(const std::vector<uint32_t>& indices, bool 
     group.isHpGaugeVisible = true;
 
     Vector3 forward = { std::sin(bossBaseYaw_), 0.0f, std::cos(bossBaseYaw_) };
-    Vector3 right = { std::cos(bossBaseYaw_), 0.0f, -std::sin(bossBaseYaw_) };
     Vector3 up = { 0.0f, 1.0f, 0.0f };
 
     // グループ中心の算出
@@ -769,34 +895,11 @@ void SwarmManager::CreateChargeGroup(const std::vector<uint32_t>& indices, bool 
     } else {
         // 第二形態の突撃グループ（3機ならやや速め、10機なら中速）
         group.speed = (indices.size() <= 4) ? 6.8f : 4.8f;
-        group.hitRadius = (indices.size() <= 4) ? 2.0f : 2.5f;
+        group.hitRadius = (indices.size() <= 4) ? 2.0f : 2.6f;
     }
 
-    // 小さめにまとめた編隊オフセットを生成
-    float clusterRadius = isFinalGroup ? 1.5f : ((indices.size() <= 4) ? 0.9f : 1.3f);
-    group.localOffsets.resize(indices.size());
-    for (size_t i = 0; i < indices.size(); ++i) {
-        if (indices.size() == 1) {
-            group.localOffsets[i] = { 0.0f, 0.0f, 0.0f };
-        } else {
-            // フィボナッチ球面配置で小さな塊に密集させる
-            float fi = static_cast<float>(i);
-            float fn = static_cast<float>(indices.size());
-            float y = 1.0f - (fi / (fn - 1.0f)) * 2.0f;
-            float r = std::sqrt((std::max)(0.0f, 1.0f - y * y));
-            float theta = fi * 2.3999632f; // 黄金角
-            float rad = clusterRadius * (0.55f + 0.45f * ((i % 2 == 0) ? 1.0f : 0.7f));
-            Vector3 local = {
-                std::cos(theta) * r * rad,
-                y * rad * 0.8f,
-                std::sin(theta) * r * rad
-            };
-            group.localOffsets[i] = MathUtils::Add(
-                MathUtils::Multiply(local.x, right),
-                MathUtils::Add(MathUtils::Multiply(local.y, up), MathUtils::Multiply(local.z, forward))
-            );
-        }
-    }
+    // 編隊フォーメーションスロットを生成（中心以外は螺旋回転対象）
+    ComputeChargeFormationSlots(indices.size(), isFinalGroup, group.localOffsets, group.orbitableFlags);
 
     // 頭上HPゲージスプライトの初期化
     group.hpBgSprite = std::make_unique<Sprite>();
@@ -1098,29 +1201,44 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
 
         group.velocity = MathUtils::Multiply(group.speed, dirToPlayer);
         group.centerPos = MathUtils::Add(group.centerPos, MathUtils::Multiply(deltaTime, group.velocity));
+        group.orbitTimer += deltaTime;
 
         // プレイヤーに到達したらダメージ判定
         if (distToPlayer < 2.3f) {
             frameEvents_.selfDestructPositions.push_back(group.centerPos);
 
             if (isPlayerCovering) {
-                // カバー時：爆発・自傷あり、プレイヤー爆風ダメージ3、ボスの体力と数を1減らし、残りを帰還状態にする
+                // カバー時：爆発・自傷あり、プレイヤー爆風ダメージ3、リーダー(爆発実行機)を1機撃破し、残りを上方向から本隊へ帰還させる
                 frameEvents_.playerGroupBlastHits += 1;
 
-                bool sacrificedOne = false;
+                uint32_t sacrificeIdx = group.leaderIndex;
+                bool hasSacrificeTarget = (sacrificeIdx < droneCount_ && dronesShadow_[sacrificeIdx].hp > 0.0f && dronesShadow_[sacrificeIdx].state != 2);
+                if (!hasSacrificeTarget) {
+                    for (uint32_t dIdx : group.droneIndices) {
+                        if (dronesShadow_[dIdx].hp > 0.0f && dronesShadow_[dIdx].state != 2) {
+                            sacrificeIdx = dIdx;
+                            hasSacrificeTarget = true;
+                            break;
+                        }
+                    }
+                }
+
                 uint32_t remainingAliveInGroup = 0;
                 for (size_t i = 0; i < group.droneIndices.size(); ++i) {
                     uint32_t dIdx = group.droneIndices[i];
                     auto& d = dronesShadow_[dIdx];
                     if (d.hp > 0.0f && d.state != 2) {
-                        if (!sacrificedOne) {
+                        if (hasSacrificeTarget && dIdx == sacrificeIdx) {
                             d.hp = 0.0f;
-                            d.state = 2; // Dead (1機分だけ撃破・ボス体力1減)
-                            sacrificedOne = true;
+                            d.state = 2; // Dead (爆発実行機1機分だけ撃破・ボス体力1減)
                         } else {
-                            d.state = 4; // Returning (帰還状態)
+                            d.state = 4; // Returning (上方向へ抜けて本隊アンカーへ帰還)
                             d.stateTimer = 0.0f;
-                            d.velocity = MathUtils::Add(MathUtils::Multiply(8.0f, forward), { 0.0f, 9.0f, 0.0f });
+                            float spreadX = (static_cast<float>(i % 3) - 1.0f) * 2.0f;
+                            d.velocity = MathUtils::Add(
+                                MathUtils::Multiply(6.5f, forward),
+                                MathUtils::Add(MathUtils::Multiply(15.0f, up), MathUtils::Multiply(spreadX, right))
+                            );
                             remainingAliveInGroup++;
                         }
                     }
@@ -1139,13 +1257,18 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
                 frameEvents_.playerDirectHits += 1;
 
                 if (group.isFinalGroup) {
-                    // 最終15機グループは通常被弾時も正面奥へワープさせず、帰還状態にして本隊アンカーへ戻す
-                    for (uint32_t dIdx : group.droneIndices) {
+                    // 最終15機グループは通常被弾時も正面奥へワープさせず、上方向から本隊アンカーへ戻す
+                    for (size_t i = 0; i < group.droneIndices.size(); ++i) {
+                        uint32_t dIdx = group.droneIndices[i];
                         auto& d = dronesShadow_[dIdx];
                         if (d.hp > 0.0f && d.state != 2) {
                             d.state = 4; // Returning
                             d.stateTimer = 0.0f;
-                            d.velocity = MathUtils::Add(MathUtils::Multiply(8.0f, forward), { 0.0f, 9.0f, 0.0f });
+                            float spreadX = (static_cast<float>(i % 3) - 1.0f) * 2.0f;
+                            d.velocity = MathUtils::Add(
+                                MathUtils::Multiply(6.5f, forward),
+                                MathUtils::Add(MathUtils::Multiply(15.0f, up), MathUtils::Multiply(spreadX, right))
+                            );
                         }
                     }
                     group.isDead = true;
@@ -1164,21 +1287,31 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
             }
         }
 
-        // グループ内の各ドローンを小さな塊に維持して移動
-        float wobblePhase = bossMoveTimer_ * 4.0f;
+        // グループ進行方向を軸にした正規直交基底を構築し、リーダー以外は移動アンカーの周囲を螺旋状に周回追従
+        Vector3 groupForward = dirToPlayer;
+        Vector3 groupRight = MathUtils::Cross(up, groupForward);
+        if (MathUtils::Length(groupRight) < 0.001f) {
+            groupRight = right;
+        } else {
+            groupRight = MathUtils::Normalize(groupRight);
+        }
+        Vector3 groupUp = MathUtils::Normalize(MathUtils::Cross(groupForward, groupRight));
+
         for (size_t i = 0; i < group.droneIndices.size(); ++i) {
             uint32_t dIdx = group.droneIndices[i];
             inActiveGroup[dIdx] = true;
             auto& d = dronesShadow_[dIdx];
             if (d.hp <= 0.0f || d.state == 2) continue;
 
-            Vector3 wobble = {
-                std::sin(wobblePhase + static_cast<float>(i) * 1.7f) * 0.15f,
-                std::cos(wobblePhase * 1.3f + static_cast<float>(i)) * 0.15f,
-                0.0f
-            };
-            Vector3 targetPos = MathUtils::Add(group.centerPos, MathUtils::Add(group.localOffsets[i], wobble));
-            d.position = MathUtils::Add(d.position, MathUtils::Multiply((std::min)(1.0f, deltaTime * 12.0f), MathUtils::Subtract(targetPos, d.position)));
+            bool orbitable = (i < group.orbitableFlags.size()) ? group.orbitableFlags[i] : false;
+            Vector3 offset = EvaluateFormationOffset(
+                group.localOffsets[i], orbitable,
+                group.orbitTimer, formationSettings_.orbitSpeed, formationSettings_.spiralTwist,
+                groupRight, groupUp, groupForward
+            );
+            Vector3 targetPos = MathUtils::Add(group.centerPos, offset);
+            float followSpeed = orbitable ? 14.0f : 18.0f;
+            d.position = MathUtils::Add(d.position, MathUtils::Multiply((std::min)(1.0f, deltaTime * followSpeed), MathUtils::Subtract(targetPos, d.position)));
             d.velocity = group.velocity;
             d.state = 1; // Charge
         }
@@ -1260,10 +1393,10 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
             float distToPlayer = MathUtils::Length(toPlayer);
             if (distToPlayer < 2.2f) {
                 if (isPlayerCovering) {
-                    // カバー時（通常フェーズ）：爆発・自傷無し、プレイヤーダメージ無し、帰還状態にする
+                    // カバー時（通常フェーズ）：爆発・自傷無し、プレイヤーダメージ無し、上方向から本隊アンカーへ帰還させる
                     self.state = 4; // Returning
                     self.stateTimer = 0.0f;
-                    self.velocity = MathUtils::Add(MathUtils::Multiply(8.0f, forward), { 0.0f, 9.0f, 0.0f });
+                    self.velocity = MathUtils::Add(MathUtils::Multiply(6.5f, forward), { 0.0f, 15.0f, 0.0f });
                 } else {
                     // 通常時（通常フェーズ）：直撃ダメージ10＆自傷（衝突機体撃破）
                     frameEvents_.selfDestructPositions.push_back(self.position);
@@ -1279,19 +1412,28 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
             self.velocity = MathUtils::Add(self.velocity, MathUtils::Multiply((std::min)(1.0f, deltaTime * 6.0f), MathUtils::Subtract(desiredVel, self.velocity)));
             self.position = MathUtils::Add(self.position, MathUtils::Multiply(deltaTime, self.velocity));
         } else if (self.state == 4) {
-            // 帰還ドローン (state == 4: カバーされて本隊アンカーへ帰還中、突撃対象外)
-            Vector3 toMainAnchor = MathUtils::Subtract(anchorWorld, self.position);
-            float distToMain = MathUtils::Length(toMainAnchor);
-            if (distToMain > 0.001f) {
-                Vector3 returnVel = MathUtils::Multiply(settings_.maxSpeed * 1.35f, MathUtils::Multiply(1.0f / distToMain, toMainAnchor));
-                self.velocity = MathUtils::Add(self.velocity, MathUtils::Multiply((std::min)(1.0f, deltaTime * 4.5f), MathUtils::Subtract(returnVel, self.velocity)));
+            // 帰還ドローン (state == 4: カバーされて上方向からボス本隊アンカーへ帰還中、突撃対象外)
+            self.stateTimer += deltaTime;
+            bool isRisingPhase = (self.stateTimer < 0.65f) && (self.position.y < anchorWorld.y + 8.0f);
+            Vector3 returnTarget = isRisingPhase
+                ? MathUtils::Add(anchorWorld, MathUtils::Multiply(11.0f, up))
+                : anchorWorld;
+
+            Vector3 toTarget = MathUtils::Subtract(returnTarget, self.position);
+            float distToTarget = MathUtils::Length(toTarget);
+            if (distToTarget > 0.001f) {
+                float speedMul = isRisingPhase ? 1.55f : 1.35f;
+                Vector3 returnVel = MathUtils::Multiply(settings_.maxSpeed * speedMul, MathUtils::Multiply(1.0f / distToTarget, toTarget));
+                self.velocity = MathUtils::Add(self.velocity, MathUtils::Multiply((std::min)(1.0f, deltaTime * 5.0f), MathUtils::Subtract(returnVel, self.velocity)));
             }
             self.position = MathUtils::Add(self.position, MathUtils::Multiply(deltaTime, self.velocity));
 
+            Vector3 toMainAnchor = MathUtils::Subtract(anchorWorld, self.position);
+            float distToMain = MathUtils::Length(toMainAnchor);
             Vector3 rel = MathUtils::Subtract(self.position, bossPlayerBasePos_);
             float localZ = MathUtils::Dot(rel, forward);
             const float minAllowedZ = (std::max)(17.5f, anchorDepth - 2.5f);
-            if (distToMain < 5.0f && localZ >= minAllowedZ) {
+            if (!isRisingPhase && distToMain < 5.0f && localZ >= minAllowedZ) {
                 self.state = 0; // Cruise (巡航へ合流)
                 self.stateTimer = 0.0f;
             }

@@ -218,6 +218,15 @@ void ShootingScene::Initialize() {
   debugCollisionSphereObj2_->Initialize();
   debugCollisionSphereObj2_->SetModel("sphere.obj");
   debugCollisionSphereObj2_->SetCamera(camera_.get());
+
+  // スウォーム突撃編隊エディタ用ドローン群初期化 (最大15機)
+  debugFormationDroneObjs_.resize(15);
+  for (auto& obj : debugFormationDroneObjs_) {
+    obj = std::make_unique<Object3d>();
+    obj->Initialize();
+    obj->SetModel(enemyModel_);
+    obj->SetCamera(camera_.get());
+  }
 #endif // USE_IMGUI
 
 }
@@ -244,6 +253,7 @@ void ShootingScene::Update() {
       if (phase_ != Phase::ReturnToTitleVignette) {
           phase_ = Phase::ReturnToTitleVignette;
           phaseTimer_ = 0.0f;
+          if (playerController_) { playerController_->ClearDropEffects(); }
           if (waveManager_) { waveManager_->ClearProjectiles(); }
           if (transitionDirector_) { transitionDirector_->BeginReturnToTitleVignette(); }
       }
@@ -271,6 +281,16 @@ void ShootingScene::Update() {
   // Oキーでスウォーム1機コリジョン確認モードを切り替え
   if (Input::GetInstance()->IsKeyTriggered(DIK_O)) {
     isSwarmCollisionDebug_ = !isSwarmCollisionDebug_;
+    if (isSwarmCollisionDebug_) {
+      isSwarmFormationDebug_ = false;
+    }
+  }
+  // Pキーでスウォーム突撃編隊エディタを切り替え
+  if (Input::GetInstance()->IsKeyTriggered(DIK_P)) {
+    isSwarmFormationDebug_ = !isSwarmFormationDebug_;
+    if (isSwarmFormationDebug_) {
+      isSwarmCollisionDebug_ = false;
+    }
   }
 
   // UI処理 (ImGuiの定義)
@@ -278,6 +298,17 @@ void ShootingScene::Update() {
 
   if (isSwarmCollisionDebug_) {
     UpdateImGui_SwarmCollisionDebug();
+    camera_->Update();
+    railManager_->UpdateTerrain(mainViewIndex_, camera_.get());
+    if (skybox_) {
+      skybox_->Update(mainViewIndex_, camera_.get());
+    }
+    PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeCopy);
+    return;
+  }
+
+  if (isSwarmFormationDebug_) {
+    UpdateImGui_SwarmFormationDebug();
     camera_->Update();
     railManager_->UpdateTerrain(mainViewIndex_, camera_.get());
     if (skybox_) {
@@ -501,6 +532,7 @@ void ShootingScene::Update() {
       isAutoClearing_ = false;
       phase_ = Phase::BossDefeatLookDown;
       phaseTimer_ = 0.0f;
+      if (playerController_) { playerController_->ClearDropEffects(); }
       damageEffectStrength_ = 0.0f;
       radialBlurTimer_ = 0.0f;
       randomNoiseTimer_ = 0.0f;
@@ -960,6 +992,7 @@ void ShootingScene::Update() {
       isAutoClearing_ = false;
       phase_ = Phase::BossDefeatLookDown;
       phaseTimer_ = 0.0f;
+      if (playerController_) { playerController_->ClearDropEffects(); }
       damageEffectStrength_ = 0.0f;
       radialBlurTimer_ = 0.0f;
       randomNoiseTimer_ = 0.0f;
@@ -1071,6 +1104,28 @@ void ShootingScene::Draw() {
     }
     Object3dCommon::GetInstance()->SetCommonDrawSettings(
         static_cast<BlendState>(currentBlendMode_), false);
+  }
+
+  // スウォーム突撃編隊エディタ用プレビュー描画
+  if (isSwarmFormationDebug_) {
+    Object3dCommon::GetInstance()->SetCommonDrawSettings(
+        static_cast<BlendState>(currentBlendMode_));
+    size_t drawCount = (debugFormationMode_ == 0)
+        ? 3
+        : ((debugFormationMode_ == 1) ? 10 : static_cast<size_t>((std::clamp)(debugFormationFinalCount_, 1, 15)));
+    drawCount = (std::min)(drawCount, debugFormationDroneObjs_.size());
+    for (size_t i = 0; i < drawCount; ++i) {
+      if (debugFormationDroneObjs_[i]) {
+        debugFormationDroneObjs_[i]->Draw(0);
+      }
+    }
+    if (debugFormationShowLeaderSphere_ && debugCollisionSphereObj_) {
+      Object3dCommon::GetInstance()->SetCommonDrawSettings(
+          static_cast<BlendState>(currentBlendMode_), true);
+      debugCollisionSphereObj_->DrawWireframe(0.0f, { 0.2f, 1.0f, 0.3f, 1.0f }, 0);
+      Object3dCommon::GetInstance()->SetCommonDrawSettings(
+          static_cast<BlendState>(currentBlendMode_), false);
+    }
   }
 #endif // USE_IMGUI
 
@@ -1208,6 +1263,7 @@ void ShootingScene::Finalize() {
   debugDroneObj2_.reset();
   debugCollisionSphereObj_.reset();
   debugCollisionSphereObj2_.reset();
+  debugFormationDroneObjs_.clear();
 #endif // USE_IMGUI
   ParticleManager::GetInstance()->ClearAllParticles();
   if (phase_ != Phase::ClearVignette && phase_ != Phase::ReturnToTitleVignette) {
@@ -1359,6 +1415,9 @@ void ShootingScene::StartGameOver(ShootingGameOverOverlay::DeathReason reason) {
   phase_ = Phase::GameOver;
   phaseTimer_ = 0.0f;
   damageEffectStrength_ = 0.0f;
+  if (playerController_) {
+    playerController_->ClearDropEffects();
+  }
 
   if (gameOverOverlay_) {
     gameOverOverlay_->Begin(reason, gameOverTimer_);
@@ -1426,6 +1485,7 @@ void ShootingScene::StartBossIntro() {
   phaseTimer_ = 0.0f;
   if (playerController_) {
     playerController_->ResetCover();
+    playerController_->ClearDropEffects();
   }
   bossIntroStartYaw_ = cameraYaw_;
   bossIntroStartPitch_ = cameraBasePitch_;

@@ -481,44 +481,87 @@ void ShootingPlayerController::UpdateUI(const Camera& camera, float clientWidth,
   Vector3 camForward = Normalize(TransformVector({0.0f, 0.0f, 1.0f}, MakeRotateXYZMatrix(camRot)));
   Vector3 camRight = {std::cos(camRot.y), 0.0f, -std::sin(camRot.y)};
 
+  constexpr float kPopupMoveDuration = 0.55f;
+  constexpr float kPopupEndTime = 0.65f;
+  constexpr float kAbsorbDuration = 0.45f;
+  constexpr float kTotalDuration = kPopupEndTime + kAbsorbDuration;
+
   for (auto it = ammoDropEffects_.begin(); it != ammoDropEffects_.end();) {
     it->timer += ApplicationConfig::kDeltaTime;
     float t = it->timer;
-    if (t >= 1.4f) {
+    if (t >= kTotalDuration) {
+      if (ammoGetEffectTimer_ < 0.8f) {
+        ammoGetEffectTimer_ = 0.8f;
+      }
       it = ammoDropEffects_.erase(it);
       continue;
     }
 
-    float tMove = (std::min)(t, 0.55f);
-    float yOffset = 3.6f * tMove - 4.0f * tMove * tMove;
-    float xOffset = 0.35f * tMove;
-
-    Vector3 currentWorldPos = {
-        it->baseWorldPos.x + camRight.x * xOffset,
-        it->baseWorldPos.y + yOffset,
-        it->baseWorldPos.z + camRight.z * xOffset
-    };
-
-    float alpha = 1.0f;
-    if (t > 0.85f) {
-      alpha = 1.0f - (t - 0.85f) / (1.4f - 0.85f);
-      if (alpha < 0.0f) alpha = 0.0f;
-    }
-
     it->isVisible = false;
-    Vector3 toPos = Subtract(currentWorldPos, camPos);
-    if (Dot(toPos, camForward) > 0.1f && it->sprite) {
-      Vector3 ndc = TransformPoint(currentWorldPos, vp);
-      if (ndc.z >= 0.0f && ndc.z <= 1.0f) {
-        float screenX = (ndc.x * 0.5f + 0.5f) * clientWidth;
-        float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
 
-        it->sprite->SetTranslate({screenX, screenY});
-        it->sprite->SetScale({64.0f, 32.0f});
-        it->sprite->SetColor({1.0f, 1.0f, 1.0f, alpha});
-        it->sprite->Update();
-        it->isVisible = true;
+    if (t < kPopupEndTime) {
+      // フェーズ1：敵の頭上にポップアップ表示
+      float tMove = (std::min)(t, kPopupMoveDuration);
+      float yOffset = 3.6f * tMove - 4.0f * tMove * tMove;
+      float xOffset = 0.35f * tMove;
+
+      Vector3 currentWorldPos = {
+          it->baseWorldPos.x + camRight.x * xOffset,
+          it->baseWorldPos.y + yOffset,
+          it->baseWorldPos.z + camRight.z * xOffset
+      };
+
+      Vector3 toPos = Subtract(currentWorldPos, camPos);
+      if (Dot(toPos, camForward) > 0.1f && it->sprite) {
+        Vector3 ndc = TransformPoint(currentWorldPos, vp);
+        if (ndc.z >= 0.0f && ndc.z <= 1.0f) {
+          float screenX = (ndc.x * 0.5f + 0.5f) * clientWidth;
+          float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
+
+          it->absorbStartScreenPos = {screenX, screenY};
+          it->hasAbsorbStartPos = true;
+
+          it->sprite->SetTranslate({screenX, screenY});
+          it->sprite->SetScale({64.0f, 32.0f});
+          it->sprite->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+          it->sprite->Update();
+          it->isVisible = true;
+        }
       }
+    } else if (it->sprite) {
+      // フェーズ2：武器アイコン（マシンガン）へ向かって吸収されるように移動
+      if (!it->hasAbsorbStartPos) {
+        it->absorbStartScreenPos = {clientWidth * 0.5f, clientHeight * 0.35f};
+        it->hasAbsorbStartPos = true;
+      }
+
+      float rawU = (t - kPopupEndTime) / kAbsorbDuration;
+      rawU = (std::clamp)(rawU, 0.0f, 1.0f);
+      // 終盤に向けて加速するイージング（吸い込まれる動き）
+      float u = rawU * rawU;
+      float invU = 1.0f - u;
+
+      const Vector2& startPos = it->absorbStartScreenPos;
+      const Vector2& endPos = weaponMachineGunPos_;
+      Vector2 controlPos = {
+          (startPos.x + endPos.x) * 0.5f,
+          (std::min)(startPos.y, endPos.y) - 60.0f
+      };
+
+      Vector2 screenPos = {
+          invU * invU * startPos.x + 2.0f * invU * u * controlPos.x + u * u * endPos.x,
+          invU * invU * startPos.y + 2.0f * invU * u * controlPos.y + u * u * endPos.y
+      };
+
+      float scaleFactor = 1.0f - 0.5f * u;
+      float alpha = (rawU > 0.80f) ? (1.0f - (rawU - 0.80f) / 0.20f) : 1.0f;
+      alpha = (std::clamp)(alpha, 0.0f, 1.0f);
+
+      it->sprite->SetTranslate(screenPos);
+      it->sprite->SetScale({64.0f * scaleFactor, 32.0f * scaleFactor});
+      it->sprite->SetColor({1.0f, 1.0f, 1.0f, alpha});
+      it->sprite->Update();
+      it->isVisible = true;
     }
     ++it;
   }
@@ -547,6 +590,11 @@ void ShootingPlayerController::DrawDropEffects() {
       drop.sprite->Draw();
     }
   }
+}
+
+void ShootingPlayerController::ClearDropEffects() {
+  ammoDropEffects_.clear();
+  ammoGetEffectTimer_ = 0.0f;
 }
 
 void ShootingPlayerController::DrawCrosshair() {

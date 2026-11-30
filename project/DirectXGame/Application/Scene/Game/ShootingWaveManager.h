@@ -124,6 +124,10 @@ public:
 #ifdef USE_IMGUI
     void UpdateObject3dImGui(Camera* camera, bool& outRequestedSwarmBattle);
     bool UpdateSwarmCollisionDebugImGui(float& outDroneScale, float& outColRadius);
+    bool UpdateSwarmFormationDebugImGui(int& ioFormationMode, int& ioFinalCount, float& outDroneScale);
+    bool ComputeSwarmFormationPreviewOffsets(int formationMode, int finalCount, float orbitTimer,
+                                             const Vector3& right, const Vector3& up, const Vector3& forward,
+                                             std::vector<Vector3>& outOffsets, std::vector<bool>& outOrbitable) const;
 #endif // USE_IMGUI
 
 private:

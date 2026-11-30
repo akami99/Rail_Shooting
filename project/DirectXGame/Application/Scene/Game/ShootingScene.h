@@ -71,6 +71,8 @@ private:
     void UpdateImGui_GameStatus();
     // スウォームドローン1機分のコリジョンサイズ確認ウィンドウ (Oキーで切り替え)
     void UpdateImGui_SwarmCollisionDebug();
+    // スウォーム突撃編隊・螺旋軌道確認・調整エディタ (Pキーで切り替え)
+    void UpdateImGui_SwarmFormationDebug();
 #endif // USE_IMGUI
 
 private:
@@ -224,6 +226,18 @@ private:
     float debugDroneRotY_ = 0.0f;
     bool debugAutoRotate_ = true;
     bool debugShowSecondDrone_ = false;
+
+    // スウォーム突撃編隊・螺旋軌道確認エディタ (Pキーで切り替え)
+    bool isSwarmFormationDebug_ = false;
+    std::vector<std::unique_ptr<Object3d>> debugFormationDroneObjs_;
+    int debugFormationMode_ = 1; // 0: 3機, 1: 10機, 2: 最終攻撃
+    int debugFormationFinalCount_ = 15;
+    float debugFormationDist_ = 8.0f;
+    float debugFormationYaw_ = 0.0f;
+    float debugFormationPitch_ = 0.0f;
+    float debugFormationOrbitTimer_ = 0.0f;
+    bool debugFormationAnimate_ = true;
+    bool debugFormationShowLeaderSphere_ = true;
 #endif // USE_IMGUI
 
     // エフェクトマネージャ・エフェクトエディタツール
