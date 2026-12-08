@@ -42,6 +42,7 @@ public:
     void Draw();
 
     const Vector2& GetRetryPos() const { return retryPos_; }
+    const Vector2& GetTitlePos() const { return titlePos_; }
 
 #ifdef USE_IMGUI
     void UpdateImGui();

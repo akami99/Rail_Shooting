@@ -134,9 +134,11 @@ private:
         virtual void UpdateAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
                                   std::vector<float>& currentX,
                                   std::vector<float>& targetX,
-                                  Sprite* machineGunBar) const = 0;
+                                  const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits,
+                                  std::vector<float>& mgCurrentX,
+                                  std::vector<float>& mgTargetX) const = 0;
         virtual void DrawAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
-                                Sprite* machineGunBar) const = 0;
+                                const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits) const = 0;
         virtual const Vector2& GetCursorTargetPos(const Vector2& handgunPos,
                                                   const Vector2& machineGunPos) const = 0;
     };
@@ -164,7 +166,9 @@ private:
     std::vector<std::unique_ptr<Sprite>> ammoUnits_;
     std::vector<float> ammoCurrentX_;
     std::vector<float> ammoTargetX_;
-    std::unique_ptr<Sprite> machineGunAmmoBar_;
+    std::vector<std::unique_ptr<Sprite>> mgAmmoUnits_;
+    std::vector<float> mgAmmoCurrentX_;
+    std::vector<float> mgAmmoTargetX_;
 
     // 武器選択UI
     std::unique_ptr<Sprite> weaponBg_;

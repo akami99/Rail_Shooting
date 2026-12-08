@@ -319,6 +319,8 @@ void TitleScene::TutorialPhaseState::Update(TitleScene& scene) {
     if (!scene.tutorialController_->TryHitBlastProjectile(scene.currentRayOrigin_, scene.currentRayDir_, ctx)) {
       if (scene.currentAimTarget_ == TargetType::TargetBoard && scene.aimedTargetIndex_ >= 0) {
         scene.tutorialController_->OnTargetHit(scene.aimedTargetIndex_, ctx);
+      } else {
+        scene.EmitTutorialEnvironmentHit(scene.currentRayOrigin_, scene.currentRayDir_);
       }
     }
   }
@@ -1221,17 +1223,27 @@ void TitleScene::UpdatePlayerShot() {
   if (!isCovering_ && Input::GetInstance()->IsMouseButtonTriggered(0)) {
     if (currentAimTarget_ == TargetType::StartBoard) { // START看板
       startBoardObjectSettings_.state_ = StartBoardState::Falling;
+      EmitTutorialEnvironmentHit(currentRayOrigin_, currentRayDir_);
     } else if (currentAimTarget_ == TargetType::TutorialBoard) { // チュートリアル看板
       tutorialBoardSettings_.state_ = StartBoardState::Falling;
       isStartingDemo_ = false;
       GameSession::GetInstance().SetDemoMode(false);
+      EmitTutorialEnvironmentHit(currentRayOrigin_, currentRayDir_);
     } else if (currentAimTarget_ == TargetType::TargetBoard) { // 的
       if (aimedTargetIndex_ >= 0 &&
           aimedTargetIndex_ < (int)targetBoards_.size()) {
+        if (tutorialEffectManager_ && targetBoards_[aimedTargetIndex_].object_) {
+          Vector3 hitPos = targetBoards_[aimedTargetIndex_].object_->GetTranslate();
+          hitPos.y += targetBoards_[aimedTargetIndex_].aabbSize_.y * 0.5f;
+          tutorialEffectManager_->EmitPlayerHit(hitPos);
+        }
         if (targetBoards_[aimedTargetIndex_].state_) {
           targetBoards_[aimedTargetIndex_].state_->OnShot(targetBoards_[aimedTargetIndex_]);
         }
       }
+    } else {
+      // カバー・床・壁への着弾エフェクト
+      EmitTutorialEnvironmentHit(currentRayOrigin_, currentRayDir_);
     }
   }
 }
@@ -1444,6 +1456,96 @@ void TitleScene::DrawTutorialTargetHpGauges() {
     if (target.hpDamageSprite_) target.hpDamageSprite_->Draw();
     if (target.hpFillSprite_) target.hpFillSprite_->Draw();
     if (target.hpFrameSprite_) target.hpFrameSprite_->Draw();
+  }
+}
+
+void TitleScene::EmitTutorialEnvironmentHit(const Vector3& rayOrigin, const Vector3& rayDir) {
+  if (!tutorialEffectManager_) return;
+
+  float closestT = (std::numeric_limits<float>::max)();
+  float t = 0.0f;
+
+  // 1. 的側カバーとの交差判定
+  for (const auto& cover : targetCovers_) {
+    if (!cover.object_) continue;
+    AABB box = MakeAABB(cover.position_, cover.aabbSize_);
+    if (IntersectRayAABB(rayOrigin, rayDir, box, t) && t > 0.0f && t < closestT) {
+      closestT = t;
+    }
+  }
+
+  // 2. スタート看板との交差判定（立っている時・倒れている時両方）
+  if (startBoardObject_) {
+    Vector3 pos = startBoardObject_->GetTranslate();
+    AABB box{};
+    if (startBoardObjectSettings_.state_ == StartBoardState::Standing) {
+      Vector3 center = pos;
+      center.y += startBoardObjectSettings_.aabbSize_.y * 0.5f + 0.75f;
+      box = MakeAABB(center, startBoardObjectSettings_.aabbSize_);
+    } else {
+      Vector3 center = pos;
+      center.y += 0.15f;
+      center.z += 1.5f;
+      box = MakeAABB(center, { startBoardObjectSettings_.aabbSize_.x, startBoardObjectSettings_.aabbSize_.z, startBoardObjectSettings_.aabbSize_.y });
+    }
+    if (IntersectRayAABB(rayOrigin, rayDir, box, t) && t > 0.0f && t < closestT) {
+      closestT = t;
+    }
+  }
+
+  // 3. チュートリアル看板との交差判定（立っている時・倒れている時両方）
+  if (tutorialBoardObject_) {
+    Vector3 pos = tutorialBoardObject_->GetTranslate();
+    Vector3 s = tutorialBoardSettings_.scale_;
+    AABB box{};
+    if (tutorialBoardSettings_.state_ == StartBoardState::Standing) {
+      Vector3 scaledSize = {
+          tutorialBoardSettings_.baseAabbSize_.x * s.x,
+          tutorialBoardSettings_.baseAabbSize_.y * s.y,
+          tutorialBoardSettings_.baseAabbSize_.z * s.z
+      };
+      Vector3 center = pos;
+      center.y += scaledSize.y * 0.5f + 0.75f * s.y;
+      box = MakeAABB(center, scaledSize);
+    } else {
+      Vector3 scaledSize = {
+          tutorialBoardSettings_.baseAabbSize_.x * s.x,
+          tutorialBoardSettings_.baseAabbSize_.z * s.z,
+          tutorialBoardSettings_.baseAabbSize_.y * s.y
+      };
+      Vector3 center = pos;
+      center.y += 0.15f * s.y;
+      center.z += 1.5f * s.z;
+      box = MakeAABB(center, scaledSize);
+    }
+    if (IntersectRayAABB(rayOrigin, rayDir, box, t) && t > 0.0f && t < closestT) {
+      closestT = t;
+    }
+  }
+
+  // 4. 奥の壁との交差判定 (Z = backWallPos.z)
+  if (rayDir.z > 1e-5f) {
+    float wallZ = backWallObjectSettings_.position_.z;
+    float wallT = (wallZ - rayOrigin.z) / rayDir.z;
+    if (wallT > 0.0f && wallT < closestT) {
+      closestT = wallT;
+    }
+  }
+
+  // 5. 床との交差判定 (Y = 0.0f)
+  if (rayDir.y < -1e-5f) {
+    float floorY = floorObjectSettings_.position_.y;
+    float floorT = (floorY - rayOrigin.y) / rayDir.y;
+    if (floorT > 0.0f && floorT < closestT) {
+      closestT = floorT;
+    }
+  }
+
+  if (closestT < (std::numeric_limits<float>::max)()) {
+    // 面の手前側に少しオフセットして埋まりを防ぐ
+    float offsetT = (std::max)(0.1f, closestT - 0.1f);
+    Vector3 hitPos = Add(rayOrigin, Multiply(offsetT, rayDir));
+    tutorialEffectManager_->EmitPlayerHit(hitPos);
   }
 }
 

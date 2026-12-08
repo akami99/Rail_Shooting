@@ -229,10 +229,10 @@ void ShootingDemoAI::Update(const Context& ctx) {
   // 3. ゲームオーバーフェーズ (GameOver)
   else if (ctx.mode == BattleMode::GameOver) {
     isCovering_ = false;
-    mousePos_.x += (ctx.retryPos.x - mousePos_.x) * 0.2f;
-    mousePos_.y += (ctx.retryPos.y - mousePos_.y) * 0.2f;
+    mousePos_.x += (ctx.titlePos.x - mousePos_.x) * 0.2f;
+    mousePos_.y += (ctx.titlePos.y - mousePos_.y) * 0.2f;
 
-    float dist = Length(Vector3{ mousePos_.x - ctx.retryPos.x, mousePos_.y - ctx.retryPos.y, 0.0f });
+    float dist = Length(Vector3{ mousePos_.x - ctx.titlePos.x, mousePos_.y - ctx.titlePos.y, 0.0f });
     if (dist < 40.0f && shootCooldown_ <= 0.0f) {
       isShootTriggered_ = true;
       shootCooldown_ = 0.5f;

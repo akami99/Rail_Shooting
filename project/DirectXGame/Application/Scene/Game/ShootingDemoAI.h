@@ -46,6 +46,7 @@ public:
 
         // GameOver用
         Vector2 retryPos{ 300.0f, 360.0f };
+        Vector2 titlePos{ 980.0f, 360.0f };
     };
 
     ShootingDemoAI() = default;

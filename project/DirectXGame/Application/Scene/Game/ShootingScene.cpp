@@ -1453,6 +1453,7 @@ void ShootingScene::UpdateDemoAI() {
   ctx.reloadDuration = ShootingPlayerController::kReloadDuration;
   ctx.machineGunFireInterval = ShootingPlayerController::kMachineGunFireInterval;
   ctx.retryPos = gameOverOverlay_ ? gameOverOverlay_->GetRetryPos() : Vector2{300.0f, 360.0f};
+  ctx.titlePos = gameOverOverlay_ ? gameOverOverlay_->GetTitlePos() : Vector2{980.0f, 360.0f};
 
   if (phase_ == Phase::Playing || phase_ == Phase::RestartSmoothing) {
     ctx.mode = ShootingDemoAI::BattleMode::Playing;

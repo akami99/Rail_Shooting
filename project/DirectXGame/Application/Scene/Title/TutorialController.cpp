@@ -153,14 +153,15 @@ void TutorialController::OnTargetHit(int targetIndex, Context& ctx) {
     if (!target.canBeShot || !target.canBeShot()) {
         return;
     }
-    if (target.isInvincible && *target.isInvincible) {
-        return;
-    }
 
     if (ctx.effectManager && target.object) {
         Vector3 hitPos = target.object->GetTranslate();
         hitPos.y += target.aabbSize.y * 0.5f;
         ctx.effectManager->EmitPlayerHit(hitPos);
+    }
+
+    if (target.isInvincible && *target.isInvincible) {
+        return;
     }
 
     if (target.hp) {

@@ -43,7 +43,11 @@ public:
     void UpdateAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
                       std::vector<float>& currentX,
                       std::vector<float>& targetX,
-                      Sprite* machineGunBar) const override {
+                      const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits,
+                      std::vector<float>& mgCurrentX,
+                      std::vector<float>& mgTargetX) const override {
+        (void)mgCurrentX;
+        (void)mgTargetX;
         for (int i = 0; i < kMaxAmmo; ++i) {
             if (i >= 9 - ammo_) {
                 targetX[i] = 202.0f - (i - 9 + ammo_) * 20.0f;
@@ -55,16 +59,17 @@ public:
             }
             ammoUnits[i]->Update();
         }
-        if (machineGunBar) {
-            machineGunBar->SetScale({0.0f, 0.0f});
-            machineGunBar->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
-            machineGunBar->Update();
+        for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
+            if (i < static_cast<int>(mgAmmoUnits.size()) && mgAmmoUnits[i]) {
+                mgAmmoUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
+                mgAmmoUnits[i]->Update();
+            }
         }
     }
 
     void DrawAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
-                    Sprite* machineGunBar) const override {
-        (void)machineGunBar;
+                    const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits) const override {
+        (void)mgAmmoUnits;
         for (int i = 0; i < kMaxAmmo; ++i) {
             if (ammoUnits[i]) {
                 ammoUnits[i]->Draw();
@@ -109,27 +114,36 @@ public:
     void UpdateAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
                       std::vector<float>& currentX,
                       std::vector<float>& targetX,
-                      Sprite* machineGunBar) const override {
+                      const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits,
+                      std::vector<float>& mgCurrentX,
+                      std::vector<float>& mgTargetX) const override {
         (void)currentX;
         (void)targetX;
         for (int i = 0; i < kMaxAmmo; ++i) {
             ammoUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
             ammoUnits[i]->Update();
         }
-        if (machineGunBar) {
-            float ammoRatio = static_cast<float>(ammo_) / static_cast<float>(kMaxMachineGunAmmo);
-            ammoRatio = std::clamp(ammoRatio, 0.0f, 1.0f);
-            machineGunBar->SetScale({190.0f * ammoRatio, 24.0f});
-            machineGunBar->SetColor({1.0f, 0.65f, 0.15f, 1.0f});
-            machineGunBar->Update();
+        for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
+            if (i >= static_cast<int>(mgAmmoUnits.size()) || !mgAmmoUnits[i]) continue;
+            if (i >= kMaxMachineGunAmmo - ammo_) {
+                mgTargetX[i] = 218.0f - (i - kMaxMachineGunAmmo + ammo_) * 3.0f;
+                mgCurrentX[i] += (mgTargetX[i] - mgCurrentX[i]) * 0.15f;
+                mgAmmoUnits[i]->SetTranslate({mgCurrentX[i], 648.0f});
+                mgAmmoUnits[i]->SetColor({1.0f, 0.65f, 0.15f, 1.0f});
+            } else {
+                mgAmmoUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
+            }
+            mgAmmoUnits[i]->Update();
         }
     }
 
     void DrawAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
-                    Sprite* machineGunBar) const override {
+                    const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits) const override {
         (void)ammoUnits;
-        if (machineGunBar) {
-            machineGunBar->Draw();
+        for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
+            if (i < static_cast<int>(mgAmmoUnits.size()) && mgAmmoUnits[i]) {
+                mgAmmoUnits[i]->Draw();
+            }
         }
     }
 
@@ -177,7 +191,7 @@ void ShootingPlayerController::ApplyUiAlpha(float alpha) {
         ammoBg_->SetColor({0.2f, 0.2f, 0.2f, 0.8f * a});
     }
     for (auto& unit : ammoUnits_) { scaleAlpha(unit.get()); }
-    scaleAlpha(machineGunAmmoBar_.get());
+    for (auto& unit : mgAmmoUnits_) { scaleAlpha(unit.get()); }
     if (weaponBg_) { weaponBg_->SetColor({1.0f, 1.0f, 1.0f, a}); }
     if (weaponSelectCursor_) { weaponSelectCursor_->SetColor({1.0f, 1.0f, 1.0f, a}); }
     scaleAlpha(weaponHandgunIcon_.get());
@@ -227,13 +241,21 @@ void ShootingPlayerController::Initialize(const std::string& crosshairPath) {
     ammoTargetX_.push_back(initX);
   }
 
-  // マシンガン残弾ゲージUI
-  machineGunAmmoBar_ = std::make_unique<Sprite>();
-  machineGunAmmoBar_->Initialize("white.png");
-  machineGunAmmoBar_->SetAnchorPoint({0.0f, 0.5f});
-  machineGunAmmoBar_->SetTranslate({35.0f, 660.0f});
-  machineGunAmmoBar_->SetScale({0.0f, 20.0f});
-  machineGunAmmoBar_->SetColor({1.0f, 0.65f, 0.15f, 1.0f});
+  // マシンガン残弾UI（細い銃弾60発分）
+  mgAmmoUnits_.clear();
+  mgAmmoCurrentX_.clear();
+  mgAmmoTargetX_.clear();
+  for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
+    auto unit = std::make_unique<Sprite>();
+    unit->Initialize("white.png");
+    unit->SetScale({2.0f, 24.0f});
+    unit->SetColor({1.0f, 0.65f, 0.15f, 1.0f});
+
+    float initX = 218.0f - i * 3.0f;
+    mgAmmoUnits_.push_back(std::move(unit));
+    mgAmmoCurrentX_.push_back(initX);
+    mgAmmoTargetX_.push_back(initX);
+  }
 
   // 武器選択UI
   weaponBg_ = std::make_unique<Sprite>();
@@ -308,6 +330,16 @@ void ShootingPlayerController::ResetAmmoUnitsLayout() {
     ammoUnits_[i]->SetTranslate({initX, 648.0f});
     ammoUnits_[i]->SetColor({183.0f / 255.0f, 132.0f / 255.0f, 48.0f / 255.0f, 1.0f});
     ammoUnits_[i]->Update();
+  }
+  for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
+    if (i < static_cast<int>(mgAmmoUnits_.size()) && mgAmmoUnits_[i]) {
+      float initX = 218.0f - i * 3.0f;
+      mgAmmoCurrentX_[i] = initX;
+      mgAmmoTargetX_[i] = initX;
+      mgAmmoUnits_[i]->SetTranslate({initX, 648.0f});
+      mgAmmoUnits_[i]->SetColor({1.0f, 0.65f, 0.15f, 1.0f});
+      mgAmmoUnits_[i]->Update();
+    }
   }
 }
 
@@ -460,15 +492,16 @@ void ShootingPlayerController::UpdateUI(const Camera& camera, float clientWidth,
       }
       ammoUnits_[i]->Update();
     }
-    if (machineGunAmmoBar_) {
-      machineGunAmmoBar_->SetScale({0.0f, 0.0f});
-      machineGunAmmoBar_->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
-      machineGunAmmoBar_->Update();
+    for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
+      if (i < static_cast<int>(mgAmmoUnits_.size()) && mgAmmoUnits_[i]) {
+        mgAmmoUnits_[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
+        mgAmmoUnits_[i]->Update();
+      }
     }
   } else {
     lastReloadCount_ = 0;
     if (activeWeapon_) {
-      activeWeapon_->UpdateAmmoUI(ammoUnits_, ammoCurrentX_, ammoTargetX_, machineGunAmmoBar_.get());
+      activeWeapon_->UpdateAmmoUI(ammoUnits_, ammoCurrentX_, ammoTargetX_, mgAmmoUnits_, mgAmmoCurrentX_, mgAmmoTargetX_);
     }
   }
   if (ammoBg_) {
@@ -615,7 +648,7 @@ void ShootingPlayerController::DrawAmmoAndWeaponUI() {
     ammoBg_->Draw();
   }
   if (activeWeapon_) {
-    activeWeapon_->DrawAmmoUI(ammoUnits_, machineGunAmmoBar_.get());
+    activeWeapon_->DrawAmmoUI(ammoUnits_, mgAmmoUnits_);
   }
 
   if (weaponBg_) weaponBg_->Draw();

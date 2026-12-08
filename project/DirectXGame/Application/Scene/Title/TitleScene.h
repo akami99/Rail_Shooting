@@ -41,6 +41,8 @@ private:
   // チュートリアル中のターゲットHPゲージ更新・描画
   void UpdateTutorialTargetHpGauges();
   void DrawTutorialTargetHpGauges();
+  // チュートリアル中の環境（看板・床・壁・カバー）への着弾エフェクト
+  void EmitTutorialEnvironmentHit(const Vector3& rayOrigin, const Vector3& rayDir);
   // チュートリアル中のポストエフェクト＆カメラシェイク更新
   void UpdateTutorialEffects();
   // スポットライト更新（スタート看板が起きている間のみ点灯）
