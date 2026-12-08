@@ -70,6 +70,12 @@ public:
     void SetCurrentWeapon(WeaponType weapon);
     int GetAmmo() const { return handgunWeapon_ ? handgunWeapon_->GetAmmo() : 0; }
     int GetMachineGunAmmo() const { return machineGunWeapon_ ? machineGunWeapon_->GetAmmo() : 0; }
+    void SetHandgunAmmo(int ammo);
+    void SetMachineGunAmmo(int ammo);
+    void SetInfiniteHandgunAmmo(bool infinite) { isInfiniteHandgunAmmo_ = infinite; }
+    void SetCanShoot(bool canShoot) { canShoot_ = canShoot; }
+    bool ConsumeReloadCompleted();
+    void ApplyUiAlpha(float alpha);
     bool HasCurrentWeaponAmmo() const;
     float GetEyeHeight() const { return eyeHeight_; }
     float GetCoverYOffset() const { return coverYOffset_; }
@@ -107,6 +113,9 @@ private:
     float coverYTarget_ = -0.55f;
     bool isDebugInfiniteAmmo_ = false;
     bool isDebugInvincible_ = false;
+    bool isInfiniteHandgunAmmo_ = false;
+    bool canShoot_ = true;
+    bool reloadCompletedFlag_ = false;
     float sectionJumpInvincibleTimer_ = 0.0f;
 
     // 武器抽象インターフェース（内部実装詳細としてカプセル化）

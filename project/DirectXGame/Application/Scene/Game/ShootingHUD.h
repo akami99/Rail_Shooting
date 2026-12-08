@@ -42,6 +42,10 @@ public:
     void UpdateGameOverTimer(float gameOverTimer);
     void ApplyGameOverFade(float remainAlpha);
     void ResetGameOverColors();
+    void SetShowProgressIcons(bool show) { showProgressIcons_ = show; }
+    void SetShowEscAndRSprites(bool show) { showEscAndRSprites_ = show; }
+    void SetShowControlSprite(bool show) { showControlSprite_ = show; }
+    void ApplyUiAlpha(float alpha);
 
     // 描画
     void DrawCover(bool isCovering);
@@ -133,4 +137,7 @@ private:
 
     // カバー演出UI
     std::unique_ptr<Sprite> coverOverlay_;
+    bool showProgressIcons_ = true;
+    bool showEscAndRSprites_ = true;
+    bool showControlSprite_ = true;
 };

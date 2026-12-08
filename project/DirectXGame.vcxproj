@@ -171,6 +171,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectXGame\Application\Scene\Demo\DemoScene.cpp" />
     <ClCompile Include="DirectXGame\Application\Scene\Game\ShootingScene.cpp" />
     <ClCompile Include="DirectXGame\Application\Scene\Title\TitleScene.cpp" />
+    <ClCompile Include="DirectXGame\Application\Scene\Title\TutorialController.cpp" />
     <ClCompile Include="DirectXGame\Engine\Graphics\Camera\Camera.cpp" />
     <ClCompile Include="DirectXGame\Engine\Graphics\BlendMode\BlendMode.cpp" />
     <ClCompile Include="DirectXGame\Engine\Audio\AudioManager.cpp" />
@@ -397,6 +398,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectXGame\Application\Core\MyGame.h" />
     <ClInclude Include="DirectXGame\Application\Scene\Demo\DemoScene.h" />
     <ClInclude Include="DirectXGame\Application\Scene\Title\TitleScene.h" />
+    <ClInclude Include="DirectXGame\Application\Scene\Title\TutorialController.h" />
     <ClInclude Include="DirectXGame\Engine\Graphics\Camera\Camera.h" />
     <ClInclude Include="DirectXGame\Engine\Graphics\BlendMode\BlendMode.h" />
     <ClInclude Include="DirectXGame\Application\Core\ApplicationConfig.h" />

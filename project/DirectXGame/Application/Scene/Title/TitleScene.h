@@ -9,7 +9,12 @@
 #include "DebugCamera.h"
 #include "Object3d.h"
 #include "Sprite.h"
+#include "LightTypes.h"
 #include "Game/EnemyProjectile.h"
+#include "Game/ShootingEffectManager.h"
+#include "Game/ShootingHUD.h"
+#include "Game/ShootingPlayerController.h"
+#include "TutorialController.h"
 
 class TitleScene : public BaseScene {
 public:
@@ -28,7 +33,18 @@ private:
   // 的の倒れ・起き上がり・タイマー更新
   void UpdateTargetsAnimation();
   // 看板の倒れ更新＆シーン遷移
-  void UpdateStartBoardAnimation();
+  void UpdateStartBoardAnimation(bool triggerSceneTransition = true);
+  // チュートリアル看板の倒れ更新
+  void UpdateTutorialBoardAnimation();
+  // チュートリアル用コンテキスト構築
+  TutorialController::Context BuildTutorialContext();
+  // チュートリアル中のターゲットHPゲージ更新・描画
+  void UpdateTutorialTargetHpGauges();
+  void DrawTutorialTargetHpGauges();
+  // チュートリアル中のポストエフェクト＆カメラシェイク更新
+  void UpdateTutorialEffects();
+  // スポットライト更新（スタート看板が起きている間のみ点灯）
+  void UpdateSpotLight();
   // 敵の交互射撃ルーチン
   void UpdateEnemyShooting();
   // 弾の移動・自動カバー判定・消滅処理
@@ -72,6 +88,9 @@ private:
   };
   class IntroBlinkPhaseState;
   class MainPhaseState;
+  class EnteringTutorialPhaseState;
+  class TutorialPhaseState;
+  class ExitingTutorialPhaseState;
   class TransitionOutPhaseState;
 
   void ChangePhaseState(std::unique_ptr<ITitlePhaseState> nextState);
@@ -91,6 +110,28 @@ private:
   };
   CameraSettings cameraSettings_{{0.0f, 1.5f, -1.5f}, {0.0f, 0.0f, 0.0f}, 45.0f};
 
+  struct DirectionalLightSettings {
+    Vector4 color = {1.0f, 1.0f, 1.0f, 1.0f};
+    Vector3 direction = {0.0f, -1.0f, 0.3f};
+    float intensity = 1.0f;
+  };
+  DirectionalLightSettings directionalLightSettings_;
+  DirectionalLight savedDirectionalLight_{};
+
+  struct SpotLightSettings {
+    Vector4 color = {1.0f, 1.0f, 0.0f, 1.0f};
+    Vector3 position = {0.0f, 0.1f, 20.5f};
+    Vector3 direction = {0.0f, 0.6f, 0.8f};
+    float intensity = 4.0f;
+    float distance = 10.0f;
+    float decay = 10.0f;
+    float angleDeg = 45.0f;
+    float falloffStartDeg = 30.0f;
+  };
+  SpotLightSettings spotLightSettings_;
+  PointLight savedPointLight_{};
+  SpotLight savedSpotLight_{};
+
   DebugCamera debugCamera_;
   bool useDebugCamera_ = false;
 
@@ -108,6 +149,7 @@ private:
   std::unique_ptr<Object3d> backdropWallObject_; // 背景遮蔽用壁（ディゾルブ時のクリア色露出防止）
   std::unique_ptr<Object3d> playerCoverObject_;
   std::unique_ptr<Object3d> startBoardObject_;
+  std::unique_ptr<Object3d> tutorialBoardObject_;
   // スプライト
   std::unique_ptr<Sprite> titleTextSprite_;
   std::unique_ptr<Sprite> controlSprite_;
@@ -177,6 +219,16 @@ private:
   StartBoardObjectInfo startBoardObjectSettings_ = {
       {0.0f, 0.0f, 22.0f}, {0.0f, 0.0f, 0.0f}, {3.0f, 1.5f, 0.3f}};
 
+  struct TutorialBoardObjectInfo {
+    Vector3 position_ = {-0.85f, 1.00f, 0.7f};
+    Vector3 rotation_ = {0.0f, -0.5f, 0.0f};
+    Vector3 scale_ = {0.16f, 0.16f, 0.05f};
+    Vector3 baseAabbSize_ = {3.0f, 1.5f, 0.3f};
+    StartBoardState state_ = StartBoardState::Standing;
+    float fallAngle_ = 0.0f;
+  };
+  TutorialBoardObjectInfo tutorialBoardSettings_;
+
   struct TargetBoardInfo;
   // 的の状態の State Pattern 基底インターフェース
   class ITargetState {
@@ -204,6 +256,18 @@ private:
     float moveSpeed_ = 0.0f;     // 移動速度（角周波数）
     float moveAmplitude_ = 1.0f; // 振幅（±1.0m で計2m移動）
     float moveTimer_ = 0.0f;     // 移動用タイマー
+    int hp_ = 1;
+    int maxHp_ = 1;
+    bool preventAutoRise_ = false;
+    bool isElite_ = false;
+    bool isInvincible_ = false;
+    Vector4 color_ = {1.0f, 1.0f, 1.0f, 1.0f};
+    float damageBarRatio_ = 1.0f;
+    bool isHpGaugeVisible_ = false;
+    std::unique_ptr<Sprite> hpBgSprite_;
+    std::unique_ptr<Sprite> hpDamageSprite_;
+    std::unique_ptr<Sprite> hpFillSprite_;
+    std::unique_ptr<Sprite> hpFrameSprite_;
 
     void ChangeState(std::unique_ptr<ITargetState> nextState) {
       state_ = std::move(nextState);
@@ -259,7 +323,7 @@ private:
   static constexpr float kCoverYTarget = -0.5f; // カバー時のY座標目標値
 
   // --- 照準中のターゲット情報 ---
-  enum class TargetType { None, Cover, StartBoard, TargetBoard };
+  enum class TargetType { None, Cover, StartBoard, TutorialBoard, TargetBoard };
   TargetType currentAimTarget_ = TargetType::None;
   int aimedTargetIndex_ = -1; // 狙っている的の番号 (0〜3)
 
@@ -285,7 +349,39 @@ private:
   bool isStartingDemo_ = false;
   Vector2 demoCursorPos_ = { 640.0f, 360.0f };
   Vector2 lastRecordedMousePos_ = { 0.0f, 0.0f };
-  static constexpr float kDemoIdleTimeout = 1.0f; // 1秒無入力でデモへ
+  static constexpr float kDemoIdleTimeout = 10.0f; // 10秒無入力でデモへ
+
+  // --- チュートリアル管理 ---
+  std::unique_ptr<TutorialController> tutorialController_;
+  std::unique_ptr<ShootingHUD> tutorialHud_;
+  std::unique_ptr<ShootingPlayerController> tutorialPlayerController_;
+  std::unique_ptr<ShootingEffectManager> tutorialEffectManager_;
+  std::unique_ptr<Sprite> tutorialStepControlSprite_;
+  std::unique_ptr<Sprite> tutorialTextSprite_;
+  struct TutorialTextSpriteSettings {
+    Vector2 translate_ = {250.0f, 200.0f};
+    Vector2 scale_ = {400.0f, 200.0f};
+  };
+  TutorialTextSpriteSettings tutorialTextSpriteSettings_;
+  bool isTutorialUiActive_ = false;
+  bool showTutorialStepControl_ = false;
+  bool showTutorialText_ = false;
+  float tutorialControlAlpha_ = 0.0f;
+  float titleUiAlpha_ = 1.0f;
+  float tutorialUiAlpha_ = 0.0f;
+  float tutorialTransitionTimer_ = 0.0f;
+  float tutorialLifeBlinkTimer_ = 0.0f;
+  float tutorialDamageGrayscale_ = 0.0f;
+  float tutorialRadialBlurTimer_ = 0.0f;
+  float tutorialRadialBlurStrength_ = 0.0f;
+  float tutorialRandomNoiseTimer_ = 0.0f;
+  float tutorialCameraShakeTimer_ = 0.0f;
+  float tutorialCameraShakeDuration_ = 0.0f;
+  float tutorialCameraShakeIntensity_ = 0.0f;
+  Vector3 currentRayOrigin_{};
+  Vector3 currentRayDir_{0.0f, 0.0f, 1.0f};
+  Vector2 currentMousePos_{640.0f, 360.0f};
+  static constexpr float kTutorialFadeDuration = 0.5f;
 
   // --- 退場演出用 ---
   const Vector3 kTransitionEdgeColor = { 0.0f, 1.0f, 0.8f };  // ディゾルブ境界の発光色
@@ -343,7 +439,20 @@ private:
   // テクスチャファイルパスを保持
   const std::string tilePath_ = "tile.png";
   const std::string startBoardTexPath_ = "title/titleStart.png";
+  const std::string tutorialBoardTexPath_ = "title/titleTutorial.png";
   const std::string titleTextPath_ = "title/titleText.png";
-  const std::string controlPath_ = "ui/control.png";
+  const std::string controlPath_ = "ui/controlTitleScene.png";
+  const std::string tutorialShotControlPath_ = "Tutorial/shotControl.png";
+  const std::string tutorialSwitchControlPath_ = "Tutorial/switchControl.png";
+  const std::string tutorialReloadControlPath_ = "Tutorial/reloadControl.png";
+  const std::string tutorialHideControlPath_ = "Tutorial/hideControl.png";
+  const std::string tutorialShotTextPath_ = "Tutorial/shotTutorial.png";
+  const std::string tutorialDropTextPath_ = "Tutorial/dropTutorial.png";
+  const std::string tutorialSwitchTextPath_ = "Tutorial/switchTutorial.png";
+  const std::string tutorialReloadTextPath_ = "Tutorial/reloadTutorial.png";
+  const std::string tutorialHideTextPath_ = "Tutorial/hideTutorial.png";
+  const std::string tutorialJammingTextPath_ = "Tutorial/jammingTutorial.png";
+  const std::string tutorialBlastTextPath_ = "Tutorial/blastTutorial.png";
+  const std::string tutorialTimeTextPath_ = "Tutorial/timeTutorial.png";
   const std::string crosshairPath_ = "ui/crosshair.png";
 };

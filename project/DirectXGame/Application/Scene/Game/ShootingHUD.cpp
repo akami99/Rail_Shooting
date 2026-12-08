@@ -134,9 +134,9 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
   rTextSprite_->SetTranslate(rTextPos_);
   rTextSprite_->SetScale(rTextScale_);
 
-  TextureManager::GetInstance()->LoadTexture("ui/control_gameScene.png");
+  TextureManager::GetInstance()->LoadTexture("ui/controlGameScene.png");
   controlSprite_ = std::make_unique<Sprite>();
-  controlSprite_->Initialize("ui/control_gameScene.png");
+  controlSprite_->Initialize("ui/controlGameScene.png");
   controlSprite_->SetAnchorPoint({ 0.5f, 0.5f });
   controlSprite_->SetTranslate(controlPos_);
   controlSprite_->SetScale(controlScale_);
@@ -526,10 +526,12 @@ void ShootingHUD::DrawProgressBar() {
   for (const auto& tick : waveTickSprites_) {
     if (tick) tick->Draw();
   }
-  for (const auto& icon : waveIconSprites_) {
-    if (icon) icon->Draw();
+  if (showProgressIcons_) {
+    for (const auto& icon : waveIconSprites_) {
+      if (icon) icon->Draw();
+    }
+    if (bossWaveIconSprite_) bossWaveIconSprite_->Draw();
   }
-  if (bossWaveIconSprite_) bossWaveIconSprite_->Draw();
   if (playerMarkerSprite_) playerMarkerSprite_->Draw();
 }
 
@@ -537,9 +539,13 @@ void ShootingHUD::DrawScoreAndGuides() {
   for (const auto& unit : scoreUnits_) {
     if (unit) unit->Draw();
   }
-  if (escTextSprite_) escTextSprite_->Draw();
-  if (rTextSprite_) rTextSprite_->Draw();
-  if (controlSprite_) controlSprite_->Draw();
+  if (showEscAndRSprites_) {
+    if (escTextSprite_) escTextSprite_->Draw();
+    if (rTextSprite_) rTextSprite_->Draw();
+  }
+  if (showControlSprite_ && controlSprite_) {
+    controlSprite_->Draw();
+  }
 }
 
 void ShootingHUD::DrawTimer(bool showDecimals) {
@@ -712,4 +718,36 @@ void ShootingHUD::ResetGameOverColors() {
   if (playerMarkerSprite_) {
     playerMarkerSprite_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
   }
+}
+
+void ShootingHUD::ApplyUiAlpha(float alpha) {
+  float a = std::clamp(alpha, 0.0f, 1.0f);
+  auto scaleAlpha = [a](Sprite* sprite, float baseAlpha = -1.0f) {
+    if (!sprite) return;
+    Vector4 col = sprite->GetColor();
+    col.w = (baseAlpha >= 0.0f ? baseAlpha : col.w) * a;
+    sprite->SetColor(col);
+  };
+
+  scaleAlpha(lifeBg_.get(), 0.8f);
+  for (auto& unit : lifeUnits_) { scaleAlpha(unit.get()); }
+  for (auto& divider : lifeDividers_) { scaleAlpha(divider.get(), 0.95f); }
+
+  scaleAlpha(progressBg_.get(), 0.75f);
+  scaleAlpha(progressBar_.get(), 1.0f);
+  for (auto& tick : waveTickSprites_) { scaleAlpha(tick.get(), 0.85f); }
+  for (auto& icon : waveIconSprites_) { scaleAlpha(icon.get()); }
+  scaleAlpha(bossWaveIconSprite_.get());
+  scaleAlpha(playerMarkerSprite_.get(), 1.0f);
+
+  scaleAlpha(scoreBg_.get(), 0.8f);
+  for (auto& unit : scoreUnits_) { scaleAlpha(unit.get(), 1.0f); }
+
+  scaleAlpha(timerBg_.get(), 0.8f);
+  for (auto& unit : timerUnits_) { scaleAlpha(unit.get(), 1.0f); }
+  scaleAlpha(timerDot_.get(), 1.0f);
+
+  scaleAlpha(escTextSprite_.get(), 1.0f);
+  scaleAlpha(rTextSprite_.get(), 1.0f);
+  scaleAlpha(controlSprite_.get(), 1.0f);
 }

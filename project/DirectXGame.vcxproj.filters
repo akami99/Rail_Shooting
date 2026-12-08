@@ -291,6 +291,9 @@
     <ClCompile Include="DirectXGame\Application\Scene\Title\TitleScene.cpp">
       <Filter>ソース ファイル\Application\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="DirectXGame\Application\Scene\Title\TutorialController.cpp">
+      <Filter>ソース ファイル\Application\Scene</Filter>
+    </ClCompile>
     <ClCompile Include="DirectXGame\Application\Scene\Game\ShootingScene.cpp">
       <Filter>ソース ファイル\Application\Scene</Filter>
     </ClCompile>
@@ -471,6 +474,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="DirectXGame\Application\Scene\Title\TitleScene.h">
+      <Filter>ヘッダー ファイル\Application\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXGame\Application\Scene\Title\TutorialController.h">
       <Filter>ヘッダー ファイル\Application\Scene</Filter>
     </ClInclude>
     <ClInclude Include="DirectXGame\Application\Scene\Game\ShootingScene.h">

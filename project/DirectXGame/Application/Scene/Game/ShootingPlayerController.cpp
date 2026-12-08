@@ -147,6 +147,44 @@ void ShootingPlayerController::SetCurrentWeapon(WeaponType weapon) {
     activeWeapon_ = (weapon == WeaponType::MachineGun) ? machineGunWeapon_.get() : handgunWeapon_.get();
 }
 
+void ShootingPlayerController::SetHandgunAmmo(int ammo) {
+    if (handgunWeapon_) {
+        handgunWeapon_->SetAmmo(ammo);
+    }
+}
+
+void ShootingPlayerController::SetMachineGunAmmo(int ammo) {
+    if (machineGunWeapon_) {
+        machineGunWeapon_->SetAmmo(ammo);
+    }
+}
+
+bool ShootingPlayerController::ConsumeReloadCompleted() {
+    bool completed = reloadCompletedFlag_;
+    reloadCompletedFlag_ = false;
+    return completed;
+}
+
+void ShootingPlayerController::ApplyUiAlpha(float alpha) {
+    float a = std::clamp(alpha, 0.0f, 1.0f);
+    auto scaleAlpha = [a](Sprite* sprite) {
+        if (!sprite) return;
+        Vector4 col = sprite->GetColor();
+        col.w *= a;
+        sprite->SetColor(col);
+    };
+    if (ammoBg_) {
+        ammoBg_->SetColor({0.2f, 0.2f, 0.2f, 0.8f * a});
+    }
+    for (auto& unit : ammoUnits_) { scaleAlpha(unit.get()); }
+    scaleAlpha(machineGunAmmoBar_.get());
+    if (weaponBg_) { weaponBg_->SetColor({1.0f, 1.0f, 1.0f, a}); }
+    if (weaponSelectCursor_) { weaponSelectCursor_->SetColor({1.0f, 1.0f, 1.0f, a}); }
+    scaleAlpha(weaponHandgunIcon_.get());
+    scaleAlpha(weaponMachineGunIcon_.get());
+    scaleAlpha(weaponMachineGunAmmoGetIcon_.get());
+}
+
 void ShootingPlayerController::Initialize(const std::string& crosshairPath) {
   handgunWeapon_ = std::make_unique<HandgunWeapon>();
   machineGunWeapon_ = std::make_unique<MachineGunWeapon>();
@@ -258,6 +296,8 @@ void ShootingPlayerController::ResetState(bool resetMachineGunAmmo) {
   coverYOffset_ = 0.0f;
   reloadTimer_ = 0.0f;
   lastReloadCount_ = 0;
+  reloadCompletedFlag_ = false;
+  canShoot_ = true;
 }
 
 void ShootingPlayerController::ResetAmmoUnitsLayout() {
@@ -315,6 +355,7 @@ void ShootingPlayerController::UpdateCoverAndWeapon(bool isDemoMode, bool demoIs
       if (reloadTimer_ >= kReloadDuration) {
         handgunWeapon_->SetAmmo(handgunWeapon_->GetMaxAmmo());
         reloadTimer_ = 0.0f;
+        reloadCompletedFlag_ = true;
 
         if (camera && effectManager) {
           Vector3 camPos = camera->GetTranslate();
@@ -349,12 +390,14 @@ void ShootingPlayerController::FadeCrosshair(float remainAlpha) {
 }
 
 bool ShootingPlayerController::TryFire(bool isDemoMode, bool demoShootTriggered) {
-  if (isCovering_ || shootCooldownTimer_ > 0.0f || !activeWeapon_) {
+  if (!canShoot_ || isCovering_ || shootCooldownTimer_ > 0.0f || !activeWeapon_) {
     return false;
   }
 
+  bool infinite = isDebugInfiniteAmmo_ ||
+                  (isInfiniteHandgunAmmo_ && GetCurrentWeapon() == WeaponType::Handgun);
   if (activeWeapon_->WantsFireInput(isDemoMode, demoShootTriggered) &&
-      activeWeapon_->TryConsumeShot(isDebugInfiniteAmmo_)) {
+      activeWeapon_->TryConsumeShot(infinite)) {
     shootCooldownTimer_ = activeWeapon_->GetFireInterval();
     return true;
   }
