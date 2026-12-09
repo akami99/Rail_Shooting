@@ -75,7 +75,7 @@ public:
     // 爆発弾への射撃命中判定（SpecialAmmo ステップ用）
     bool TryHitBlastProjectile(const Vector3& rayOrigin, const Vector3& rayDir, Context& ctx);
 
-    Step GetCurrentStep() const { return currentStep_; }
+    Step GetCurrentStep() const { return stepState_ ? stepState_->GetStep() : Step::ShootTarget; }
     bool IsFinished() const { return isFinished_; }
     float GetProgressValue() const;
     float GetDisplayTimer() const;
@@ -93,13 +93,51 @@ private:
         Blast = 1    // 工兵タイプ + 爆発弾2回
     };
 
+    // State Pattern 基底インターフェース（チュートリアル進行ステップ）
+    // 状態遷移:
+    //   ShootTarget -> AmmoDrop -> SwitchWeapon -> Reload -> Cover -> SpecialAmmo -> Timer -> Completed
+    class ITutorialStepState {
+    public:
+        virtual ~ITutorialStepState() = default;
+        virtual Step GetStep() const = 0;
+        virtual const char* GetStepName(const TutorialController& controller) const = 0;
+        virtual void OnEnter(TutorialController& controller, Context& ctx) = 0;
+        virtual void Update(TutorialController& controller, Context& ctx) = 0;
+        virtual void OnTargetKilled(TutorialController& controller, TargetView& target, Context& ctx) {
+            (void)controller; (void)target; (void)ctx;
+        }
+        virtual bool TryHitBlastProjectile(TutorialController& controller, const Vector3& rayOrigin,
+                                           const Vector3& rayDir, Context& ctx) {
+            (void)controller; (void)rayOrigin; (void)rayDir; (void)ctx;
+            return false;
+        }
+        virtual void OnProjectileResolved(TutorialController& controller) {
+            (void)controller;
+        }
+        virtual float GetDisplayTimer(const TutorialController& controller) const {
+            (void)controller;
+            return 0.0f;
+        }
+    };
+    class ShootTargetStepState;
+    class AmmoDropStepState;
+    class SwitchWeaponStepState;
+    class ReloadStepState;
+    class CoverStepState;
+    class SpecialAmmoStepState;
+    class TimerStepState;
+    class CompletedStepState;
+
+    static std::unique_ptr<ITutorialStepState> CreateStepState(Step step);
+    void ChangeStepState(std::unique_ptr<ITutorialStepState> nextState, Context& ctx);
     void EnterStep(Step nextStep, Context& ctx);
     void SetupTargets(Context& ctx, const Vector4& color, int maxHp, bool isElite, bool preventAutoRise, bool isInvincible, bool standUp);
     void SpawnEnemyProjectile(EnemyProjectile::Type type, Context& ctx);
     void UpdateStepProjectiles(Context& ctx, bool countCoverSuccess);
     void ApplyTutorialDamageAndRecoverIfNeeded(Context& ctx, int damage);
+    static bool AreAllTargetsDown(const Context& ctx);
 
-    Step currentStep_ = Step::ShootTarget;
+    std::unique_ptr<ITutorialStepState> stepState_;
     bool isFinished_ = false;
 
     // ステップごとの内部状態

@@ -4,7 +4,6 @@
 #include "PipelineManager.h"
 #include "SrvManager.h"
 #include "TextureManager.h"
-#include "Object3d/Object3dCommon.h"
 #include "Camera/Camera.h"
 #include "Math/Functions/MathUtils.h"
 #include <cstring>
@@ -29,7 +28,8 @@ void CopyPostEffect::Initialize() {
     paramsMapped_->strength = 1.0f;
 }
 
-void CopyPostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void CopyPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     commandList->SetGraphicsRootConstantBufferView(0, paramsResource_->GetGPUVirtualAddress());
 }
@@ -58,7 +58,8 @@ void ColorFilterPostEffect::Initialize() {
     currentStrength_ = strengthNext_;
 }
 
-void ColorFilterPostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void ColorFilterPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     if (currentStrength_ != strengthNext_) {
         currentStrength_ = strengthNext_;
@@ -77,7 +78,8 @@ void VignettePostEffect::Initialize() {
     paramsMapped_->exponent = exponentNext_;
 }
 
-void VignettePostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void VignettePostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     if (currentScale_ != scaleNext_ || currentExponent_ != exponentNext_) {
         currentScale_ = scaleNext_;
@@ -97,7 +99,8 @@ void SmoothingPostEffect::Initialize() {
     paramsMapped_->kernelSize = kernelSizeNext_;
 }
 
-void SmoothingPostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void SmoothingPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     if (currentKernelSize_ != kernelSizeNext_) {
         currentKernelSize_ = kernelSizeNext_;
@@ -116,7 +119,8 @@ void GaussianBlurPostEffect::Initialize() {
     paramsMapped_->sigma = sigmaNext_;
 }
 
-void GaussianBlurPostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void GaussianBlurPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     if (currentKernelSize_ != kernelSizeNext_ || currentSigma_ != sigmaNext_) {
         currentKernelSize_ = kernelSizeNext_;
@@ -138,9 +142,8 @@ void OutlinePostEffect::Initialize() {
     std::memset(&currentProjectionInverse_, 0, sizeof(currentProjectionInverse_));
 }
 
-void OutlinePostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void OutlinePostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
     commandList->SetPipelineState(pso_.Get());
-    Camera* camera = Object3dCommon::GetInstance()->GetDefaultCamera();
     if (camera) {
         Matrix4x4 proj = camera->GetProjectionMatrix();
         Matrix4x4 projInv = MathUtils::Inverse(proj);
@@ -171,7 +174,8 @@ void RadialBlurPostEffect::Initialize() {
     paramsMapped_->sampleCount = sampleCountNext_;
 }
 
-void RadialBlurPostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void RadialBlurPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     if (currentCenterX_ != centerXNext_ ||
         currentCenterY_ != centerYNext_ ||
@@ -204,7 +208,8 @@ void DissolvePostEffect::Initialize() {
     paramsMapped_->edgeRange = edgeRangeNext_;
 }
 
-void DissolvePostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void DissolvePostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
 
     // t1 (Root Parameter 2) にマスクテクスチャの SRV をバインド
@@ -248,7 +253,8 @@ void RandomPostEffect::Update(float deltaTime) {
     currentTime_ += deltaTime;
 }
 
-void RandomPostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void RandomPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     // 時間経過を伴うため毎フレーム定数バッファを更新する
     paramsMapped_->time = currentTime_;
@@ -267,7 +273,8 @@ void HSVPostEffect::Initialize() {
     paramsMapped_->value = valueNext_;
 }
 
-void HSVPostEffect::Apply(ID3D12GraphicsCommandList* commandList) {
+void HSVPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera) {
+    (void)camera;
     commandList->SetPipelineState(pso_.Get());
     if (currentHue_ != hueNext_ || currentSaturation_ != saturationNext_ || currentValue_ != valueNext_) {
         currentHue_ = hueNext_;

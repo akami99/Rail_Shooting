@@ -61,6 +61,9 @@ public:
 
     // 状態取得・設定
     int GetHp() const { return hp_; }
+    int GetMaxHp() const { return kMaxHp; }
+    int GetMaxAmmo() const { return kMaxAmmo; }
+    int GetMaxMachineGunAmmo() const { return kMaxMachineGunAmmo; }
     bool IsCovering() const { return isCovering_; }
     bool IsForceInvincible(bool isAutoClearing) const {
         return isAutoClearing || isDebugInvincible_ || sectionJumpInvincibleTimer_ > 0.0f;

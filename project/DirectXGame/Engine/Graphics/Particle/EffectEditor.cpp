@@ -345,7 +345,7 @@ void EffectEditor::RecordCommand(std::unique_ptr<IEffectCommand> command) {
 	if (!command) return;
 	undoStack_.push_back(std::move(command));
 	if (undoStack_.size() > kMaxHistorySize) {
-		undoStack_.erase(undoStack_.begin());
+		undoStack_.pop_front();
 	}
 	redoStack_.clear();
 }

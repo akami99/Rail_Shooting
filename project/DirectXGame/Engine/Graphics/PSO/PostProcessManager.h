@@ -9,6 +9,7 @@
 #include "PostEffects.h"
 
 class RenderTexture;
+class Camera;
 
 /// @brief ポストプロセス（グレースケール・セピア等）の切り替えと
 ///        IPostEffect 派生クラス群の管理を行うシングルトン管理クラス
@@ -129,7 +130,8 @@ public:
     /// 画面全体にポストエフェクトを描画する
     /// </summary>
     /// <param name="renderTexture">オフスクリーンレンダリング結果</param>
-    void Draw(RenderTexture* renderTexture);
+    /// <param name="camera">参照用カメラ（nullptr時はデフォルトカメラを使用）</param>
+    void Draw(RenderTexture* renderTexture, const Camera* camera = nullptr);
 
     /// <summary>
     /// 更新処理を行う（ロジックの更新）

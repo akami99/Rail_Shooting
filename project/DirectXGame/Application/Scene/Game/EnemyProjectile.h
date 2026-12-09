@@ -65,9 +65,13 @@ public:
 
 protected:
     void ApplyTransformFromVelocity();
+    void ConfigureStats(float radius, int maxHp);
+    void SetSharedModel();
+    void CreateCustomColoredModel(const Vector4& color);
     virtual void SetupVisualAndStats() = 0;
     virtual void EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const = 0;
 
+private:
     std::unique_ptr<Object3d> object_;
     Vector3 position_{};
     Vector3 velocity_{};

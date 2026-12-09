@@ -160,14 +160,33 @@ bool EnemyProjectile::ApplyDamage(int damage) {
     return false; // 耐久値残存
 }
 
+void EnemyProjectile::ConfigureStats(float radius, int maxHp) {
+    radius_ = radius;
+    maxHp_ = maxHp;
+    hp_ = maxHp;
+}
+
+void EnemyProjectile::SetSharedModel() {
+    if (object_) {
+        object_->SetModel(bulletModelPath_);
+    }
+}
+
+void EnemyProjectile::CreateCustomColoredModel(const Vector4& color) {
+    customModel_ = std::make_unique<Model>();
+    customModel_->Initialize(bulletModelDirectory_, bulletModelPath_);
+    customModel_->SetColor(color);
+    if (object_) {
+        object_->SetModel(customModel_.get());
+    }
+}
+
 // =========================================================================
 // NormalEnemyProjectile
 // =========================================================================
 void NormalEnemyProjectile::SetupVisualAndStats() {
-    radius_ = 0.5f;
-    maxHp_ = 1;
-    hp_ = 1;
-    object_->SetModel(bulletModelPath_);
+    ConfigureStats(0.5f, 1);
+    SetSharedModel();
 }
 
 void NormalEnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const {
@@ -179,9 +198,7 @@ void NormalEnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vecto
 // BlastEnemyProjectile
 // =========================================================================
 void BlastEnemyProjectile::SetupVisualAndStats() {
-    radius_ = 0.7f; // ロケット弾イメージで少し大きめ
-    maxHp_ = 5;     // 5回で破壊可能
-    hp_ = maxHp_;
+    ConfigureStats(0.7f, 5); // ロケット弾イメージで少し大きめ・5回で破壊可能
     damageBarRatio_ = 1.0f;
     isHpGaugeVisible_ = false;
 
@@ -206,10 +223,7 @@ void BlastEnemyProjectile::SetupVisualAndStats() {
     hpFrameSprite_->SetScale({70.0f, 14.0f});
 
     // 属性弾用に個別のモデルインスタンスを作成
-    customModel_ = std::make_unique<Model>();
-    customModel_->Initialize(bulletModelDirectory_, bulletModelPath_);
-    customModel_->SetColor({1.0f, 0.8f, 0.0f, 1.0f}); // 黄色
-    object_->SetModel(customModel_.get());
+    CreateCustomColoredModel({1.0f, 0.8f, 0.0f, 1.0f}); // 黄色
 }
 
 void BlastEnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const {
@@ -233,8 +247,8 @@ void BlastEnemyProjectile::Reset(const Vector3& position, const Vector3& velocit
 
 void BlastEnemyProjectile::UpdateHpGauge(Camera* camera, float clientWidth, float clientHeight) {
     isHpGaugeVisible_ = false;
-    // 生存中 かつ 一度でもダメージを受けている（hp_ < maxHp_）場合のみ表示
-    if (isDead_ || !camera || maxHp_ <= 1 || hp_ >= maxHp_) {
+    // 生存中 かつ 一度でもダメージを受けている（hp < maxHp）場合のみ表示
+    if (IsDead() || !camera || GetMaxHp() <= 1 || GetHp() >= GetMaxHp()) {
         return;
     }
 
@@ -247,7 +261,7 @@ void BlastEnemyProjectile::UpdateHpGauge(Camera* camera, float clientWidth, floa
     };
 
     // ランチャー弾の上部ワールド座標（中心からY+0.9m上）
-    Vector3 headWorldPos = MathUtils::Add(position_, {0.0f, 0.9f, 0.0f});
+    Vector3 headWorldPos = MathUtils::Add(GetPosition(), {0.0f, 0.9f, 0.0f});
     Vector3 toHead = MathUtils::Subtract(headWorldPos, camPos);
     if (MathUtils::Dot(toHead, camForward) <= 0.1f) {
         return;
@@ -263,7 +277,7 @@ void BlastEnemyProjectile::UpdateHpGauge(Camera* camera, float clientWidth, floa
     float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
 
     // 目標HP比率と赤残像バーのイージング追従
-    float targetRatio = static_cast<float>(hp_) / static_cast<float>(maxHp_);
+    float targetRatio = static_cast<float>(GetHp()) / static_cast<float>(GetMaxHp());
     if (targetRatio < 0.0f) targetRatio = 0.0f;
     if (damageBarRatio_ > targetRatio) {
         damageBarRatio_ -= (damageBarRatio_ - targetRatio) * 0.12f;
@@ -321,14 +335,8 @@ void BlastEnemyProjectile::DrawHpGauge() {
 // JammingEnemyProjectile
 // =========================================================================
 void JammingEnemyProjectile::SetupVisualAndStats() {
-    radius_ = 0.5f;
-    maxHp_ = 1;
-    hp_ = 1;
-
-    customModel_ = std::make_unique<Model>();
-    customModel_->Initialize(bulletModelDirectory_, bulletModelPath_);
-    customModel_->SetColor({0.0f, 0.5f, 1.0f, 1.0f}); // 青色
-    object_->SetModel(customModel_.get());
+    ConfigureStats(0.5f, 1);
+    CreateCustomColoredModel({0.0f, 0.5f, 1.0f, 1.0f}); // 青色
 }
 
 void JammingEnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const {

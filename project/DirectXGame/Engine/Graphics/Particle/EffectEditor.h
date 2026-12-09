@@ -2,6 +2,7 @@
 
 #include "BlendMode/BlendMode.h"
 #include "ParticleEmitter.h"
+#include <deque>
 #include <memory>
 #include <string>
 #include <vector>
@@ -118,10 +119,10 @@ private:
 	std::string generatedCode_;
 	bool autoRefreshCode_ = true;
 
-	// Undo / Redo コマンド履歴
+	// Undo / Redo コマンド履歴 (リングバッファ的に O(1) で先頭削除するため deque を使用)
 	static constexpr size_t kMaxHistorySize = 64;
-	std::vector<std::unique_ptr<IEffectCommand>> undoStack_;
-	std::vector<std::unique_ptr<IEffectCommand>> redoStack_;
+	std::deque<std::unique_ptr<IEffectCommand>> undoStack_;
+	std::deque<std::unique_ptr<IEffectCommand>> redoStack_;
 	bool hasPendingEdit_ = false;
 	EditorSnapshot pendingBeforeSnapshot_{};
 

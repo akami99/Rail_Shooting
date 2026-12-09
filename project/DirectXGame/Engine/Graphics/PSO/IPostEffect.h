@@ -2,6 +2,8 @@
 
 #include <d3d12.h>
 
+class Camera;
+
 /// @brief ポストエフェクトの基底インターフェース
 class IPostEffect {
 public:
@@ -22,7 +24,8 @@ public:
     /// パイプラインステート・定数バッファ・固有リソースをコマンドリストへ設定する
     /// </summary>
     /// <param name="commandList">描画コマンドリスト</param>
-    virtual void Apply(ID3D12GraphicsCommandList* commandList) = 0;
+    /// <param name="camera">射影行列等の参照用カメラ（不要なエフェクトでは未使用）</param>
+    virtual void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) = 0;
 
     /// <summary>
     /// 描画時に深度バッファの SRV 遷移が必要かどうか

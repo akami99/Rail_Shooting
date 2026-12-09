@@ -5,6 +5,8 @@
 #include "SrvManager.h"
 #include "PipelineManager.h"
 #include "TextureManager.h"
+#include "Object3d/Object3dCommon.h"
+#include "Camera/Camera.h"
 
 // 静的メンバの実体化
 std::unique_ptr<PostProcessManager> PostProcessManager::instance_;
@@ -59,7 +61,7 @@ void PostProcessManager::Initialize() {
     );
 }
 
-void PostProcessManager::Draw(RenderTexture* renderTexture) {
+void PostProcessManager::Draw(RenderTexture* renderTexture, const Camera* camera) {
     ID3D12GraphicsCommandList* commandList = DX12Context::GetInstance()->GetCommandList();
 
     /// モードとパラメータを遅延適用
@@ -93,7 +95,8 @@ void PostProcessManager::Draw(RenderTexture* renderTexture) {
     SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(2, depthSrvIndex_);
 
     // 選択されたエフェクトの適用（ポリモーフィズム）
-    activeEffect->Apply(commandList);
+    const Camera* activeCamera = camera ? camera : Object3dCommon::GetInstance()->GetDefaultCamera();
+    activeEffect->Apply(commandList, activeCamera);
 
     // 全画面三角形の描画
     commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

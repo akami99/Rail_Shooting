@@ -123,18 +123,30 @@ public: // setter
 
   // 座標の設定
   void SetTranslate(const Vector3 &translate) {
-    transform_.translate = translate;
-    isWorldDirty_ = true;
+    if (transform_.translate.x != translate.x ||
+        transform_.translate.y != translate.y ||
+        transform_.translate.z != translate.z) {
+      transform_.translate = translate;
+      isWorldDirty_ = true;
+    }
   }
   // 回転の設定
   void SetRotation(const Vector3 &rotation) {
-    transform_.rotate = rotation;
-    isWorldDirty_ = true;
+    if (transform_.rotate.x != rotation.x ||
+        transform_.rotate.y != rotation.y ||
+        transform_.rotate.z != rotation.z) {
+      transform_.rotate = rotation;
+      isWorldDirty_ = true;
+    }
   }
   // スケールの設定
   void SetScale(const Vector3 &scale) {
-    transform_.scale = scale;
-    isWorldDirty_ = true;
+    if (transform_.scale.x != scale.x ||
+        transform_.scale.y != scale.y ||
+        transform_.scale.z != scale.z) {
+      transform_.scale = scale;
+      isWorldDirty_ = true;
+    }
   }
 
   // 上書き用テクスチャの設定

@@ -338,10 +338,27 @@ void ShootingWaveManager::ClearProjectiles() {
   projectiles_.clear();
 }
 
+bool ShootingWaveManager::TryToPoolIndex(EnemyProjectile::Type type, size_t& outIndex) {
+  switch (type) {
+  case EnemyProjectile::Type::Normal:
+    outIndex = 0;
+    return true;
+  case EnemyProjectile::Type::Blast:
+    outIndex = 1;
+    return true;
+  case EnemyProjectile::Type::Jamming:
+    outIndex = 2;
+    return true;
+  default:
+    return false;
+  }
+}
+
 std::unique_ptr<EnemyProjectile> ShootingWaveManager::AcquireProjectile(
     EnemyProjectile::Type type, const Vector3& position, const Vector3& velocity) {
-  size_t poolIndex = static_cast<size_t>(type);
-  if (poolIndex < projectilePools_.size() && !projectilePools_[poolIndex].empty()) {
+  size_t poolIndex = 0;
+  if (TryToPoolIndex(type, poolIndex) && poolIndex < projectilePools_.size() &&
+      !projectilePools_[poolIndex].empty()) {
     auto proj = std::move(projectilePools_[poolIndex].back());
     projectilePools_[poolIndex].pop_back();
     proj->Reset(position, velocity);
@@ -352,8 +369,8 @@ std::unique_ptr<EnemyProjectile> ShootingWaveManager::AcquireProjectile(
 
 void ShootingWaveManager::ReleaseProjectileToPool(std::unique_ptr<EnemyProjectile> projectile) {
   if (!projectile) return;
-  size_t poolIndex = static_cast<size_t>(projectile->GetType());
-  if (poolIndex < projectilePools_.size()) {
+  size_t poolIndex = 0;
+  if (TryToPoolIndex(projectile->GetType(), poolIndex) && poolIndex < projectilePools_.size()) {
     projectilePools_[poolIndex].push_back(std::move(projectile));
   }
 }

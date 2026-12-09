@@ -203,13 +203,15 @@ private:
     void NotifyEliteEnemyDefeated(const Vector3& worldPos);
 
     // Object Pool パターン：弾種ごとの再利用プール
+    static constexpr size_t kProjectilePoolCount = 3;
+    static bool TryToPoolIndex(EnemyProjectile::Type type, size_t& outIndex);
     std::unique_ptr<EnemyProjectile> AcquireProjectile(EnemyProjectile::Type type,
                                                        const Vector3& position,
                                                        const Vector3& velocity);
     void ReleaseProjectileToPool(std::unique_ptr<EnemyProjectile> projectile);
 
     std::vector<IShootingEventObserver*> observers_;
-    std::array<std::vector<std::unique_ptr<EnemyProjectile>>, 3> projectilePools_;
+    std::array<std::vector<std::unique_ptr<EnemyProjectile>>, kProjectilePoolCount> projectilePools_;
 
     static constexpr uint32_t kSpawnSwarmCount = 100;
     static constexpr uint32_t kAmbientSwarmCount = 1000;

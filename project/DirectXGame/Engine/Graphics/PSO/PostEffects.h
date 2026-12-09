@@ -10,7 +10,7 @@
 class CopyPostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
 private:
     struct Params {
@@ -29,7 +29,7 @@ public:
     explicit ColorFilterPostEffect(bool isSepia);
 
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetStrength(float strength) { strengthNext_ = strength; }
     float GetStrength() const { return strengthNext_; }
@@ -53,7 +53,7 @@ private:
 class VignettePostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetParams(float scale, float exponent) {
         scaleNext_ = scale;
@@ -82,7 +82,7 @@ private:
 class SmoothingPostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetParams(int kernelSize) { kernelSizeNext_ = kernelSize; }
     int GetKernelSize() const { return kernelSizeNext_; }
@@ -105,7 +105,7 @@ private:
 class GaussianBlurPostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetParams(int kernelSize, float sigma) {
         kernelSizeNext_ = kernelSize;
@@ -135,7 +135,7 @@ private:
 class OutlinePostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
     bool NeedsDepthResource() const override { return true; }
 
     void SetParams(float depthEdgeMultiplier, float colorEdgeMultiplier) {
@@ -168,7 +168,7 @@ private:
 class RadialBlurPostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetParams(float centerX, float centerY, float width, int sampleCount) {
         centerXNext_ = centerX;
@@ -206,7 +206,7 @@ private:
 class DissolvePostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetParams(const float edgeColor[3], float threshold, float edgeRange) {
         edgeColorNext_[0] = edgeColor[0];
@@ -249,7 +249,7 @@ class RandomPostEffect : public IPostEffect {
 public:
     void Initialize() override;
     void Update(float deltaTime) override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetParams(float strength) { strengthNext_ = strength; }
     float GetStrength() const { return strengthNext_; }
@@ -273,7 +273,7 @@ private:
 class HSVPostEffect : public IPostEffect {
 public:
     void Initialize() override;
-    void Apply(ID3D12GraphicsCommandList* commandList) override;
+    void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
 
     void SetParams(float hue, float saturation, float value) {
         hueNext_ = hue;

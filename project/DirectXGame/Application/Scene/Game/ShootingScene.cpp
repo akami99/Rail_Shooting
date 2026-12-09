@@ -1013,7 +1013,7 @@ void ShootingScene::Update() {
   {
     lifeBlinkTimer_ += ApplicationConfig::kDeltaTime;
     if (hud_ && playerController_) {
-      hud_->UpdateLifeGauge(playerController_->GetHp(), ShootingPlayerController::kMaxHp, lifeBlinkTimer_);
+      hud_->UpdateLifeGauge(playerController_->GetHp(), playerController_->GetMaxHp(), lifeBlinkTimer_);
     }
   }
 
@@ -1157,7 +1157,7 @@ void ShootingScene::Draw() {
     // UIのゲージ（メモリやバー）
     if (showUI) {
     if (hud_ && playerController_) {
-      hud_->DrawLifeGauge(playerController_->GetHp(), ShootingPlayerController::kMaxHp);
+      hud_->DrawLifeGauge(playerController_->GetHp(), playerController_->GetMaxHp());
     }
     if (playerController_) {
       playerController_->DrawAmmoAndWeaponUI();
@@ -1317,7 +1317,7 @@ void ShootingScene::JumpToSection(int index) {
     playerController_->ResetState(true);
     playerController_->ResetAmmoUnitsLayout();
     if (hud_) {
-      hud_->ResetLifeGauge(playerController_->GetHp(), ShootingPlayerController::kMaxHp);
+      hud_->ResetLifeGauge(playerController_->GetHp(), playerController_->GetMaxHp());
     }
   }
 
@@ -1447,7 +1447,7 @@ void ShootingScene::UpdateDemoAI() {
   ctx.playerHp = playerController_ ? playerController_->GetHp() : ShootingPlayerController::kMaxHp;
   ctx.directDamage = kDirectDamage;
   ctx.ammo = playerController_ ? playerController_->GetAmmo() : ShootingPlayerController::kMaxAmmo;
-  ctx.maxAmmo = ShootingPlayerController::kMaxAmmo;
+  ctx.maxAmmo = playerController_ ? playerController_->GetMaxAmmo() : ShootingPlayerController::kMaxAmmo;
   ctx.machineGunAmmo = playerController_ ? playerController_->GetMachineGunAmmo() : 0;
   ctx.isMachineGun = playerController_ && (playerController_->GetCurrentWeapon() == ShootingPlayerController::WeaponType::MachineGun);
   ctx.reloadDuration = ShootingPlayerController::kReloadDuration;

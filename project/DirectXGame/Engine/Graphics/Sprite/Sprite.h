@@ -123,27 +123,54 @@ public: // メンバ関数
   // setter
 
   // 座標の設定
-  void SetTranslate(const Vector2 &translate) { translate_ = translate; isDirty_ = true; }
+  void SetTranslate(const Vector2 &translate) {
+    if (translate_.x != translate.x || translate_.y != translate.y) {
+      translate_ = translate;
+      isDirty_ = true;
+    }
+  }
   // 回転の設定
-  void SetRotation(const float &rotation) { rotation_ = rotation; isDirty_ = true; }
+  void SetRotation(const float &rotation) {
+    if (rotation_ != rotation) {
+      rotation_ = rotation;
+      isDirty_ = true;
+    }
+  }
   // スケールの設定
-  void SetScale(const Vector2 &scale) { scale_ = scale; isDirty_ = true; }
+  void SetScale(const Vector2 &scale) {
+    if (scale_.x != scale.x || scale_.y != scale.y) {
+      scale_ = scale;
+      isDirty_ = true;
+    }
+  }
   // 色の設定
   void SetColor(const Vector4 &color) { materialData_->color = color; }
   // UV座標の設定
   void SetUvTranslate(const Vector3 &uvTranslate) {
-    uvTransform_.translate = uvTranslate;
-    isDirty_ = true;
+    if (uvTransform_.translate.x != uvTranslate.x ||
+        uvTransform_.translate.y != uvTranslate.y ||
+        uvTransform_.translate.z != uvTranslate.z) {
+      uvTransform_.translate = uvTranslate;
+      isDirty_ = true;
+    }
   }
   // UV回転の設定
   void SetUvRotation(const Vector3 &uvRotation) {
-    uvTransform_.rotate = uvRotation;
-    isDirty_ = true;
+    if (uvTransform_.rotate.x != uvRotation.x ||
+        uvTransform_.rotate.y != uvRotation.y ||
+        uvTransform_.rotate.z != uvRotation.z) {
+      uvTransform_.rotate = uvRotation;
+      isDirty_ = true;
+    }
   }
   // UVスケールの設定
   void SetUvScale(const Vector3 &uvScale) {
-    uvTransform_.scale = uvScale;
-    isDirty_ = true;
+    if (uvTransform_.scale.x != uvScale.x ||
+        uvTransform_.scale.y != uvScale.y ||
+        uvTransform_.scale.z != uvScale.z) {
+      uvTransform_.scale = uvScale;
+      isDirty_ = true;
+    }
   }
   // テクスチャを設定するためのセッター
   void SetTexture(const std::string &filePath);
@@ -151,22 +178,38 @@ public: // メンバ関数
   void SetTexture(uint32_t srvIndex);
   // アンカーポイントの設定
   void SetAnchorPoint(const Vector2 &anchorPoint) {
-    anchorPoint_ = anchorPoint;
-    isDirty_ = true;
+    if (anchorPoint_.x != anchorPoint.x || anchorPoint_.y != anchorPoint.y) {
+      anchorPoint_ = anchorPoint;
+      isDirty_ = true;
+    }
   }
   // 左右フリップの設定
-  void SetFlipX(const bool &isFlipX) { isFlipX_ = isFlipX; isDirty_ = true; }
+  void SetFlipX(const bool &isFlipX) {
+    if (isFlipX_ != isFlipX) {
+      isFlipX_ = isFlipX;
+      isDirty_ = true;
+    }
+  }
   // 上下フリップの設定
-  void SetFlipY(const bool &isFlipY) { isFlipY_ = isFlipY; isDirty_ = true; }
+  void SetFlipY(const bool &isFlipY) {
+    if (isFlipY_ != isFlipY) {
+      isFlipY_ = isFlipY;
+      isDirty_ = true;
+    }
+  }
   // テクスチャ左上座標の設定
   void SetTextureLeftTop(const Vector2 &textureLeftTop) {
-    textureLeftTop_ = textureLeftTop;
-    isDirty_ = true;
+    if (textureLeftTop_.x != textureLeftTop.x || textureLeftTop_.y != textureLeftTop.y) {
+      textureLeftTop_ = textureLeftTop;
+      isDirty_ = true;
+    }
   }
   // テクスチャ切り出しサイズの設定
   void SetTextureSize(const Vector2 &textureSize) {
-    textureSize_ = textureSize;
-    isDirty_ = true;
+    if (textureSize_.x != textureSize.x || textureSize_.y != textureSize.y) {
+      textureSize_ = textureSize;
+      isDirty_ = true;
+    }
   }
 
   // Dissolveの設定

@@ -105,6 +105,10 @@ public:
 #endif // USE_IMGUI
 
 private:
+    // 入場カットシーン State Pattern 基底インターフェース
+    // 状態遷移:
+    //   IntroConstructState -> IntroFastForwardState -> IntroSwarmShowcaseState
+    //   -> IntroRewindState -> IntroReadyGoState -> (完了)
     class IIntroState {
     public:
         virtual ~IIntroState() = default;

@@ -10,6 +10,7 @@
 class DebugCamera : public Camera {
 private:
   // 操作モードの State Pattern 基底インターフェース（内部実装詳細としてカプセル化）
+  // 状態遷移: FirstPersonModeState (一人称) <--[TABキー]--> OrbitModeState (オービット)
   class IDebugCameraModeState {
   public:
     virtual ~IDebugCameraModeState() = default;

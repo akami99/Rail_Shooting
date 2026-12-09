@@ -186,6 +186,9 @@ private:
     void UpdateCrashingDrones(float deltaTime);
 
     // ボス戦フェーズの State Pattern 基底インターフェース（内部実装詳細としてカプセル化）
+    // 状態遷移:
+    //   BossPhase1State (個別突撃) --[生存 <= 50%]--> BossPhase2State (グループ突撃)
+    //                                --[生存 <= 15機]--> BossPhaseFinalState (最終突撃)
     class ISwarmBossPhaseState {
     public:
         virtual ~ISwarmBossPhaseState() = default;

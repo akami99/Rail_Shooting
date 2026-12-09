@@ -238,7 +238,8 @@ void TitleScene::EnteringTutorialPhaseState::OnEnter(TitleScene& scene) {
     scene.tutorialController_->Start(ctx);
   }
   if (scene.tutorialHud_) {
-    scene.tutorialHud_->ResetLifeGauge(ShootingPlayerController::kMaxHp, ShootingPlayerController::kMaxHp);
+    const int maxHp = scene.tutorialPlayerController_ ? scene.tutorialPlayerController_->GetMaxHp() : ShootingPlayerController::kMaxHp;
+    scene.tutorialHud_->ResetLifeGauge(maxHp, maxHp);
   }
 }
 
@@ -269,7 +270,8 @@ void TitleScene::EnteringTutorialPhaseState::Update(TitleScene& scene) {
   if (scene.tutorialHud_ && scene.tutorialController_) {
     std::vector<float> stepProgresses = { 0.0f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f };
     std::vector<bool> stepCleared(7, false);
-    scene.tutorialHud_->UpdateLifeGauge(ShootingPlayerController::kMaxHp, ShootingPlayerController::kMaxHp, 0.0f);
+    const int maxHp = scene.tutorialPlayerController_ ? scene.tutorialPlayerController_->GetMaxHp() : ShootingPlayerController::kMaxHp;
+    scene.tutorialHud_->UpdateLifeGauge(maxHp, maxHp, 0.0f);
     scene.tutorialHud_->UpdateScoreAndGuides(0, false);
     scene.tutorialHud_->UpdateGameplayProgressBar(0.0f, static_cast<float>(TutorialController::kTotalSteps), stepProgresses, stepCleared, false, false, 0.0f);
     scene.tutorialHud_->UpdateGameplayTimer(0.0f);
@@ -430,7 +432,7 @@ void TitleScene::TutorialPhaseState::Update(TitleScene& scene) {
       scene.tutorialTextSprite_->Update();
     }
 
-    scene.tutorialHud_->UpdateLifeGauge(scene.tutorialPlayerController_->GetHp(), ShootingPlayerController::kMaxHp, scene.tutorialLifeBlinkTimer_);
+    scene.tutorialHud_->UpdateLifeGauge(scene.tutorialPlayerController_->GetHp(), scene.tutorialPlayerController_->GetMaxHp(), scene.tutorialLifeBlinkTimer_);
     scene.tutorialHud_->UpdateScoreAndGuides(0, scene.tutorialPlayerController_->IsCovering());
     scene.tutorialHud_->UpdateGameplayProgressBar(
         scene.tutorialController_->GetProgressValue(),
@@ -1024,7 +1026,7 @@ void TitleScene::Draw() {
     if (tutorialHud_ && tutorialPlayerController_) {
       tutorialHud_->DrawCover(tutorialPlayerController_->IsCovering());
       tutorialHud_->DrawGameplayBackgrounds();
-      tutorialHud_->DrawLifeGauge(tutorialPlayerController_->GetHp(), ShootingPlayerController::kMaxHp);
+      tutorialHud_->DrawLifeGauge(tutorialPlayerController_->GetHp(), tutorialPlayerController_->GetMaxHp());
       tutorialPlayerController_->DrawAmmoAndWeaponUI();
       tutorialHud_->DrawProgressBar();
       DrawTutorialTargetHpGauges();

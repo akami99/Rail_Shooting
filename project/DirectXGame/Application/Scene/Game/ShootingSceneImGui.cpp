@@ -159,7 +159,7 @@ void ShootingScene::UpdateImGui_GlobalSettings() {
       if (playerController_) {
         playerController_->ResetAmmoUnitsLayout();
         if (hud_) {
-          hud_->ResetLifeGauge(playerController_->GetHp(), ShootingPlayerController::kMaxHp);
+          hud_->ResetLifeGauge(playerController_->GetHp(), playerController_->GetMaxHp());
         }
       }
 
