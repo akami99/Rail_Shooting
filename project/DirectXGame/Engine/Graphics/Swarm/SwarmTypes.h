@@ -6,11 +6,11 @@ namespace AreneMikanEngine {
 namespace Swarm {
 
 enum class DroneState : uint32_t {
-    Cruise = 0,    // 巡航 (Boids群れ移動)
-    Charge = 1,    // 突撃 (プレイヤーへ直線突撃)
-    Dead = 2,      // 死亡/非表示
-    Crashing = 3,  // 撃破後の墜落・残骸
-    Returning = 4  // 帰還 (カバーされて本隊アンカーへ帰還中)
+    kCruise = 0,    // 巡航 (Boids群れ移動)
+    kCharge = 1,    // 突撃 (プレイヤーへ直線突撃)
+    kDead = 2,      // 死亡/非表示
+    kCrashing = 3,  // 撃破後の墜落・残骸
+    kReturning = 4  // 帰還 (カバーされて本隊アンカーへ帰還中)
 };
 
 // 突撃グループの編隊・螺旋回転パラメータ
@@ -61,7 +61,7 @@ struct SwarmGlobalConstants {
     float cohesionWeight;                      // 結合ウェイト (4 bytes)
     float targetWeight;                        // 目標誘導ウェイト (4 bytes)
     float attackDistance;                      // 突撃移行距離 (4 bytes)
-    float ChargeSpeed;                         // 突撃時速度 (4 bytes)
+    float chargeSpeed;                         // 突撃時速度 (4 bytes)
     AreneMikanEngine::Vector3 cameraPosition;  // カメラ座標 (12 bytes)
     float padding0;                            // パディング (4 bytes)
 

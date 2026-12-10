@@ -2,9 +2,6 @@
 
 #include "Types/GraphicsTypes.h"
 
-#ifndef PARTICLE_TYPES_H
-#define PARTICLE_TYPES_H
-
 namespace AreneMikanEngine {
 
 // パーティクルの構造体
@@ -100,5 +97,3 @@ struct PlaneSettings {
 };
 
 } // namespace AreneMikanEngine
-
-#endif // PARTICLE_TYPES_H

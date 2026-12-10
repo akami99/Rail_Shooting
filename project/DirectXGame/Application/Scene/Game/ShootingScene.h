@@ -40,15 +40,15 @@ public:
 
     // ゲームオーバー/クリア/入場演出フェーズ
     enum class Phase {
-        Intro,              // 入場演出（Construct -> FastForward -> SwarmShowcase -> Rewind -> ReadyGo）
-        Playing,            // 通常プレイ
-        BossIntro,          // ボス登場時の演出
-        SwarmBattle,        // レール終点でのスウォーム演出/戦闘
-        GameOver,           // ゲームオーバー
-        RestartSmoothing,   // リセット後スムージングを徐々に消す
-        BossDefeatLookDown, // ボス撃破後：残骸の散らばる地面へカメラを向け、一斉ディゾルブ
-        ClearVignette,      // クリア時演出：地面ワイヤーフレーム+ディゾルブ＆瞬き・目閉じ暗転
-        ReturnToTitleVignette, // ESCで目を閉じる退場暗転
+        kIntro,              // 入場演出（Construct -> FastForward -> SwarmShowcase -> Rewind -> ReadyGo）
+        kPlaying,            // 通常プレイ
+        kBossIntro,          // ボス登場時の演出
+        kSwarmBattle,        // レール終点でのスウォーム演出/戦闘
+        kGameOver,           // ゲームオーバー
+        kRestartSmoothing,   // リセット後スムージングを徐々に消す
+        kBossDefeatLookDown, // ボス撃破後：残骸の散らばる地面へカメラを向け、一斉ディゾルブ
+        kClearVignette,      // クリア時演出：地面ワイヤーフレーム+ディゾルブ＆瞬き・目閉じ暗転
+        kReturnToTitleVignette, // ESCで目を閉じる退場暗転
     };
 
 private:
@@ -148,7 +148,7 @@ private:
     static constexpr int kBossGroupBlastDamage = 3;
     static constexpr int kLifeSegments = 3;
 
-    Phase phase_ = Phase::Intro;
+    Phase phase_ = Phase::kIntro;
     float phaseTimer_ = 0.0f;
 
     // ボス登場・撃破演出パラメータ

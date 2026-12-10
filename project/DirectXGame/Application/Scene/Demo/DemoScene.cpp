@@ -87,7 +87,7 @@ void DemoScene::Initialize() {
 		uvas.scrollSpeed = { 0.3f, 0.0f };
 		cylinderEmitter.SetUVAnimationSettings(uvas);
 	}
-	cylinderEmitter.SetShapeType(ParticleShapeType::Cylinder);
+	cylinderEmitter.SetShapeType(ParticleShapeType::kCylinder);
 	if (auto* cs = cylinderEmitter.GetCylinderShape()) {
 		CylinderSettings csSettings = cs->GetSettings();
 		csSettings.flipV = true;
@@ -113,7 +113,7 @@ void DemoScene::Initialize() {
 		uvas.scrollSpeed = { 0.1f, 0.0f };
 		ringEmitter.SetUVAnimationSettings(uvas);
 	}
-	ringEmitter.SetShapeType(ParticleShapeType::Ring);
+	ringEmitter.SetShapeType(ParticleShapeType::kRing);
 	if (auto* rs = ringEmitter.GetRingShape()) {
 		RingSettings rsSettings = rs->GetSettings();
 		rsSettings.innerRadius = 0.5f;

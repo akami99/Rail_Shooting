@@ -343,43 +343,43 @@ ComPtr<ID3D12PipelineState> PipelineManager::CreatePostProcessPSO(PostProcessSha
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreatePostProcessPSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::Copy);
+	return CreatePostProcessPSO(PostProcessShaderId::kCopy);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateColorFilterPSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::ColorFilter);
+	return CreatePostProcessPSO(PostProcessShaderId::kColorFilter);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateVignettePSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::Vignette);
+	return CreatePostProcessPSO(PostProcessShaderId::kVignette);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateSmoothingPSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::Smoothing);
+	return CreatePostProcessPSO(PostProcessShaderId::kSmoothing);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateGaussianBlurPSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::GaussianBlur);
+	return CreatePostProcessPSO(PostProcessShaderId::kGaussianBlur);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateOutlinePSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::Outline);
+	return CreatePostProcessPSO(PostProcessShaderId::kOutline);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateRadialBlurPSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::RadialBlur);
+	return CreatePostProcessPSO(PostProcessShaderId::kRadialBlur);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateDissolvePSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::Dissolve);
+	return CreatePostProcessPSO(PostProcessShaderId::kDissolve);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateRandomPSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::Random);
+	return CreatePostProcessPSO(PostProcessShaderId::kRandom);
 }
 
 ComPtr<ID3D12PipelineState> PipelineManager::CreateHSVPSO() {
-	return CreatePostProcessPSO(PostProcessShaderId::HSV);
+	return CreatePostProcessPSO(PostProcessShaderId::kHSV);
 }
 
 
@@ -465,17 +465,17 @@ void PipelineManager::LoadShader() {
 		PostProcessShaderId id;
 		const wchar_t* fileName;
 	};
-	constexpr std::array<PostProcessShaderEntry, static_cast<size_t>(PostProcessShaderId::Count)> kPostProcessShaders = {{
-		{ PostProcessShaderId::Copy,         L"CopyImage.PS.hlsl" },
-		{ PostProcessShaderId::ColorFilter,  L"Grayscale.PS.hlsl" },
-		{ PostProcessShaderId::Vignette,     L"Vignette.PS.hlsl" },
-		{ PostProcessShaderId::Smoothing,    L"Smoothing.PS.hlsl" },
-		{ PostProcessShaderId::GaussianBlur, L"GaussianBlur.PS.hlsl" },
-		{ PostProcessShaderId::Outline,      L"Outline.PS.hlsl" },
-		{ PostProcessShaderId::RadialBlur,   L"RadialBlur.PS.hlsl" },
-		{ PostProcessShaderId::Dissolve,     L"Dissolve.PS.hlsl" },
-		{ PostProcessShaderId::Random,       L"Random.PS.hlsl" },
-		{ PostProcessShaderId::HSV,          L"HSV.PS.hlsl" },
+	constexpr std::array<PostProcessShaderEntry, static_cast<size_t>(PostProcessShaderId::kCount)> kPostProcessShaders = {{
+		{ PostProcessShaderId::kCopy,         L"CopyImage.PS.hlsl" },
+		{ PostProcessShaderId::kColorFilter,  L"Grayscale.PS.hlsl" },
+		{ PostProcessShaderId::kVignette,     L"Vignette.PS.hlsl" },
+		{ PostProcessShaderId::kSmoothing,    L"Smoothing.PS.hlsl" },
+		{ PostProcessShaderId::kGaussianBlur, L"GaussianBlur.PS.hlsl" },
+		{ PostProcessShaderId::kOutline,      L"Outline.PS.hlsl" },
+		{ PostProcessShaderId::kRadialBlur,   L"RadialBlur.PS.hlsl" },
+		{ PostProcessShaderId::kDissolve,     L"Dissolve.PS.hlsl" },
+		{ PostProcessShaderId::kRandom,       L"Random.PS.hlsl" },
+		{ PostProcessShaderId::kHSV,          L"HSV.PS.hlsl" },
 	}};
 
 	for (const auto& entry : kPostProcessShaders) {

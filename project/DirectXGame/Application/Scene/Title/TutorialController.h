@@ -16,14 +16,14 @@ class ShootingPlayerController;
 class TutorialController {
 public:
     enum class Step {
-        ShootTarget = 0, // 1. 射撃（全滅まで起き上がらない）
-        AmmoDrop,        // 2. 弾薬ドロップ（エリート特性・色変更・全滅）
-        SwitchWeapon,    // 3. 武器切り替え（マシンガンかどうかで復活有無変更・全滅）
-        Reload,          // 4. リロード（ハンドガン2発・カバーリロード完了）
-        Cover,           // 5. カバー（敵通常弾自動射撃・3回カバー・直撃時1メモリで回復・射撃停止）
-        SpecialAmmo,     // 6. 特殊弾（通常タイプ:ジャミング弾2回 -> 工兵タイプ:爆発弾2回）
-        Timer,           // 7. タイマー（5秒カウントダウン後に終了）
-        Completed
+        kShootTarget = 0, // 1. 射撃（全滅まで起き上がらない）
+        kAmmoDrop,        // 2. 弾薬ドロップ（エリート特性・色変更・全滅）
+        kSwitchWeapon,    // 3. 武器切り替え（マシンガンかどうかで復活有無変更・全滅）
+        kReload,          // 4. リロード（ハンドガン2発・カバーリロード完了）
+        kCover,           // 5. カバー（敵通常弾自動射撃・3回カバー・直撃時1メモリで回復・射撃停止）
+        kSpecialAmmo,     // 6. 特殊弾（通常タイプ:ジャミング弾2回 -> 工兵タイプ:爆発弾2回）
+        kTimer,           // 7. タイマー（5秒カウントダウン後に終了）
+        kCompleted
     };
 
     static constexpr int kTotalSteps = 7;
@@ -75,7 +75,7 @@ public:
     // 爆発弾への射撃命中判定（SpecialAmmo ステップ用）
     bool TryHitBlastProjectile(const AreneMikanEngine::Vector3& rayOrigin, const AreneMikanEngine::Vector3& rayDir, Context& ctx);
 
-    Step GetCurrentStep() const { return stepState_ ? stepState_->GetStep() : Step::ShootTarget; }
+    Step GetCurrentStep() const { return stepState_ ? stepState_->GetStep() : Step::kShootTarget; }
     bool IsFinished() const { return isFinished_; }
     float GetProgressValue() const;
     float GetDisplayTimer() const;
@@ -89,8 +89,8 @@ public:
 
 private:
     enum class SpecialSubPhase {
-        Jamming = 0, // 通常兵タイプ + ジャミング弾2回
-        Blast = 1    // 工兵タイプ + 爆発弾2回
+        kJamming = 0, // 通常兵タイプ + ジャミング弾2回
+        kBlast = 1    // 工兵タイプ + 爆発弾2回
     };
 
     // State Pattern 基底インターフェース（チュートリアル進行ステップ）
@@ -146,7 +146,7 @@ private:
     int coverSuccessCount_ = 0;
     float recoverDelayTimer_ = -1.0f;
 
-    SpecialSubPhase specialSubPhase_ = SpecialSubPhase::Jamming;
+    SpecialSubPhase specialSubPhase_ = SpecialSubPhase::kJamming;
     int specialShotsFired_ = 0;
     int specialShotsResolved_ = 0;
 

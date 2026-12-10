@@ -5,9 +5,6 @@
 #include <string>
 #include <vector>
 
-#ifndef MODEL_TYPES_H
-#define MODEL_TYPES_H
-
 namespace AreneMikanEngine {
 
 // ノードの構造体
@@ -32,5 +29,3 @@ struct ModelData {
 };
 
 } // namespace AreneMikanEngine
-
-#endif // MODEL_TYPES_H

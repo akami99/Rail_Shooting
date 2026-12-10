@@ -121,7 +121,7 @@ void ShootingScene::UpdateImGui_GlobalSettings() {
         camera_->SetTranslate(basePos);
         railManager_->SetProgress(railManager_->GetMaxProgress());
         railManager_->SetMovementPaused(false);
-        phase_ = Phase::SwarmBattle;
+        phase_ = Phase::kSwarmBattle;
         if (playerController_) {
           playerController_->ClearDropEffects();
         }
@@ -193,7 +193,7 @@ void ShootingScene::UpdateImGui_GlobalSettings() {
       if (transitionDirector_) {
         transitionDirector_->BeginRestartSmoothing();
       }
-      phase_ = Phase::RestartSmoothing;
+      phase_ = Phase::kRestartSmoothing;
       phaseTimer_ = 0.0f;
     }
     ImGui::SameLine();
@@ -274,13 +274,13 @@ void ShootingScene::UpdateImGui_IntroSettings() {
   if (!transitionDirector_) return;
   auto actions = transitionDirector_->UpdateIntroImGui(railManager_.get(), waveManager_.get(), hud_.get());
   if (actions.replayIntro) {
-    phase_ = Phase::Intro;
+    phase_ = Phase::kIntro;
     transitionDirector_->StartIntroFastForward();
     phaseTimer_ = 0.0f;
     SceneManager::GetInstance()->ChangeScene("SHOOTING");
   }
   if (actions.playReadyGoOnly) {
-    phase_ = Phase::Intro;
+    phase_ = Phase::kIntro;
     transitionDirector_->StartIntroReadyGo();
     phaseTimer_ = 0.0f;
   }
@@ -297,7 +297,7 @@ void ShootingScene::UpdateImGui_Object3d() {
     bool reqSwarm = false;
     waveManager_->UpdateObject3dImGui(camera_.get(), reqSwarm);
     if (reqSwarm) {
-      phase_ = Phase::SwarmBattle;
+      phase_ = Phase::kSwarmBattle;
     }
   }
   ImGui::Separator();
@@ -325,7 +325,7 @@ void ShootingScene::UpdateImGui_Skybox() {
 
       // シェーダーモード切り替え (CubeMap / Tile)
       const char* modes[] = { "CubeMap (skybox.dds)", "Tile (2D Tiling)" };
-      int currentMode = (skybox_->GetMode() == Skybox::SkyboxMode::Tile) ? 1 : 0;
+      int currentMode = (skybox_->GetMode() == Skybox::SkyboxMode::kTile) ? 1 : 0;
       if (ImGui::Combo("Shader Mode", &currentMode, modes, IM_ARRAYSIZE(modes))) {
         if (currentMode == 0) {
           skybox_->SetCubeMap("skybox.dds");
@@ -335,7 +335,7 @@ void ShootingScene::UpdateImGui_Skybox() {
       }
 
       // タイル描画モード時のパラメータ調整
-      if (skybox_->GetMode() == Skybox::SkyboxMode::Tile) {
+      if (skybox_->GetMode() == Skybox::SkyboxMode::kTile) {
         // タイル画像のタイリング調整 (UV Scale)
         if (ImGui::DragFloat2("UV Scale", &skyboxUvScale_.x, 0.1f, 0.1f, 500.0f)) {
           skybox_->SetUvScale(skyboxUvScale_);
@@ -367,20 +367,20 @@ void ShootingScene::UpdateImGui_GameStatus() {
   ImGui::SetNextWindowSize(ImVec2(200.0f, 100.0f), ImGuiCond_Once);
   ImGui::Begin("Game Status", nullptr,
                ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize);
-  if (phase_ == Phase::GameOver) {
+  if (phase_ == Phase::kGameOver) {
     if (playerController_ && playerController_->GetHp() <= 0) {
       ImGui::Text("GAME OVER");
     } else {
       ImGui::Text("CLEAR!");
     }
-  } else if (phase_ == Phase::RestartSmoothing) {
+  } else if (phase_ == Phase::kRestartSmoothing) {
     ImGui::Text("Restarting...");
-  } else if (phase_ == Phase::Intro && transitionDirector_ && transitionDirector_->IsIntroConstructActive()) {
+  } else if (phase_ == Phase::kIntro && transitionDirector_ && transitionDirector_->IsIntroConstructActive()) {
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.8f, 1.0f), "CONSTRUCTING STAGE... (%.1f s)", phaseTimer_);
     if (ImGui::Button("Skip Intro")) {
       phaseTimer_ = ShootingTransitionDirector::kIntroConstructDuration;
     }
-  } else if (phase_ == Phase::SwarmBattle) {
+  } else if (phase_ == Phase::kSwarmBattle) {
     ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.2f, 1.0f), "SWARM BATTLE! (%.1f s)", waveManager_ ? waveManager_->GetSwarmBattleTimer() : 0.0f);
   } else {
     ImGui::ProgressBar(railManager_->GetProgress() / railManager_->GetMaxProgress(), ImVec2(0.0f, 0.0f),

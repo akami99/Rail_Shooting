@@ -66,19 +66,19 @@ namespace {
 
     constexpr std::array<ProjectileSpec, 3> kProjectileSpecs = {{
         {
-            EnemyProjectile::Type::Normal,
+            EnemyProjectile::Type::kNormal,
             0.5f, 1,
             false, { 1.0f, 1.0f, 1.0f, 1.0f },
             "BulletTrail_Normal", { 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 0.85f }, 0.25f
         },
         {
-            EnemyProjectile::Type::Blast,
+            EnemyProjectile::Type::kBlast,
             0.7f, 5,
             true, { 1.0f, 0.8f, 0.0f, 1.0f },
             "BulletTrail_Blast", { 1.3f, 1.3f, 1.3f }, { 1.0f, 0.75f, 0.1f, 0.9f }, 0.35f
         },
         {
-            EnemyProjectile::Type::Jamming,
+            EnemyProjectile::Type::kJamming,
             0.5f, 1,
             true, { 0.0f, 0.5f, 1.0f, 1.0f },
             "BulletTrail_Jamming", { 1.0f, 1.0f, 1.0f }, { 0.1f, 0.65f, 1.0f, 0.9f }, 0.25f
@@ -101,13 +101,13 @@ namespace {
 std::unique_ptr<EnemyProjectile> EnemyProjectile::Create(Type type, const Vector3& position, const Vector3& velocity) {
     std::unique_ptr<EnemyProjectile> projectile;
     switch (type) {
-    case Type::Blast:
+    case Type::kBlast:
         projectile = std::make_unique<BlastEnemyProjectile>();
         break;
-    case Type::Jamming:
+    case Type::kJamming:
         projectile = std::make_unique<JammingEnemyProjectile>();
         break;
-    case Type::Normal:
+    case Type::kNormal:
     default:
         projectile = std::make_unique<NormalEnemyProjectile>();
         break;

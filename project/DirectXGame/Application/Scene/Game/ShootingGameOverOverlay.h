@@ -13,17 +13,17 @@ class ShootingPlayerController;
 class ShootingGameOverOverlay {
 public:
     enum class DeathReason {
-        NormalBullet,
-        EngineerRocket,
-        CoverBlast,
-        TimeUp,
-        DroneExplosion
+        kNormalBullet,
+        kEngineerRocket,
+        kCoverBlast,
+        kTimeUp,
+        kDroneExplosion
     };
 
     enum class SelectOption {
-        None,
-        Retry,
-        Title
+        kNone,
+        kRetry,
+        kTitle
     };
 
     struct UpdateResult {
@@ -58,8 +58,8 @@ private:
     static constexpr float kGameOverFadeOutDuration = 0.8f;
     static constexpr float kGameOverWaitAfterFade = 0.5f;
 
-    DeathReason deathReason_ = DeathReason::NormalBullet;
-    SelectOption selectedOption_ = SelectOption::None;
+    DeathReason deathReason_ = DeathReason::kNormalBullet;
+    SelectOption selectedOption_ = SelectOption::kNone;
     float transitionTimer_ = 0.0f;
 
     std::unique_ptr<AreneMikanEngine::Sprite> retrySprite_;

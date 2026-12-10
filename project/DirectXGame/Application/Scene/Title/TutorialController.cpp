@@ -28,11 +28,11 @@ constexpr int kTutorialCoverBlastDamage = 2;     // kEngineerBlastDamage相当
 // =========================================================================
 class TutorialController::ShootTargetStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::ShootTarget; }
+    Step GetStep() const override { return Step::kShootTarget; }
     const char* GetStepName(const TutorialController&) const override { return "1. Shoot Targets"; }
     void OnEnter(TutorialController& controller, Context& ctx) override {
         if (ctx.playerController) {
-            ctx.playerController->SetCurrentWeapon(ShootingPlayerController::WeaponType::Handgun);
+            ctx.playerController->SetCurrentWeapon(ShootingPlayerController::WeaponType::kHandgun);
             ctx.playerController->SetInfiniteHandgunAmmo(true);
             ctx.playerController->SetCanShoot(true);
         }
@@ -43,11 +43,11 @@ public:
 
 class TutorialController::AmmoDropStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::AmmoDrop; }
+    Step GetStep() const override { return Step::kAmmoDrop; }
     const char* GetStepName(const TutorialController&) const override { return "2. Ammo Drop (Elite)"; }
     void OnEnter(TutorialController& controller, Context& ctx) override {
         if (ctx.playerController) {
-            ctx.playerController->SetCurrentWeapon(ShootingPlayerController::WeaponType::Handgun);
+            ctx.playerController->SetCurrentWeapon(ShootingPlayerController::WeaponType::kHandgun);
             ctx.playerController->SetInfiniteHandgunAmmo(true);
             ctx.playerController->SetCanShoot(true);
         }
@@ -58,7 +58,7 @@ public:
 
 class TutorialController::SwitchWeaponStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::SwitchWeapon; }
+    Step GetStep() const override { return Step::kSwitchWeapon; }
     const char* GetStepName(const TutorialController&) const override { return "3. Switch Weapon (MachineGun)"; }
     void OnEnter(TutorialController& controller, Context& ctx) override {
         if (ctx.playerController) {
@@ -72,7 +72,7 @@ public:
     }
     void OnTargetKilled(TutorialController&, TargetView& target, Context& ctx) override {
         if (ctx.playerController) {
-            bool isMachineGun = (ctx.playerController->GetCurrentWeapon() == ShootingPlayerController::WeaponType::MachineGun);
+            bool isMachineGun = (ctx.playerController->GetCurrentWeapon() == ShootingPlayerController::WeaponType::kMachineGun);
             if (target.preventAutoRise) {
                 *target.preventAutoRise = isMachineGun;
             }
@@ -83,11 +83,11 @@ public:
 
 class TutorialController::ReloadStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::Reload; }
+    Step GetStep() const override { return Step::kReload; }
     const char* GetStepName(const TutorialController&) const override { return "4. Cover Reload"; }
     void OnEnter(TutorialController& controller, Context& ctx) override {
         if (ctx.playerController) {
-            ctx.playerController->SetCurrentWeapon(ShootingPlayerController::WeaponType::Handgun);
+            ctx.playerController->SetCurrentWeapon(ShootingPlayerController::WeaponType::kHandgun);
             ctx.playerController->SetInfiniteHandgunAmmo(false);
             ctx.playerController->SetHandgunAmmo(2);
             ctx.playerController->SetCanShoot(true);
@@ -101,7 +101,7 @@ public:
 
 class TutorialController::CoverStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::Cover; }
+    Step GetStep() const override { return Step::kCover; }
     const char* GetStepName(const TutorialController&) const override { return "5. Cover (3 times)"; }
     void OnEnter(TutorialController& controller, Context& ctx) override {
         if (ctx.playerController) {
@@ -118,9 +118,9 @@ public:
 
 class TutorialController::SpecialAmmoStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::SpecialAmmo; }
+    Step GetStep() const override { return Step::kSpecialAmmo; }
     const char* GetStepName(const TutorialController& controller) const override {
-        return (controller.specialSubPhase_ == SpecialSubPhase::Jamming) ? "6a. Jamming Shot" : "6b. Explosive Shot";
+        return (controller.specialSubPhase_ == SpecialSubPhase::kJamming) ? "6a. Jamming Shot" : "6b. Explosive Shot";
     }
     void OnEnter(TutorialController& controller, Context& ctx) override {
         if (ctx.playerController) {
@@ -128,7 +128,7 @@ public:
             ctx.playerController->SetCanShoot(false);
             ctx.playerController->HealToFull();
         }
-        controller.specialSubPhase_ = SpecialSubPhase::Jamming;
+        controller.specialSubPhase_ = SpecialSubPhase::kJamming;
         controller.specialShotsFired_ = 0;
         controller.specialShotsResolved_ = 0;
         controller.shootTimer_ = 1.2f;
@@ -136,7 +136,7 @@ public:
     }
     bool TryHitBlastProjectile(TutorialController& controller, const Vector3& rayOrigin,
                                const Vector3& rayDir, Context& ctx) override {
-        if (controller.specialSubPhase_ != SpecialSubPhase::Blast || !ctx.projectiles) {
+        if (controller.specialSubPhase_ != SpecialSubPhase::kBlast || !ctx.projectiles) {
             return false;
         }
         float closestT = (std::numeric_limits<float>::max)();
@@ -183,7 +183,7 @@ public:
 
 class TutorialController::TimerStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::Timer; }
+    Step GetStep() const override { return Step::kTimer; }
     const char* GetStepName(const TutorialController&) const override { return "7. Timer Countdown"; }
     void OnEnter(TutorialController& controller, Context& ctx) override {
         if (ctx.playerController) {
@@ -202,7 +202,7 @@ public:
 
 class TutorialController::CompletedStepState final : public TutorialController::ITutorialStepState {
 public:
-    Step GetStep() const override { return Step::Completed; }
+    Step GetStep() const override { return Step::kCompleted; }
     const char* GetStepName(const TutorialController&) const override { return "Completed"; }
     void OnEnter(TutorialController& controller, Context&) override {
         controller.isFinished_ = true;
@@ -254,7 +254,7 @@ void TutorialController::CoverStepState::Update(TutorialController& controller, 
     controller.shootTimer_ += ctx.deltaTime;
     if (controller.shootTimer_ >= 2.0f) {
         controller.shootTimer_ = 0.0f;
-        controller.SpawnEnemyProjectile(EnemyProjectile::Type::Normal, ctx);
+        controller.SpawnEnemyProjectile(EnemyProjectile::Type::kNormal, ctx);
     }
     controller.UpdateStepProjectiles(ctx, true);
     if (controller.coverSuccessCount_ >= 3) {
@@ -263,12 +263,12 @@ void TutorialController::CoverStepState::Update(TutorialController& controller, 
 }
 
 void TutorialController::SpecialAmmoStepState::Update(TutorialController& controller, Context& ctx) {
-    if (controller.specialSubPhase_ == SpecialSubPhase::Jamming) {
+    if (controller.specialSubPhase_ == SpecialSubPhase::kJamming) {
         if (controller.specialShotsFired_ < 2) {
             controller.shootTimer_ += ctx.deltaTime;
             if (controller.shootTimer_ >= 2.2f) {
                 controller.shootTimer_ = 0.0f;
-                controller.SpawnEnemyProjectile(EnemyProjectile::Type::Jamming, ctx);
+                controller.SpawnEnemyProjectile(EnemyProjectile::Type::kJamming, ctx);
                 controller.specialShotsFired_++;
             }
         }
@@ -276,7 +276,7 @@ void TutorialController::SpecialAmmoStepState::Update(TutorialController& contro
         if (controller.specialShotsFired_ >= 2 && controller.specialShotsResolved_ >= 2 &&
             (!ctx.projectiles || ctx.projectiles->empty())) {
             // 工兵タイプ＋爆発弾フェーズへ切り替え
-            controller.specialSubPhase_ = SpecialSubPhase::Blast;
+            controller.specialSubPhase_ = SpecialSubPhase::kBlast;
             controller.specialShotsFired_ = 0;
             controller.specialShotsResolved_ = 0;
             controller.shootTimer_ = 1.2f;
@@ -291,7 +291,7 @@ void TutorialController::SpecialAmmoStepState::Update(TutorialController& contro
             controller.shootTimer_ += ctx.deltaTime;
             if (controller.shootTimer_ >= 2.8f) {
                 controller.shootTimer_ = 0.0f;
-                controller.SpawnEnemyProjectile(EnemyProjectile::Type::Blast, ctx);
+                controller.SpawnEnemyProjectile(EnemyProjectile::Type::kBlast, ctx);
                 controller.specialShotsFired_++;
             }
         }
@@ -313,14 +313,14 @@ void TutorialController::TimerStepState::Update(TutorialController& controller, 
 
 std::unique_ptr<TutorialController::ITutorialStepState> TutorialController::CreateStepState(Step step) {
     switch (step) {
-    case Step::ShootTarget:  return std::make_unique<ShootTargetStepState>();
-    case Step::AmmoDrop:     return std::make_unique<AmmoDropStepState>();
-    case Step::SwitchWeapon: return std::make_unique<SwitchWeaponStepState>();
-    case Step::Reload:       return std::make_unique<ReloadStepState>();
-    case Step::Cover:        return std::make_unique<CoverStepState>();
-    case Step::SpecialAmmo:  return std::make_unique<SpecialAmmoStepState>();
-    case Step::Timer:        return std::make_unique<TimerStepState>();
-    case Step::Completed:
+    case Step::kShootTarget:  return std::make_unique<ShootTargetStepState>();
+    case Step::kAmmoDrop:     return std::make_unique<AmmoDropStepState>();
+    case Step::kSwitchWeapon: return std::make_unique<SwitchWeaponStepState>();
+    case Step::kReload:       return std::make_unique<ReloadStepState>();
+    case Step::kCover:        return std::make_unique<CoverStepState>();
+    case Step::kSpecialAmmo:  return std::make_unique<SpecialAmmoStepState>();
+    case Step::kTimer:        return std::make_unique<TimerStepState>();
+    case Step::kCompleted:
     default:
         return std::make_unique<CompletedStepState>();
     }
@@ -360,7 +360,7 @@ void TutorialController::Start(Context& ctx) {
         ctx.playerController->SetCanShoot(true);
         ctx.playerController->ConsumeReloadCompleted();
     }
-    EnterStep(Step::ShootTarget, ctx);
+    EnterStep(Step::kShootTarget, ctx);
 }
 
 void TutorialController::EnterStep(Step nextStep, Context& ctx) {
@@ -471,9 +471,9 @@ void TutorialController::SpawnEnemyProjectile(EnemyProjectile::Type type, Contex
     Vector3 dir = Normalize(Subtract(ctx.playerBasePos, spawnPos));
 
     float speed = kTutorialNormalBulletSpeed;
-    if (type == EnemyProjectile::Type::Jamming) {
+    if (type == EnemyProjectile::Type::kJamming) {
         speed = kTutorialJammingBulletSpeed;
-    } else if (type == EnemyProjectile::Type::Blast) {
+    } else if (type == EnemyProjectile::Type::kBlast) {
         speed = kTutorialBlastBulletSpeed;
     }
 
@@ -597,7 +597,7 @@ const char* TutorialController::GetStepName() const {
 #ifdef USE_IMGUI
 void TutorialController::ForceAdvanceStep(Context& ctx) {
     int next = static_cast<int>(GetCurrentStep()) + 1;
-    if (next <= static_cast<int>(Step::Completed)) {
+    if (next <= static_cast<int>(Step::kCompleted)) {
         EnterStep(static_cast<Step>(next), ctx);
     }
 }

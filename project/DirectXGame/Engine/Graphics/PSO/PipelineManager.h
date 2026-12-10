@@ -51,23 +51,23 @@ private: // メンバ変数
 
     // ポストエフェクト用ピクセルシェーダー識別子
     enum class PostProcessShaderId : size_t {
-        Copy = 0,
-        ColorFilter,
-        Vignette,
-        Smoothing,
-        GaussianBlur,
-        Outline,
-        RadialBlur,
-        Dissolve,
-        Random,
-        HSV,
-        Count
+        kCopy = 0,
+        kColorFilter,
+        kVignette,
+        kSmoothing,
+        kGaussianBlur,
+        kOutline,
+        kRadialBlur,
+        kDissolve,
+        kRandom,
+        kHSV,
+        kCount
     };
 
     // --- ポストエフェクト用アセット (Fullscreen.VS.hlsl 共用) ---
     ComPtr<IDxcBlob> vsBlobPostProcess_;                   // Vertex Shader
     ComPtr<ID3D12RootSignature> rootSignaturePostProcess_; // ルートシグネチャ
-    std::array<ComPtr<IDxcBlob>, static_cast<size_t>(PostProcessShaderId::Count)> postProcessPsBlobs_;
+    std::array<ComPtr<IDxcBlob>, static_cast<size_t>(PostProcessShaderId::kCount)> postProcessPsBlobs_;
 
 private: // シングルトン管理用メンバ変数
     static std::unique_ptr<PipelineManager> instance_;

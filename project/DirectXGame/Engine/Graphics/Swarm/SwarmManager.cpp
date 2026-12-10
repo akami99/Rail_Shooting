@@ -275,7 +275,7 @@ bool SwarmManager::SaveConfig(const std::string& configPath) const {
         { "cohesionWeight", settings_.cohesionWeight },
         { "targetWeight", settings_.targetWeight },
         { "attackDistance", settings_.attackDistance },
-        { "chargeSpeed", settings_.ChargeSpeed },
+        { "chargeSpeed", settings_.chargeSpeed },
         { "rayRadius", settings_.rayRadius }
     };
     root["bossBattle"] = {
@@ -321,7 +321,7 @@ void SwarmManager::ApplyDefaultConfigToSettings() {
     settings_.cohesionWeight = config_.cohesionWeight;
     settings_.targetWeight = config_.targetWeight;
     settings_.attackDistance = config_.attackDistance;
-    settings_.ChargeSpeed = config_.chargeSpeed;
+    settings_.chargeSpeed = config_.chargeSpeed;
     settings_.rayRadius = config_.rayRadius;
 }
 
@@ -677,7 +677,7 @@ void SwarmManager::StartBossBattle(uint32_t count, const Vector3& playerBasePos,
 
     droneScale_ = config_.bossDroneScale;
     settings_.maxSpeed = config_.bossMaxSpeed;
-    settings_.ChargeSpeed = config_.bossChargeSpeed;
+    settings_.chargeSpeed = config_.bossChargeSpeed;
     settings_.neighborRadius = config_.bossNeighborRadius;
     settings_.separationDist = config_.bossSeparationDist;
     settings_.droneCount = actualCount;
@@ -1521,7 +1521,7 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
             }
 
             Vector3 dirToPlayer = MathUtils::Multiply(1.0f / distToPlayer, toPlayer);
-            Vector3 desiredVel = MathUtils::Multiply(settings_.ChargeSpeed, dirToPlayer);
+            Vector3 desiredVel = MathUtils::Multiply(settings_.chargeSpeed, dirToPlayer);
             self.velocity = MathUtils::Add(self.velocity, MathUtils::Multiply((std::min)(1.0f, deltaTime * 6.0f), MathUtils::Subtract(desiredVel, self.velocity)));
             self.position = MathUtils::Add(self.position, MathUtils::Multiply(deltaTime, self.velocity));
         } else if (self.state == 4) {
@@ -1917,7 +1917,7 @@ void SwarmManager::SpawnDrones(uint32_t count, const Vector3 & centerPos, float 
     settings_.separationDist = config_.spawnSeparationDist;
     settings_.attackDistance = radius * 0.9f;
     settings_.maxSpeed = config_.spawnMaxSpeed;
-    settings_.ChargeSpeed = config_.spawnChargeSpeed;
+    settings_.chargeSpeed = config_.spawnChargeSpeed;
     settings_.droneCount = actualCount;
 
     pendingSpawnData_.resize(droneCount_);

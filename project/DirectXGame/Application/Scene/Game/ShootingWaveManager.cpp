@@ -33,9 +33,9 @@ struct ShootingWaveManager::EnemyStatsSpec {
 
 const ShootingWaveManager::EnemyStatsSpec& ShootingWaveManager::FindEnemyStatsSpec(EnemyType type) {
     static constexpr std::array<EnemyStatsSpec, 3> kEnemyStatsSpecs = {{
-        { EnemyType::Normal,   1, { 1.0f, 1.0f, 1.0f, 1.0f }, true,  0.0f  },
-        { EnemyType::Engineer, 3, { 1.0f, 0.8f, 0.2f, 1.0f }, false, 0.75f },
-        { EnemyType::Elite,    3, { 1.0f, 0.2f, 0.2f, 1.0f }, true,  0.0f  },
+        { EnemyType::kNormal,   1, { 1.0f, 1.0f, 1.0f, 1.0f }, true,  0.0f  },
+        { EnemyType::kEngineer, 3, { 1.0f, 0.8f, 0.2f, 1.0f }, false, 0.75f },
+        { EnemyType::kElite,    3, { 1.0f, 0.2f, 0.2f, 1.0f }, true,  0.0f  },
     }};
     for (const auto& spec : kEnemyStatsSpecs) {
         if (spec.type == type) {
@@ -51,22 +51,22 @@ ShootingWaveManager::EnemyType ShootingWaveManager::ParseEnemyType(const std::st
         EnemyType type;
     };
     constexpr std::array<EnemyTypeNameEntry, 4> kEnemyTypeNames = {{
-        { "ENGINEER", EnemyType::Engineer },
-        { "Engineer", EnemyType::Engineer },
-        { "ELITE",    EnemyType::Elite },
-        { "Elite",    EnemyType::Elite },
+        { "ENGINEER", EnemyType::kEngineer },
+        { "Engineer", EnemyType::kEngineer },
+        { "ELITE",    EnemyType::kElite },
+        { "Elite",    EnemyType::kElite },
     }};
     for (const auto& entry : kEnemyTypeNames) {
         if (typeName == entry.name) {
             return entry.type;
         }
     }
-    return EnemyType::Normal;
+    return EnemyType::kNormal;
 }
 
 class ShootingWaveManager::NormalEnemyBehavior : public ShootingWaveManager::IEnemyBehavior {
 public:
-    EnemyType GetType() const override { return EnemyType::Normal; }
+    EnemyType GetType() const override { return EnemyType::kNormal; }
     int GetMaxHp() const override { return FindEnemyStatsSpec(GetType()).maxHp; }
     Vector4 GetModelColor() const override { return FindEnemyStatsSpec(GetType()).modelColor; }
     float GetSpawnInterval(float normalInterval, float engineerInterval) const override {
@@ -81,14 +81,14 @@ public:
         return ((hitShotCount + 1) % 2 == 0) ? Vector4{ 0.1f, 0.65f, 1.0f, 1.0f } : Vector4{ 1.0f, 0.0f, 0.0f, 1.0f };
     }
     EnemyProjectile::Type SelectHitProjectileType(int hitShotCount) const override {
-        return (hitShotCount % 2 == 0) ? EnemyProjectile::Type::Jamming : EnemyProjectile::Type::Normal;
+        return (hitShotCount % 2 == 0) ? EnemyProjectile::Type::kJamming : EnemyProjectile::Type::kNormal;
     }
-    EnemyProjectile::Type SelectMissProjectileType() const override { return EnemyProjectile::Type::Normal; }
+    EnemyProjectile::Type SelectMissProjectileType() const override { return EnemyProjectile::Type::kNormal; }
 };
 
 class ShootingWaveManager::EngineerEnemyBehavior final : public ShootingWaveManager::IEnemyBehavior {
 public:
-    EnemyType GetType() const override { return EnemyType::Engineer; }
+    EnemyType GetType() const override { return EnemyType::kEngineer; }
     int GetMaxHp() const override { return FindEnemyStatsSpec(GetType()).maxHp; }
     Vector4 GetModelColor() const override { return FindEnemyStatsSpec(GetType()).modelColor; }
     float GetSpawnInterval(float normalInterval, float engineerInterval) const override {
@@ -105,14 +105,14 @@ public:
     }
     EnemyProjectile::Type SelectHitProjectileType(int hitShotCount) const override {
         (void)hitShotCount;
-        return EnemyProjectile::Type::Blast;
+        return EnemyProjectile::Type::kBlast;
     }
-    EnemyProjectile::Type SelectMissProjectileType() const override { return EnemyProjectile::Type::Blast; }
+    EnemyProjectile::Type SelectMissProjectileType() const override { return EnemyProjectile::Type::kBlast; }
 };
 
 class ShootingWaveManager::EliteEnemyBehavior final : public ShootingWaveManager::NormalEnemyBehavior {
 public:
-    EnemyType GetType() const override { return EnemyType::Elite; }
+    EnemyType GetType() const override { return EnemyType::kElite; }
     int GetMaxHp() const override { return FindEnemyStatsSpec(GetType()).maxHp; }
     Vector4 GetModelColor() const override { return FindEnemyStatsSpec(GetType()).modelColor; }
     bool DropsMachineGunAmmoOnDeath() const override { return true; }
@@ -128,11 +128,11 @@ public:
 
 std::unique_ptr<ShootingWaveManager::IEnemyBehavior> ShootingWaveManager::CreateEnemyBehavior(EnemyType type) {
     switch (type) {
-    case EnemyType::Engineer:
+    case EnemyType::kEngineer:
         return std::make_unique<EngineerEnemyBehavior>();
-    case EnemyType::Elite:
+    case EnemyType::kElite:
         return std::make_unique<EliteEnemyBehavior>();
-    case EnemyType::Normal:
+    case EnemyType::kNormal:
     default:
         return std::make_unique<NormalEnemyBehavior>();
     }
@@ -387,9 +387,9 @@ bool ShootingWaveManager::TryToPoolIndex(EnemyProjectile::Type type, size_t& out
     size_t poolIndex;
   };
   constexpr std::array<PoolMapping, 3> kPoolMappings = {{
-    { EnemyProjectile::Type::Normal,  0 },
-    { EnemyProjectile::Type::Blast,   1 },
-    { EnemyProjectile::Type::Jamming, 2 },
+    { EnemyProjectile::Type::kNormal,  0 },
+    { EnemyProjectile::Type::kBlast,   1 },
+    { EnemyProjectile::Type::kJamming, 2 },
   }};
   for (const auto& entry : kPoolMappings) {
     if (entry.type == type) {
@@ -705,7 +705,7 @@ void ShootingWaveManager::UpdateEnemiesAndProjectiles(float deltaTime, float rai
         bool isHitShot = enemy.isNextHitShot;
 
         Vector3 targetPos = playerPos;
-        EnemyProjectile::Type pType = EnemyProjectile::Type::Normal;
+        EnemyProjectile::Type pType = EnemyProjectile::Type::kNormal;
 
         if (isHitShot) {
           enemy.hitShotCount++;
@@ -728,9 +728,9 @@ void ShootingWaveManager::UpdateEnemiesAndProjectiles(float deltaTime, float rai
 
         Vector3 dir = Normalize(Subtract(targetPos, startPos));
         float bulletSpeed = speed_;
-        if (pType == EnemyProjectile::Type::Blast) {
+        if (pType == EnemyProjectile::Type::kBlast) {
           bulletSpeed = engineerProjectileSpeed_;
-        } else if (pType == EnemyProjectile::Type::Jamming) {
+        } else if (pType == EnemyProjectile::Type::kJamming) {
           bulletSpeed = jammingProjectileSpeed_;
         }
         Vector3 velocity = Multiply(bulletSpeed, dir);
@@ -790,7 +790,7 @@ ShootingWaveManager::PlayerHitReport ShootingWaveManager::ResolveProjectileHits(
           }
 
           p->Kill();
-          if (p->GetType() == EnemyProjectile::Type::Blast) {
+          if (p->GetType() == EnemyProjectile::Type::kBlast) {
             report.directBlastHits++;
           } else {
             report.directNormalHits++;
@@ -822,7 +822,7 @@ ShootingWaveManager::PlayerHitReport ShootingWaveManager::ResolveProjectileHits(
 
           p->Kill();
           if (!isInvincible) {
-            if (p->GetType() == EnemyProjectile::Type::Blast) {
+            if (p->GetType() == EnemyProjectile::Type::kBlast) {
               report.directBlastHits++;
             } else {
               report.directNormalHits++;
@@ -877,8 +877,8 @@ void ShootingWaveManager::ProcessPlayerShot(
   }
 
   float closestT = (std::numeric_limits<float>::max)();
-  enum class HitTargetType { None, Enemy, BlastProjectile };
-  HitTargetType hitType = HitTargetType::None;
+  enum class HitTargetType { kNone, kEnemy, kBlastProjectile };
+  HitTargetType hitType = HitTargetType::kNone;
   EnemyInfo* hitEnemy = nullptr;
   EnemyProjectile* hitProjectile = nullptr;
 
@@ -891,7 +891,7 @@ void ShootingWaveManager::ProcessPlayerShot(
       Vector3 closestPoint = Add(nearPos, Multiply(t, rayDir));
       if (Length(Subtract(projPos, closestPoint)) < p->GetRadius() * 1.2f) {
         closestT = t;
-        hitType = HitTargetType::BlastProjectile;
+        hitType = HitTargetType::kBlastProjectile;
         hitProjectile = p.get();
       }
     }
@@ -909,7 +909,7 @@ void ShootingWaveManager::ProcessPlayerShot(
       Vector3 closestPoint = Add(nearPos, Multiply(t, rayDir));
       if (Length(Subtract(enemyPos, closestPoint)) < 1.0f) {
         closestT = t;
-        hitType = HitTargetType::Enemy;
+        hitType = HitTargetType::kEnemy;
         hitEnemy = &enemy;
       }
     }
@@ -920,7 +920,7 @@ void ShootingWaveManager::ProcessPlayerShot(
   constexpr int kScoreDefeatEnemy = 10;
   constexpr float kMaxGroundRayDistance = 120.0f;
 
-  if (hitType == HitTargetType::BlastProjectile && hitProjectile) {
+  if (hitType == HitTargetType::kBlastProjectile && hitProjectile) {
     Vector3 pPos = hitProjectile->GetPosition();
     if (effectManager) effectManager->EmitPlayerHit(pPos);
     bool isDestroyed = hitProjectile->ApplyDamage(kPlayerShotDamage);
@@ -930,7 +930,7 @@ void ShootingWaveManager::ProcessPlayerShot(
     } else {
       if (effectManager) effectManager->EmitAmmoSpark(pPos, 6);
     }
-  } else if (hitType == HitTargetType::Enemy && hitEnemy) {
+  } else if (hitType == HitTargetType::kEnemy && hitEnemy) {
     Vector3 enemyPos = hitEnemy->object->GetTranslate();
     if (effectManager) effectManager->EmitPlayerHit(enemyPos);
     hitEnemy->hp--;
@@ -958,7 +958,7 @@ void ShootingWaveManager::ProcessPlayerShot(
       NotifyScoreEarned(kScoreDefeatEnemy);
       if (effectManager) effectManager->EmitCylinder(enemyPos, 32);
     }
-  } else if (hitType == HitTargetType::None) {
+  } else if (hitType == HitTargetType::kNone) {
     bool hitSwarm = (swarmManager_ && swarmManager_->IsActive() && swarmManager_->IsRayHitting(nearPos, rayDir));
     if (!hitSwarm && rayDir.y < -0.01f && nearPos.y > 0.0f) {
       float tGround = -nearPos.y / rayDir.y;
@@ -1546,7 +1546,7 @@ void ShootingWaveManager::UpdateObject3dImGui(Camera* camera, bool& outRequested
     }
     bool settingsChanged = false;
     settingsChanged |= ImGui::SliderFloat("Max Speed", &settings.maxSpeed, 1.0f, 40.0f, "%.1f");
-    settingsChanged |= ImGui::SliderFloat("Charge Speed", &settings.ChargeSpeed, 5.0f, 60.0f, "%.1f");
+    settingsChanged |= ImGui::SliderFloat("Charge Speed", &settings.chargeSpeed, 5.0f, 60.0f, "%.1f");
     settingsChanged |= ImGui::SliderFloat("Attack Distance", &settings.attackDistance, 5.0f, 60.0f, "%.1f");
     ImGui::Separator();
     settingsChanged |= ImGui::SliderFloat("Neighbor Radius", &settings.neighborRadius, 2.0f, 30.0f, "%.1f");

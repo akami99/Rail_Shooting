@@ -11,14 +11,14 @@ namespace AreneMikanEngine { class Camera; }
 class ShootingDemoAI {
 public:
     enum class BattleMode {
-        Playing,
-        SwarmBattle,
-        GameOver,
-        Other
+        kPlaying,
+        kSwarmBattle,
+        kGameOver,
+        kOther
     };
 
     struct Context {
-        BattleMode mode = BattleMode::Other;
+        BattleMode mode = BattleMode::kOther;
         const AreneMikanEngine::Camera* camera = nullptr;
         float gameTimer = 0.0f;
         bool isCovering = false;

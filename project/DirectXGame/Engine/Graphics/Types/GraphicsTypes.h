@@ -4,9 +4,6 @@
 
 #include "../Math/MathTypes.h"
 
-#ifndef GRAPHICS_TYPES_H
-#define GRAPHICS_TYPES_H
-
 namespace AreneMikanEngine {
 
 // 頂点データの構造体
@@ -72,5 +69,3 @@ struct CameraForGPU {
 };
 
 } // namespace AreneMikanEngine
-
-#endif // GRAPHICS_TYPES_H

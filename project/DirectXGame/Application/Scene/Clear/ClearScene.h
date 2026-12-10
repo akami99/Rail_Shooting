@@ -104,24 +104,24 @@ private:
 
     // 照準・看板射撃選択用
     enum class BoardState {
-        Standing,
-        Falling,
-        Down
+        kStanding,
+        kFalling,
+        kDown
     };
     enum class AimTarget {
-        None,
-        TitleBoard,
-        RetryBoard
+        kNone,
+        kTitleBoard,
+        kRetryBoard
     };
     enum class SelectAction {
-        None,
-        Title,
-        Retry
+        kNone,
+        kTitle,
+        kRetry
     };
-    AimTarget currentAimTarget_ = AimTarget::None;
-    SelectAction selectedAction_ = SelectAction::None;
-    BoardState titleBoardState_ = BoardState::Standing;
-    BoardState retryBoardState_ = BoardState::Standing;
+    AimTarget currentAimTarget_ = AimTarget::kNone;
+    SelectAction selectedAction_ = SelectAction::kNone;
+    BoardState titleBoardState_ = BoardState::kStanding;
+    BoardState retryBoardState_ = BoardState::kStanding;
     float titleBoardFallAngle_ = 0.0f;
     float retryBoardFallAngle_ = 0.0f;
     float titleBoardCurrentYaw_ = -0.58f;

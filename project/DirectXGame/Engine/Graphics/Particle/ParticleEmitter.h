@@ -85,7 +85,7 @@ public:
 	~ParticleEmitter() = default;
 
 	// 形状を取得 (型識別用)
-	ParticleShapeType GetShapeType() const { return shape_ ? shape_->GetType() : ParticleShapeType::Billboard; }
+	ParticleShapeType GetShapeType() const { return shape_ ? shape_->GetType() : ParticleShapeType::kBillboard; }
 
 	// 形状を切り替える (既存の Model リソースも解放される)
 	void SetShapeType(ParticleShapeType type);

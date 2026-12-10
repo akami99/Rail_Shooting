@@ -270,10 +270,10 @@ public:
 const IShapeInspector* GetShapeInspector(ParticleShapeType type) {
 	static const std::unordered_map<ParticleShapeType, std::unique_ptr<IShapeInspector>> kInspectors = [] {
 		std::unordered_map<ParticleShapeType, std::unique_ptr<IShapeInspector>> m;
-		m.emplace(ParticleShapeType::Billboard, std::make_unique<BillboardInspector>());
-		m.emplace(ParticleShapeType::Ring, std::make_unique<RingInspector>());
-		m.emplace(ParticleShapeType::Cylinder, std::make_unique<CylinderInspector>());
-		m.emplace(ParticleShapeType::Plane, std::make_unique<PlaneInspector>());
+		m.emplace(ParticleShapeType::kBillboard, std::make_unique<BillboardInspector>());
+		m.emplace(ParticleShapeType::kRing, std::make_unique<RingInspector>());
+		m.emplace(ParticleShapeType::kCylinder, std::make_unique<CylinderInspector>());
+		m.emplace(ParticleShapeType::kPlane, std::make_unique<PlaneInspector>());
 		return m;
 	}();
 	auto it = kInspectors.find(type);

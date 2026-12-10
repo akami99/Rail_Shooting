@@ -2,9 +2,6 @@
 
 #include "../Math/MathTypes.h"
 
-#ifndef LIGHT_TYPES_H
-#define LIGHT_TYPES_H
-
 namespace AreneMikanEngine {
 
 // DirectionalLightの構造体
@@ -39,5 +36,3 @@ struct SpotLight {
 }; // Vector4(16)+Vector3(12)+float(4)+Vector3(12)+float(4)+float(4)+float(4)+float[2](8)=64バイト
 
 } // namespace AreneMikanEngine
-
-#endif // LIGHT_TYPES_H

@@ -59,14 +59,14 @@ void Skybox::SetTexture(const std::string& texturePath) {
 }
 
 void Skybox::SetCubeMap(const std::string& cubeMapPath) {
-	mode_ = SkyboxMode::CubeMap;
+	mode_ = SkyboxMode::kCubeMap;
 	texturePath_ = cubeMapPath;
 	TextureManager::GetInstance()->LoadTexture(texturePath_);
 	textureSrvIndex_ = TextureManager::GetInstance()->GetSrvIndex(texturePath_);
 }
 
 void Skybox::SetTileTexture(const std::string& texturePath) {
-	mode_ = SkyboxMode::Tile;
+	mode_ = SkyboxMode::kTile;
 	texturePath_ = texturePath;
 	TextureManager::GetInstance()->LoadTexture(texturePath_);
 	textureSrvIndex_ = TextureManager::GetInstance()->GetSrvIndex(texturePath_);
@@ -102,7 +102,7 @@ void Skybox::Draw(uint32_t viewIndex) {
 	auto* cmd = DX12Context::GetInstance()->GetCommandList();
 
 	// PSO / ルートシグネチャのセット
-	ID3D12PipelineState* pso = (mode_ == SkyboxMode::Tile) ? psoTile_.Get() : psoCubeMap_.Get();
+	ID3D12PipelineState* pso = (mode_ == SkyboxMode::kTile) ? psoTile_.Get() : psoCubeMap_.Get();
 	cmd->SetPipelineState(pso);
 	cmd->SetGraphicsRootSignature(PipelineManager::GetInstance()->GetSkyboxRootSignature());
 	cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

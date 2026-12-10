@@ -168,7 +168,7 @@ void ShootingScene::Initialize() {
   }
 
   // 初期フェーズの設定（入場・逆順展開演出から開始）
-  phase_ = Phase::Intro;
+  phase_ = Phase::kIntro;
   phaseTimer_ = 0.0f;
   isAutoClearing_ = false;
   autoClearAttackTimer_ = 0.0f;
@@ -251,8 +251,8 @@ void ShootingScene::Update() {
 
   // ESCでタイトルへ戻る演出開始（目を閉じる退場暗転）
   if (Input::GetInstance()->IsKeyTriggered(DIK_ESCAPE)) {
-      if (phase_ != Phase::ReturnToTitleVignette) {
-          phase_ = Phase::ReturnToTitleVignette;
+      if (phase_ != Phase::kReturnToTitleVignette) {
+          phase_ = Phase::kReturnToTitleVignette;
           phaseTimer_ = 0.0f;
           if (playerController_) { playerController_->ClearDropEffects(); }
           if (waveManager_) { waveManager_->ClearProjectiles(); }
@@ -346,13 +346,13 @@ void ShootingScene::Update() {
   }
 
   // 制限時間の更新
-  if (phase_ == Phase::Playing) {
+  if (phase_ == Phase::kPlaying) {
     gameTimer_ -= ApplicationConfig::kDeltaTime;
     if (gameTimer_ <= 0.0f) {
       gameTimer_ = 0.0f;
 
       // タイムアップによるゲームオーバー遷移
-      StartGameOver(ShootingGameOverOverlay::DeathReason::TimeUp);
+      StartGameOver(ShootingGameOverOverlay::DeathReason::kTimeUp);
 
       return; // ここでUpdateを抜けてゲームを一時停止させる
     }
@@ -370,7 +370,7 @@ void ShootingScene::Update() {
   // =====================================================
   // フェーズ: 入場カットシーン演出群 (State Pattern)
   // =====================================================
-  if (phase_ == Phase::Intro && transitionDirector_) {
+  if (phase_ == Phase::kIntro && transitionDirector_) {
     ShootingTransitionDirector::IntroContext introCtx{
         phaseTimer_,
         isPaused_,
@@ -393,13 +393,13 @@ void ShootingScene::Update() {
       if (playerController_) { playerController_->UpdateCrosshair(mPos, CheckCrosshairAiming(mPos)); }
     }
     if (introFinished) {
-      phase_ = Phase::Playing;
+      phase_ = Phase::kPlaying;
     }
     return;
   }
 
   // タイトル戻り（目を閉じる退場暗転）
-  if (phase_ == Phase::ReturnToTitleVignette && transitionDirector_) {
+  if (phase_ == Phase::kReturnToTitleVignette && transitionDirector_) {
     if (transitionDirector_->UpdateReturnToTitleVignette(phaseTimer_, railManager_.get(),
                                                          camera_.get(), skybox_.get(), mainViewIndex_)) {
       SceneManager::GetInstance()->ChangeScene("TITLE");
@@ -410,7 +410,7 @@ void ShootingScene::Update() {
   // =====================================================
   // フェーズ: ゲームオーバー演出（カウントダウン・進捗UI表示・照準操作）
   // =====================================================
-  if (phase_ == Phase::GameOver) {
+  if (phase_ == Phase::kGameOver) {
     phaseTimer_ += ApplicationConfig::kDeltaTime;
 
     Vector2 mPos = GetActiveMousePos();
@@ -456,7 +456,7 @@ void ShootingScene::Update() {
   // =====================================================
   // フェーズ: ボス登場時の演出
   // =====================================================
-  if (phase_ == Phase::BossIntro) {
+  if (phase_ == Phase::kBossIntro) {
     if (!isPaused_) {
       phaseTimer_ += ApplicationConfig::kDeltaTime;
 
@@ -510,7 +510,7 @@ void ShootingScene::Update() {
       if (phaseTimer_ >= kBossIntroTotalDuration) {
         cameraYaw_ = baseYaw;
         cameraBasePitch_ = -0.18f;
-        phase_ = Phase::SwarmBattle;
+        phase_ = Phase::kSwarmBattle;
         if (waveManager_) {
           waveManager_->BeginSwarmBattle(basePos, baseYaw);
         }
@@ -526,12 +526,12 @@ void ShootingScene::Update() {
   // =====================================================
   // フェーズ: スウォーム戦闘（約100機がプレイヤー周辺20m以内を旋回・突撃）
   // =====================================================
-  if (phase_ == Phase::SwarmBattle && waveManager_) {
+  if (phase_ == Phase::kSwarmBattle && waveManager_) {
     waveManager_->AddSwarmBattleTimer(ApplicationConfig::kDeltaTime);
 
     if (waveManager_->IsBossDefeated()) {
       isAutoClearing_ = false;
-      phase_ = Phase::BossDefeatLookDown;
+      phase_ = Phase::kBossDefeatLookDown;
       phaseTimer_ = 0.0f;
       if (playerController_) { playerController_->ClearDropEffects(); }
       damageEffectStrength_ = 0.0f;
@@ -550,7 +550,7 @@ void ShootingScene::Update() {
   // =====================================================
   // フェーズ: ボス撃破後（残骸の散らばる地面へカメラを向け、一斉ディゾルブ）
   // =====================================================
-  if (phase_ == Phase::BossDefeatLookDown) {
+  if (phase_ == Phase::kBossDefeatLookDown) {
     phaseTimer_ += ApplicationConfig::kDeltaTime;
 
     if (waveManager_) {
@@ -574,7 +574,7 @@ void ShootingScene::Update() {
         waveManager_->ClearSwarmDrones();
         waveManager_->ClearAmbientSwarmDrones();
       }
-      phase_ = Phase::ClearVignette;
+      phase_ = Phase::kClearVignette;
       phaseTimer_ = 0.0f;
       if (transitionDirector_) {
         transitionDirector_->BeginClearVignette();
@@ -586,7 +586,7 @@ void ShootingScene::Update() {
   // =====================================================
   // フェーズ: クリア演出（地面ワイヤーフレーム+ディゾルブ ＆ 瞬き1回・目閉じ暗転）
   // =====================================================
-  if (phase_ == Phase::ClearVignette && transitionDirector_) {
+  if (phase_ == Phase::kClearVignette && transitionDirector_) {
     if (transitionDirector_->UpdateClearVignette(phaseTimer_, railManager_.get(), camera_.get(), skybox_.get(), mainViewIndex_)) {
       GameSession::GetInstance().SetClearResult(score_, gameTimer_);
       SceneManager::GetInstance()->ChangeScene("CLEAR");
@@ -595,9 +595,9 @@ void ShootingScene::Update() {
   }
 
   // リスタートスムージングフェードアウト
-  if (phase_ == Phase::RestartSmoothing && transitionDirector_) {
+  if (phase_ == Phase::kRestartSmoothing && transitionDirector_) {
     if (transitionDirector_->UpdateRestartSmoothing(phaseTimer_)) {
-      phase_ = Phase::Playing;
+      phase_ = Phase::kPlaying;
     }
   }
 
@@ -651,7 +651,7 @@ void ShootingScene::Update() {
 #endif // USE_IMGUI
 
   // レール移動中および戦闘区画へのアプローチ時のカメラ向き制御（区間別追従設定）
-  if (phase_ == Phase::Playing || phase_ == Phase::RestartSmoothing) {
+  if (phase_ == Phase::kPlaying || phase_ == Phase::kRestartSmoothing) {
     // 現在の移動区間インデックスを判定
     int currentMovingSection = 0;
     for (int i = static_cast<int>(sectionProgresses_.size()) - 1; i >= 0; --i) {
@@ -724,7 +724,7 @@ void ShootingScene::Update() {
   }
 
   // ボス戦（SwarmBattle）中はドローンがいる3区間（左・正面・右）に合わせてカメラ角度を切り替え
-  if (phase_ == Phase::SwarmBattle && waveManager_) {
+  if (phase_ == Phase::kSwarmBattle && waveManager_) {
     float targetYaw = 0.0f;
     float targetPitch = 0.0f;
     if (waveManager_->GetBossCameraTarget(targetYaw, targetPitch)) {
@@ -772,7 +772,7 @@ void ShootingScene::Update() {
       damageEffectStrength_ = 1.0f;
       PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeGrayscale);
       if (isDead) {
-        StartGameOver(ShootingGameOverOverlay::DeathReason::CoverBlast);
+        StartGameOver(ShootingGameOverOverlay::DeathReason::kCoverBlast);
         return;
       }
     }
@@ -802,7 +802,7 @@ void ShootingScene::Update() {
       damageEffectStrength_ = 1.0f;
       PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeGrayscale);
       if (isDead) {
-        StartGameOver(hitReport.directBlastHits > 0 ? ShootingGameOverOverlay::DeathReason::EngineerRocket : ShootingGameOverOverlay::DeathReason::NormalBullet);
+        StartGameOver(hitReport.directBlastHits > 0 ? ShootingGameOverOverlay::DeathReason::kEngineerRocket : ShootingGameOverOverlay::DeathReason::kNormalBullet);
         return;
       }
     }
@@ -919,7 +919,7 @@ void ShootingScene::Update() {
   // クリア判定
   if (railManager_->GetProgress() >= railManager_->GetMaxProgress() && waveManager_) {
     if (waveManager_->AreAllEnemiesDead() && effectManager_->AreClearEffectsFinished()) {
-      if (phase_ == Phase::Playing) {
+      if (phase_ == Phase::kPlaying) {
         StartBossIntro();
         return;
       }
@@ -927,7 +927,7 @@ void ShootingScene::Update() {
   }
 
   // デバッグ自動クリア：ボス戦中は自動でターゲットを狙って攻撃する
-  if (isAutoClearing_ && phase_ == Phase::SwarmBattle && waveManager_) {
+  if (isAutoClearing_ && phase_ == Phase::kSwarmBattle && waveManager_) {
     Vector3 targetPos{};
     if (waveManager_->UpdateAutoClearBossAttack(ApplicationConfig::kDeltaTime, camera_.get(), autoClearAttackTimer_, targetPos)) {
       Vector2 targetScreenPos = WorldToScreen(targetPos, camera_.get());
@@ -969,7 +969,7 @@ void ShootingScene::Update() {
       damageEffectStrength_ = 1.0f;
       PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeGrayscale);
       if (isDead) {
-        StartGameOver(ShootingGameOverOverlay::DeathReason::DroneExplosion);
+        StartGameOver(ShootingGameOverOverlay::DeathReason::kDroneExplosion);
         return;
       }
     }
@@ -985,13 +985,13 @@ void ShootingScene::Update() {
       damageEffectStrength_ = 1.0f;
       PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeGrayscale);
       if (isDead) {
-        StartGameOver(ShootingGameOverOverlay::DeathReason::DroneExplosion);
+        StartGameOver(ShootingGameOverOverlay::DeathReason::kDroneExplosion);
         return;
       }
     }
     if (swarmRes.bossDefeated) {
       isAutoClearing_ = false;
-      phase_ = Phase::BossDefeatLookDown;
+      phase_ = Phase::kBossDefeatLookDown;
       phaseTimer_ = 0.0f;
       if (playerController_) { playerController_->ClearDropEffects(); }
       damageEffectStrength_ = 0.0f;
@@ -1030,7 +1030,7 @@ void ShootingScene::Update() {
   if (hud_) {
     hud_->UpdateGameplayProgressBar(railManager_->GetProgress(), railManager_->GetMaxProgress(),
         sectionProgresses_, ComputeSectionCleared(),
-        phase_ == Phase::SwarmBattle, railManager_->IsMovementPaused(), lifeBlinkTimer_);
+        phase_ == Phase::kSwarmBattle, railManager_->IsMovementPaused(), lifeBlinkTimer_);
   }
 
   // 3.5 敵・ボス・プロジェクタイルHPゲージ更新
@@ -1040,7 +1040,7 @@ void ShootingScene::Update() {
         static_cast<float>(Win32Window::kClientWidth),
         static_cast<float>(Win32Window::kClientHeight),
         railManager_->GetProgress(),
-        phase_ == Phase::SwarmBattle);
+        phase_ == Phase::kSwarmBattle);
   }
 
   // 4. カバー演出 / スコア / 案内 / タイマーUIの更新
@@ -1068,11 +1068,11 @@ void ShootingScene::Draw() {
   // メインカメラ (ViewIndex 0)
   // 1. 地形オブジェクト（床・エスカレーター・高台/坂道）の描画
   if (isShowMaterial_ && railManager_) {
-    if (phase_ == Phase::Intro && transitionDirector_ && transitionDirector_->IsIntroConstructActive()) {
+    if (phase_ == Phase::kIntro && transitionDirector_ && transitionDirector_->IsIntroConstructActive()) {
       railManager_->ForEachTerrainObject([this](Object3d* obj) {
         transitionDirector_->DrawObjectWithIntroTransition(obj, 0.0f, 1.4f, true, phaseTimer_, currentBlendMode_);
       });
-    } else if (phase_ == Phase::ClearVignette && transitionDirector_) {
+    } else if (phase_ == Phase::kClearVignette && transitionDirector_) {
       railManager_->ForEachTerrainObject([this](Object3d* obj) {
         transitionDirector_->DrawObjectWithClearTransition(obj, 0.4f, 1.8f, true, phaseTimer_, currentBlendMode_);
       });
@@ -1146,7 +1146,7 @@ void ShootingScene::Draw() {
       static_cast<BlendState>(currentBlendMode_));
 
   // UIの下地・ゲージを非表示にする
-  bool showUI = (phase_ == Phase::Playing || phase_ == Phase::SwarmBattle || phase_ == Phase::RestartSmoothing);
+  bool showUI = (phase_ == Phase::kPlaying || phase_ == Phase::kSwarmBattle || phase_ == Phase::kRestartSmoothing);
 
   if (showUI) {
     // 1. カバー演出 / 2. UIの下地
@@ -1174,7 +1174,7 @@ void ShootingScene::Draw() {
     if (showUI) {
     // 敵・ボス・プロジェクタイルのHPゲージ描画
     if (waveManager_) {
-      waveManager_->DrawHpGauges(phase_ == Phase::SwarmBattle);
+      waveManager_->DrawHpGauges(phase_ == Phase::kSwarmBattle);
     }
 
     // エリート兵撃破時の弾薬ドロップ頭上アイコン描画
@@ -1196,7 +1196,7 @@ void ShootingScene::Draw() {
   }
 
   // スタート演出（Ready / Go 帯リール演出）
-  if (phase_ == Phase::Intro && transitionDirector_ && transitionDirector_->IsIntroReadyGoActive() && hud_) {
+  if (phase_ == Phase::kIntro && transitionDirector_ && transitionDirector_->IsIntroReadyGoActive() && hud_) {
     hud_->DrawReadyGo();
   }
 
@@ -1213,7 +1213,7 @@ void ShootingScene::Draw() {
 
 void ShootingScene::DrawForeground() {
     // ゲームオーバー時以外は何もしない
-    if (phase_ != Phase::GameOver) {
+    if (phase_ != Phase::kGameOver) {
         return;
     }
 
@@ -1267,7 +1267,7 @@ void ShootingScene::Finalize() {
   debugFormationDroneObjs_.clear();
 #endif // USE_IMGUI
   ParticleManager::GetInstance()->ClearAllParticles();
-  if (phase_ != Phase::ClearVignette && phase_ != Phase::ReturnToTitleVignette) {
+  if (phase_ != Phase::kClearVignette && phase_ != Phase::kReturnToTitleVignette) {
     PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeCopy);
   }
 }
@@ -1336,7 +1336,7 @@ void ShootingScene::JumpToSection(int index) {
   if (transitionDirector_) {
     transitionDirector_->BeginRestartSmoothing();
   }
-  phase_ = Phase::RestartSmoothing;
+  phase_ = Phase::kRestartSmoothing;
   phaseTimer_ = 0.0f;
 }
 
@@ -1371,7 +1371,7 @@ void ShootingScene::StartAutoClear() {
   PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeCopy);
 
   // まだボス戦に入っていない場合は、スタート演出用スウォームを消去しボス戦開始位置へ進める
-  if (!(phase_ == Phase::SwarmBattle && waveManager_ && waveManager_->IsBossMode())) {
+  if (!(phase_ == Phase::kSwarmBattle && waveManager_ && waveManager_->IsBossMode())) {
     if (waveManager_) {
       waveManager_->KillAllForAutoClear();
     }
@@ -1385,7 +1385,7 @@ void ShootingScene::StartAutoClear() {
     cameraYaw_ = baseCombatYaw_;
     camera_->SetRotate({ cameraBasePitch_, cameraYaw_, cameraBaseRoll_ });
 
-    phase_ = Phase::Playing;
+    phase_ = Phase::kPlaying;
     phaseTimer_ = 0.0f;
   }
 
@@ -1413,7 +1413,7 @@ bool ShootingScene::CheckCrosshairAiming(Vector2 mPos) const {
 }
 
 void ShootingScene::StartGameOver(ShootingGameOverOverlay::DeathReason reason) {
-  phase_ = Phase::GameOver;
+  phase_ = Phase::kGameOver;
   phaseTimer_ = 0.0f;
   damageEffectStrength_ = 0.0f;
   if (playerController_) {
@@ -1450,40 +1450,40 @@ void ShootingScene::UpdateDemoAI() {
   ctx.ammo = playerController_ ? playerController_->GetAmmo() : ShootingPlayerController::kMaxAmmo;
   ctx.maxAmmo = playerController_ ? playerController_->GetMaxAmmo() : ShootingPlayerController::kMaxAmmo;
   ctx.machineGunAmmo = playerController_ ? playerController_->GetMachineGunAmmo() : 0;
-  ctx.isMachineGun = playerController_ && (playerController_->GetCurrentWeapon() == ShootingPlayerController::WeaponType::MachineGun);
+  ctx.isMachineGun = playerController_ && (playerController_->GetCurrentWeapon() == ShootingPlayerController::WeaponType::kMachineGun);
   ctx.reloadDuration = ShootingPlayerController::kReloadDuration;
   ctx.machineGunFireInterval = ShootingPlayerController::kMachineGunFireInterval;
   ctx.retryPos = gameOverOverlay_ ? gameOverOverlay_->GetRetryPos() : Vector2{300.0f, 360.0f};
   ctx.titlePos = gameOverOverlay_ ? gameOverOverlay_->GetTitlePos() : Vector2{980.0f, 360.0f};
 
-  if (phase_ == Phase::Playing || phase_ == Phase::RestartSmoothing) {
-    ctx.mode = ShootingDemoAI::BattleMode::Playing;
+  if (phase_ == Phase::kPlaying || phase_ == Phase::kRestartSmoothing) {
+    ctx.mode = ShootingDemoAI::BattleMode::kPlaying;
     if (waveManager_) {
       waveManager_->PopulateDemoAIContext(ctx, railManager_->GetProgress(), camera_->GetTranslate(), false);
     }
-  } else if (phase_ == Phase::SwarmBattle) {
-    ctx.mode = ShootingDemoAI::BattleMode::SwarmBattle;
+  } else if (phase_ == Phase::kSwarmBattle) {
+    ctx.mode = ShootingDemoAI::BattleMode::kSwarmBattle;
     if (waveManager_) {
       waveManager_->PopulateDemoAIContext(ctx, railManager_->GetProgress(), camera_->GetTranslate(), true);
     }
-  } else if (phase_ == Phase::GameOver) {
-    ctx.mode = ShootingDemoAI::BattleMode::GameOver;
+  } else if (phase_ == Phase::kGameOver) {
+    ctx.mode = ShootingDemoAI::BattleMode::kGameOver;
   } else {
-    ctx.mode = ShootingDemoAI::BattleMode::Other;
+    ctx.mode = ShootingDemoAI::BattleMode::kOther;
   }
 
   demoAI_->Update(ctx);
   if (playerController_) {
     if (demoAI_->WantsSwitchToHandgun()) {
-      playerController_->SetCurrentWeapon(ShootingPlayerController::WeaponType::Handgun);
+      playerController_->SetCurrentWeapon(ShootingPlayerController::WeaponType::kHandgun);
     } else if (demoAI_->WantsSwitchToMachineGun()) {
-      playerController_->SetCurrentWeapon(ShootingPlayerController::WeaponType::MachineGun);
+      playerController_->SetCurrentWeapon(ShootingPlayerController::WeaponType::kMachineGun);
     }
   }
 }
 
 void ShootingScene::StartBossIntro() {
-  phase_ = Phase::BossIntro;
+  phase_ = Phase::kBossIntro;
   phaseTimer_ = 0.0f;
   if (playerController_) {
     playerController_->ResetCover();

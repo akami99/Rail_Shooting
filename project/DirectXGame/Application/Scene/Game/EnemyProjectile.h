@@ -11,9 +11,9 @@
 class EnemyProjectile {
 public:
     enum class Type {
-        Normal,
-        Blast,   // 爆発弾（黄色）
-        Jamming  // ジャミング弾（青色）
+        kNormal,
+        kBlast,   // 爆発弾（黄色）
+        kJamming  // ジャミング弾（青色）
     };
 
     virtual ~EnemyProjectile() = default;
@@ -93,7 +93,7 @@ private:
 /// </summary>
 class NormalEnemyProjectile : public EnemyProjectile {
 public:
-    Type GetType() const override { return Type::Normal; }
+    Type GetType() const override { return Type::kNormal; }
 };
 
 /// <summary>
@@ -101,7 +101,7 @@ public:
 /// </summary>
 class BlastEnemyProjectile : public EnemyProjectile {
 public:
-    Type GetType() const override { return Type::Blast; }
+    Type GetType() const override { return Type::kBlast; }
     bool IsExplosive() const override { return true; }
 
     void UpdateHpGauge(AreneMikanEngine::Camera* camera, float clientWidth, float clientHeight) override;
@@ -121,6 +121,6 @@ private:
 /// </summary>
 class JammingEnemyProjectile : public EnemyProjectile {
 public:
-    Type GetType() const override { return Type::Jamming; }
+    Type GetType() const override { return Type::kJamming; }
     bool IsJamming() const override { return true; }
 };

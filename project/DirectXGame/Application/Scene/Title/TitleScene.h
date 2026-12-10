@@ -140,9 +140,9 @@ private:
 
   // --- スタート看板の状態 ---
   enum class StartBoardState {
-      Standing,
-      Falling,
-      Down
+      kStanding,
+      kFalling,
+      kDown
   };
 
   // ゲームオブジェクト(必ずスマートポインタにすること)
@@ -216,7 +216,7 @@ private:
     AreneMikanEngine::Vector3 position_;
     AreneMikanEngine::Vector3 rotation_;
     AreneMikanEngine::Vector3 aabbSize_;
-    StartBoardState state_ = StartBoardState::Standing;
+    StartBoardState state_ = StartBoardState::kStanding;
     float fallAngle_ = 0.0f; // 倒れた角度
   };
   StartBoardObjectInfo startBoardObjectSettings_ = {
@@ -227,7 +227,7 @@ private:
     AreneMikanEngine::Vector3 rotation_ = {0.0f, -0.5f, 0.0f};
     AreneMikanEngine::Vector3 scale_ = {0.16f, 0.16f, 0.05f};
     AreneMikanEngine::Vector3 baseAabbSize_ = {3.0f, 1.5f, 0.3f};
-    StartBoardState state_ = StartBoardState::Standing;
+    StartBoardState state_ = StartBoardState::kStanding;
     float fallAngle_ = 0.0f;
   };
   TutorialBoardObjectInfo tutorialBoardSettings_;
@@ -321,8 +321,8 @@ private:
   static constexpr float kCoverYTarget = -0.5f; // カバー時のY座標目標値
 
   // --- 照準中のターゲット情報 ---
-  enum class TargetType { None, Cover, StartBoard, TutorialBoard, TargetBoard };
-  TargetType currentAimTarget_ = TargetType::None;
+  enum class TargetType { kNone, kCover, kStartBoard, kTutorialBoard, kTargetBoard };
+  TargetType currentAimTarget_ = TargetType::kNone;
   int aimedTargetIndex_ = -1; // 狙っている的の番号 (0〜3)
 
   // --- 敵の射撃管理 ---

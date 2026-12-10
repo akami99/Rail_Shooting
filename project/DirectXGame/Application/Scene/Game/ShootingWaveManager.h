@@ -136,9 +136,9 @@ public:
 
 private:
     enum class EnemyType {
-        Normal,
-        Engineer,
-        Elite
+        kNormal,
+        kEngineer,
+        kElite
     };
 
     /// <summary>

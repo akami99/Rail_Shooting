@@ -36,7 +36,7 @@ struct WeaponSpec {
 
 constexpr std::array<WeaponSpec, 2> kWeaponSpecs = {{
     {
-        ShootingPlayerController::WeaponType::Handgun,
+        ShootingPlayerController::WeaponType::kHandgun,
         "Handgun",
         ShootingPlayerController::kMaxAmmo,
         ShootingPlayerController::kMaxAmmo,
@@ -48,7 +48,7 @@ constexpr std::array<WeaponSpec, 2> kWeaponSpecs = {{
         { 183.0f / 255.0f, 132.0f / 255.0f, 48.0f / 255.0f, 1.0f }
     },
     {
-        ShootingPlayerController::WeaponType::MachineGun,
+        ShootingPlayerController::WeaponType::kMachineGun,
         "MachineGun",
         ShootingPlayerController::kMaxMachineGunAmmo,
         0,
@@ -156,7 +156,7 @@ private:
 };
 
 void ShootingPlayerController::SetCurrentWeapon(WeaponType weapon) {
-    activeWeapon_ = (weapon == WeaponType::MachineGun) ? machineGunWeapon_.get() : handgunWeapon_.get();
+    activeWeapon_ = (weapon == WeaponType::kMachineGun) ? machineGunWeapon_.get() : handgunWeapon_.get();
 }
 
 void ShootingPlayerController::SetHandgunAmmo(int ammo) {
@@ -225,8 +225,8 @@ bool ShootingPlayerController::SaveBalanceConfig(const std::string& configPath) 
 
 void ShootingPlayerController::Initialize(const std::string& crosshairPath) {
   LoadBalanceConfig();
-  handgunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::Handgun));
-  machineGunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::MachineGun));
+  handgunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::kHandgun));
+  machineGunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::kMachineGun));
   activeWeapon_ = handgunWeapon_.get();
   TextureManager::GetInstance()->LoadTexture(crosshairPath);
   TextureManager::GetInstance()->LoadTexture("white.png");
@@ -329,8 +329,8 @@ void ShootingPlayerController::Finalize() {
 
 void ShootingPlayerController::ResetState(bool resetMachineGunAmmo) {
   hp_ = kMaxHp;
-  if (!handgunWeapon_) handgunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::Handgun));
-  if (!machineGunWeapon_) machineGunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::MachineGun));
+  if (!handgunWeapon_) handgunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::kHandgun));
+  if (!machineGunWeapon_) machineGunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::kMachineGun));
   activeWeapon_ = handgunWeapon_.get();
   handgunWeapon_->SetAmmo(kMaxAmmo);
   if (resetMachineGunAmmo) {
@@ -452,7 +452,7 @@ bool ShootingPlayerController::TryFire(bool isDemoMode, bool demoShootTriggered)
   }
 
   bool infinite = isDebugInfiniteAmmo_ ||
-                  (isInfiniteHandgunAmmo_ && GetCurrentWeapon() == WeaponType::Handgun);
+                  (isInfiniteHandgunAmmo_ && GetCurrentWeapon() == WeaponType::kHandgun);
   if (activeWeapon_->WantsFireInput(isDemoMode, demoShootTriggered) &&
       activeWeapon_->TryConsumeShot(infinite)) {
     shootCooldownTimer_ = activeWeapon_->GetFireInterval();

@@ -87,7 +87,7 @@ public: // メンバ関数
   // アスペクト比の設定
   void SetAspectRatio(float aspectRatio) { aspectRatio_ = aspectRatio; }
   // ニアクリップ距離の設定
-  void SetNearClip_(float nearClip) { nearClip_ = nearClip; }
+  void SetNearClip(float nearClip) { nearClip_ = nearClip; }
   // ファークリップ距離の設定
   void SetFarClip(float farClip) { farClip_ = farClip; }
 };

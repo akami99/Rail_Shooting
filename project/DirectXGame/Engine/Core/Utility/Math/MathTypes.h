@@ -1,8 +1,5 @@
 #pragma once
 
-#ifndef MATH_TYPES_H
-#define MATH_TYPES_H
-
 namespace AreneMikanEngine {
 
 struct Vector2 {
@@ -100,5 +97,3 @@ struct ConicalPendulum {
 };
 
 } // namespace AreneMikanEngine
-
-#endif // MATH_TYPES_H

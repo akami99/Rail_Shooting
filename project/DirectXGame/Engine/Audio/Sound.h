@@ -52,16 +52,16 @@ public:
   // ゲッター
 
   // WaveFormatEx のゲッター
-  const WAVEFORMATEXTENSIBLE &GetWaveFormatEx() const { return wfex; }
+  const WAVEFORMATEXTENSIBLE &GetWaveFormatEx() const { return wfex_; }
   // バッファのゲッター
-  const BYTE *GetBuffer() const { return buffer.data();
+  const BYTE *GetBuffer() const { return buffer_.data();
   }
   // バッファサイズのゲッター
-  unsigned int GetBufferSize() const { return static_cast<unsigned int>(buffer.size()); }
+  unsigned int GetBufferSize() const { return static_cast<unsigned int>(buffer_.size()); }
 
 private:
-	WAVEFORMATEXTENSIBLE wfex;
-  std::vector<BYTE> buffer; // 生ポインタから vector に変更
+	WAVEFORMATEXTENSIBLE wfex_;
+  std::vector<BYTE> buffer_; // 生ポインタから vector に変更
 };
 
 } // namespace AreneMikanEngine

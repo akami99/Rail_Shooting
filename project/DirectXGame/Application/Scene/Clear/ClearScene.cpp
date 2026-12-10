@@ -57,10 +57,10 @@ void ClearScene::Initialize()
     introFadeTimer_ = 0.0f;
     isTransitioningOut_ = false;
     transitionOutTimer_ = 0.0f;
-    selectedAction_ = SelectAction::None;
-    currentAimTarget_ = AimTarget::None;
-    titleBoardState_ = BoardState::Standing;
-    retryBoardState_ = BoardState::Standing;
+    selectedAction_ = SelectAction::kNone;
+    currentAimTarget_ = AimTarget::kNone;
+    titleBoardState_ = BoardState::kStanding;
+    retryBoardState_ = BoardState::kStanding;
     titleBoardFallAngle_ = 0.0f;
     retryBoardFallAngle_ = 0.0f;
     titleBoardCurrentYaw_ = titleBoardRot_.y;
@@ -227,7 +227,7 @@ void ClearScene::Update()
         PostProcessManager::GetInstance()->SetVignetteParams(scale, exponent);
 
         if (transitionOutTimer_ >= kTransitionOutDuration) {
-            if (selectedAction_ == SelectAction::Retry) {
+            if (selectedAction_ == SelectAction::kRetry) {
                 SceneManager::GetInstance()->ChangeScene("SHOOTING");
             } else {
                 SceneManager::GetInstance()->ChangeScene("TITLE");
@@ -268,9 +268,9 @@ void ClearScene::Update()
     }
 
     // ENTERキーでタイトルへ（SPACEはカバー操作に使用）
-    if (!isTransitioningOut_ && selectedAction_ == SelectAction::None &&
+    if (!isTransitioningOut_ && selectedAction_ == SelectAction::kNone &&
         Input::GetInstance()->IsKeyTriggered(DIK_RETURN)) {
-        selectedAction_ = SelectAction::Title;
+        selectedAction_ = SelectAction::kTitle;
         isTransitioningOut_ = true;
         transitionOutTimer_ = 0.0f;
     }
@@ -478,7 +478,7 @@ void ClearScene::UpdateAimAndBoards()
 
     // 1.5 各看板の正面〜画面中央の範囲で照準のX位置に合わせて看板を向かせる
     const float screenCenterX = static_cast<float>(Win32Window::kClientWidth) * 0.5f;
-    if (titleBoardState_ == BoardState::Standing) {
+    if (titleBoardState_ == BoardState::kStanding) {
         float titleScreenX = WorldToScreen(titleBoardPos_, camera_.get()).x;
         float denom = (std::max)(1.0f, screenCenterX - titleScreenX);
         float tTitle = std::clamp((mPos.x - titleScreenX) / denom, 0.0f, 1.0f);
@@ -488,7 +488,7 @@ void ClearScene::UpdateAimAndBoards()
             titleBoardObject_->SetRotation({ titleBoardRot_.x + titleBoardFallAngle_, titleBoardCurrentYaw_, titleBoardRot_.z });
         }
     }
-    if (retryBoardState_ == BoardState::Standing) {
+    if (retryBoardState_ == BoardState::kStanding) {
         float retryScreenX = WorldToScreen(retryBoardPos_, camera_.get()).x;
         float denom = (std::max)(1.0f, retryScreenX - screenCenterX);
         float tRetry = std::clamp((retryScreenX - mPos.x) / denom, 0.0f, 1.0f);
@@ -508,10 +508,10 @@ void ClearScene::UpdateAimAndBoards()
     Vector3 rayDir = Normalize(Subtract(farPos, nearPos));
 
     // 3. 左右看板との交差判定（カバー中は狙えない）
-    currentAimTarget_ = AimTarget::None;
-    if (!isCovering_ && selectedAction_ == SelectAction::None) {
+    currentAimTarget_ = AimTarget::kNone;
+    if (!isCovering_ && selectedAction_ == SelectAction::kNone) {
         float closestT = (std::numeric_limits<float>::max)();
-        AimTarget closestHit = AimTarget::None;
+        AimTarget closestHit = AimTarget::kNone;
         float t = 0.0f;
 
         auto makeBoardAABB = [this](const Vector3& pos, const Vector3& rot, const Vector3& scale) {
@@ -530,21 +530,21 @@ void ClearScene::UpdateAimAndBoards()
             return MakeAABB(center, rotatedSize);
         };
 
-        if (titleBoardObject_ && titleBoardState_ == BoardState::Standing) {
+        if (titleBoardObject_ && titleBoardState_ == BoardState::kStanding) {
             Vector3 currentRot = { titleBoardRot_.x, titleBoardCurrentYaw_, titleBoardRot_.z };
             AABB box = makeBoardAABB(titleBoardPos_, currentRot, titleBoardScale_);
             if (IntersectRayAABB(nearPos, rayDir, box, t) && t < closestT) {
                 closestT = t;
-                closestHit = AimTarget::TitleBoard;
+                closestHit = AimTarget::kTitleBoard;
             }
         }
 
-        if (retryBoardObject_ && retryBoardState_ == BoardState::Standing) {
+        if (retryBoardObject_ && retryBoardState_ == BoardState::kStanding) {
             Vector3 currentRot = { retryBoardRot_.x, retryBoardCurrentYaw_, retryBoardRot_.z };
             AABB box = makeBoardAABB(retryBoardPos_, currentRot, retryBoardScale_);
             if (IntersectRayAABB(nearPos, rayDir, box, t) && t < closestT) {
                 closestT = t;
-                closestHit = AimTarget::RetryBoard;
+                closestHit = AimTarget::kRetryBoard;
             }
         }
 
@@ -553,7 +553,7 @@ void ClearScene::UpdateAimAndBoards()
 
     // 4. クロスヘアの色更新
     if (crosshairSprite_) {
-        if (currentAimTarget_ != AimTarget::None) {
+        if (currentAimTarget_ != AimTarget::kNone) {
             crosshairSprite_->SetColor(kCrosshairColorAim);
         } else {
             crosshairSprite_->SetColor(kCrosshairColorNoAim);
@@ -562,23 +562,23 @@ void ClearScene::UpdateAimAndBoards()
     }
 
     // 5. 左クリックによる看板射撃（カバー中は撃てない）
-    if (!isCovering_ && selectedAction_ == SelectAction::None && Input::GetInstance()->IsMouseButtonTriggered(0)) {
-        if (currentAimTarget_ == AimTarget::TitleBoard) {
-            titleBoardState_ = BoardState::Falling;
-            selectedAction_ = SelectAction::Title;
-        } else if (currentAimTarget_ == AimTarget::RetryBoard) {
-            retryBoardState_ = BoardState::Falling;
-            selectedAction_ = SelectAction::Retry;
+    if (!isCovering_ && selectedAction_ == SelectAction::kNone && Input::GetInstance()->IsMouseButtonTriggered(0)) {
+        if (currentAimTarget_ == AimTarget::kTitleBoard) {
+            titleBoardState_ = BoardState::kFalling;
+            selectedAction_ = SelectAction::kTitle;
+        } else if (currentAimTarget_ == AimTarget::kRetryBoard) {
+            retryBoardState_ = BoardState::kFalling;
+            selectedAction_ = SelectAction::kRetry;
         }
     }
 
     // 6. 看板の倒れアニメーション更新（90度倒れたら暗転遷移を開始）
     const float maxAngle = std::numbers::pi_v<float> * 0.5f;
-    if (titleBoardState_ == BoardState::Falling) {
+    if (titleBoardState_ == BoardState::kFalling) {
         titleBoardFallAngle_ += kBoardFallSpeed * ApplicationConfig::kDeltaTime;
         if (titleBoardFallAngle_ >= maxAngle) {
             titleBoardFallAngle_ = maxAngle;
-            titleBoardState_ = BoardState::Down;
+            titleBoardState_ = BoardState::kDown;
             isTransitioningOut_ = true;
             transitionOutTimer_ = 0.0f;
         }
@@ -587,11 +587,11 @@ void ClearScene::UpdateAimAndBoards()
         }
     }
 
-    if (retryBoardState_ == BoardState::Falling) {
+    if (retryBoardState_ == BoardState::kFalling) {
         retryBoardFallAngle_ += kBoardFallSpeed * ApplicationConfig::kDeltaTime;
         if (retryBoardFallAngle_ >= maxAngle) {
             retryBoardFallAngle_ = maxAngle;
-            retryBoardState_ = BoardState::Down;
+            retryBoardState_ = BoardState::kDown;
             isTransitioningOut_ = true;
             transitionOutTimer_ = 0.0f;
         }

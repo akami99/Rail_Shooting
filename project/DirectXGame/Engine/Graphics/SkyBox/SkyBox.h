@@ -23,8 +23,8 @@ public:
 
     // スカイボックスの描画モード
     enum class SkyboxMode {
-        CubeMap, // 通常のキューブマップ (skybox.dds等)
-        Tile     // 2Dタイル画像のリピート描画 (tile.png等)
+        kCubeMap, // 通常のキューブマップ (skybox.dds等)
+        kTile     // 2Dタイル画像のリピート描画 (tile.png等)
     };
 
 private:
@@ -40,7 +40,7 @@ private:
     ComPtr<ID3D12PipelineState> psoCubeMap_;
     ComPtr<ID3D12PipelineState> psoTile_;
     // 現在のモード
-    SkyboxMode mode_ = SkyboxMode::CubeMap;
+    SkyboxMode mode_ = SkyboxMode::kCubeMap;
     // テクスチャのSRVインデックス
     uint32_t textureSrvIndex_ = 0;
     std::string texturePath_ = "skybox.dds";

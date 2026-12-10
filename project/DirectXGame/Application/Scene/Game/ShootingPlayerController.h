@@ -15,8 +15,8 @@ class ShootingEffectManager;
 class ShootingPlayerController : public IShootingEventObserver {
 public:
     enum class WeaponType {
-        Handgun,    // ハンドガン (9発マガジン、単発)
-        MachineGun  // マシンガン (60発マガジン、長押し連射)
+        kHandgun,    // ハンドガン (9発マガジン、単発)
+        kMachineGun  // マシンガン (60発マガジン、長押し連射)
     };
 
     static constexpr int kMaxHp = 30;
@@ -71,7 +71,7 @@ public:
         return isAutoClearing || isDebugInvincible_ || sectionJumpInvincibleTimer_ > 0.0f;
     }
     bool IsInvincible(bool isAutoClearing) const;
-    WeaponType GetCurrentWeapon() const { return activeWeapon_ ? activeWeapon_->GetType() : WeaponType::Handgun; }
+    WeaponType GetCurrentWeapon() const { return activeWeapon_ ? activeWeapon_->GetType() : WeaponType::kHandgun; }
     void SetCurrentWeapon(WeaponType weapon);
     int GetAmmo() const { return handgunWeapon_ ? handgunWeapon_->GetAmmo() : 0; }
     int GetMachineGunAmmo() const { return machineGunWeapon_ ? machineGunWeapon_->GetAmmo() : 0; }

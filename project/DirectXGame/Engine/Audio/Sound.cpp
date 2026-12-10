@@ -15,7 +15,7 @@ namespace AreneMikanEngine {
 // コンストラクタの実装
 Sound::Sound() {
   // メンバー変数を初期化
-  wfex = {};
+  wfex_ = {};
 }
 
 // デストラクタの実装
@@ -24,11 +24,11 @@ Sound::~Sound() {
 
 // ムーブコンストラクタの実装
 Sound::Sound(Sound &&other) noexcept
-    : wfex(other.wfex),
-      buffer(std::move(other.buffer)) // vector の中身を効率よく移動
+    : wfex_(other.wfex_),
+      buffer_(std::move(other.buffer_)) // vector の中身を効率よく移動
 {
   // other のリソースを無効化
-  other.wfex = {};
+  other.wfex_ = {};
 }
 
 // ムーブ代入演算子の実装
@@ -37,11 +37,11 @@ Sound &Sound::operator=(Sound &&other) noexcept {
     Unload(); // 既存のリソースを解放
 
     // other のリソースをこのオブジェクトに移動
-    wfex = other.wfex;
-    buffer = std::move(other.buffer);
+    wfex_ = other.wfex_;
+    buffer_ = std::move(other.buffer_);
 
     // other のリソースを無効化
-    other.wfex = {};
+    other.wfex_ = {};
   }
   return *this;
 }
@@ -91,15 +91,15 @@ bool Sound::Load(const std::string &filePath) {
 
   if (SUCCEEDED(hr)) {
       // 構造体全体を安全にコピー（サイズに応じて）
-      memcpy(&wfex, pWfex, (cbFormat > sizeof(wfex)) ? sizeof(wfex) : cbFormat);
+      memcpy(&wfex_, pWfex, (cbFormat > sizeof(wfex_)) ? sizeof(wfex_) : cbFormat);
 
       // --- ここからロガーによるログ出力 ---
       std::string logMsg = std::format(
           "INFO: Audio Load | File: {} | SampleRate: {} Hz | Channels: {} | Bits: {}\n",
-          filePath,                  // 読み込んだファイル名
-          wfex.Format.nSamplesPerSec, // サンプリングレート (例: 44100, 48000)
-          wfex.Format.nChannels,      // チャンネル数 (例: 1, 2)
-          wfex.Format.wBitsPerSample  // ビット数 (例: 16)
+          filePath,                   // 読み込んだファイル名
+          wfex_.Format.nSamplesPerSec, // サンプリングレート (例: 44100, 48000)
+          wfex_.Format.nChannels,      // チャンネル数 (例: 1, 2)
+          wfex_.Format.wBitsPerSample  // ビット数 (例: 16)
       );
       Logger::Log(logMsg);
       // --- ここまで ---
@@ -120,11 +120,11 @@ bool Sound::Load(const std::string &filePath) {
       // wfex が WAVEFORMATEXTENSIBLE の場合、Format.nAvgBytesPerSec を参照します
       // 精度を保つため double で計算してから size_t にキャストします
       size_t estimatedSize = static_cast<size_t>(
-          (static_cast<double>(duration) / 10000000.0) * wfex.Format.nAvgBytesPerSec);
+          (static_cast<double>(duration) / 10000000.0) * wfex_.Format.nAvgBytesPerSec);
 
       // 余裕を持って少し多めに確保するか、計算通りに確保
       if (estimatedSize > 0) {
-          buffer.reserve(estimatedSize);
+          buffer_.reserve(estimatedSize);
       }
       PropVariantClear(&var);
   }
@@ -151,7 +151,7 @@ bool Sound::Load(const std::string &filePath) {
     pMediaBuffer->Lock(&pData, nullptr, &currentLength);
 
     // vectorの末尾にデータを追加
-    buffer.insert(buffer.end(), pData, pData + currentLength);
+    buffer_.insert(buffer_.end(), pData, pData + currentLength);
 
     pMediaBuffer->Unlock();
   }
@@ -161,8 +161,8 @@ bool Sound::Load(const std::string &filePath) {
 
 // 音声データを解放する
 void Sound::Unload() {
-  buffer.clear();
-  wfex = {}; // フォーマット情報もリセット
+  buffer_.clear();
+  wfex_ = {}; // フォーマット情報もリセット
 }
 
 } // namespace AreneMikanEngine

@@ -26,10 +26,10 @@ public:
     };
 private:
 
-  std::mutex playingVoicesMutex; // playingVoicesリストを保護するミューテックス
-  Microsoft::WRL::ComPtr<IXAudio2> xAudio2; // XAudio2 エンジンオブジェクト
-  IXAudio2MasteringVoice *masterVoice;      // マスターボイス
-  std::map<std::string, Sound> sounds; // ロードされたサウンドを管理するマップ
+  std::mutex playingVoicesMutex_; // playingVoicesリストを保護するミューテックス
+  Microsoft::WRL::ComPtr<IXAudio2> xAudio2_; // XAudio2 エンジンオブジェクト
+  IXAudio2MasteringVoice *masterVoice_;      // マスターボイス
+  std::map<std::string, Sound> sounds_; // ロードされたサウンドを管理するマップ
 
   class InternalVoiceCallback;
 
@@ -54,7 +54,7 @@ private:
     PlayingVoice &operator=(const PlayingVoice &) = delete;
   };
   std::list<PlayingVoice>
-      playingVoices; // listに変更（これにより要素のアドレスが固定される）
+      playingVoices_; // listに変更（これにより要素のアドレスが固定される）
 
   // コールバッククラスの定義（AudioManagerの内部クラスとして定義）
   class InternalVoiceCallback : public IXAudio2VoiceCallback {

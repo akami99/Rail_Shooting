@@ -11,10 +11,10 @@ class Model;
 
 // 形状の種類を識別するための列挙型 (ImGui コンボボックス用)
 enum class ParticleShapeType {
-    Billboard = 0,
-    Ring = 1,
-    Cylinder = 2,
-    Plane = 3,
+    kBillboard = 0,
+    kRing = 1,
+    kCylinder = 2,
+    kPlane = 3,
 };
 
 // ============================================================
@@ -68,7 +68,7 @@ public:
     void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
     AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override { return nullptr; }
     bool NeedsBillboard() const override { return true; }
-    ParticleShapeType GetType() const override { return ParticleShapeType::Billboard; }
+    ParticleShapeType GetType() const override { return ParticleShapeType::kBillboard; }
 };
 
 // ============================================================
@@ -88,7 +88,7 @@ public:
     std::unique_ptr<ParticleShape> clone() const override;
     void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
     AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override;
-    ParticleShapeType GetType() const override { return ParticleShapeType::Ring; }
+    ParticleShapeType GetType() const override { return ParticleShapeType::kRing; }
     void SaveToJson(nlohmann::json& root) const override;
     void LoadFromJson(const nlohmann::json& root) override;
 
@@ -114,7 +114,7 @@ public:
     std::unique_ptr<ParticleShape> clone() const override;
     void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
     AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override;
-    ParticleShapeType GetType() const override { return ParticleShapeType::Cylinder; }
+    ParticleShapeType GetType() const override { return ParticleShapeType::kCylinder; }
     void SaveToJson(nlohmann::json& root) const override;
     void LoadFromJson(const nlohmann::json& root) override;
 
@@ -140,7 +140,7 @@ public:
     std::unique_ptr<ParticleShape> clone() const override;
     void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
     AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override;
-    ParticleShapeType GetType() const override { return ParticleShapeType::Plane; }
+    ParticleShapeType GetType() const override { return ParticleShapeType::kPlane; }
     void SaveToJson(nlohmann::json& root) const override;
     void LoadFromJson(const nlohmann::json& root) override;
 

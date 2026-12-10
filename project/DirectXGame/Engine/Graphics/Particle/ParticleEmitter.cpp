@@ -38,16 +38,16 @@ void ParticleEmitter::SetShapeType(ParticleShapeType type) {
 	if (GetShapeType() == type) return;
 
 	switch (type) {
-	case ParticleShapeType::Billboard:
+	case ParticleShapeType::kBillboard:
 		shape_ = std::make_unique<BillboardShape>();
 		break;
-	case ParticleShapeType::Ring:
+	case ParticleShapeType::kRing:
 		shape_ = std::make_unique<RingShape>();
 		break;
-	case ParticleShapeType::Cylinder:
+	case ParticleShapeType::kCylinder:
 		shape_ = std::make_unique<CylinderShape>();
 		break;
-	case ParticleShapeType::Plane:
+	case ParticleShapeType::kPlane:
 		shape_ = std::make_unique<PlaneShape>();
 		break;
 	}

@@ -178,8 +178,8 @@ public:
       float distToBoard = Length(Vector3{ scene.demoCursorPos_.x - boardScreenPos.x,
                                           scene.demoCursorPos_.y - boardScreenPos.y, 0.0f });
       if (distToBoard < 30.0f) {
-        if (scene.startBoardObjectSettings_.state_ == StartBoardState::Standing) {
-          scene.startBoardObjectSettings_.state_ = StartBoardState::Falling;
+        if (scene.startBoardObjectSettings_.state_ == StartBoardState::kStanding) {
+          scene.startBoardObjectSettings_.state_ = StartBoardState::kFalling;
         }
       }
     }
@@ -230,8 +230,8 @@ void TitleScene::EnteringTutorialPhaseState::OnEnter(TitleScene& scene) {
   scene.isCovering_ = false;
 
   // スタート看板が立っていれば倒す
-  if (scene.startBoardObjectSettings_.state_ == StartBoardState::Standing) {
-    scene.startBoardObjectSettings_.state_ = StartBoardState::Falling;
+  if (scene.startBoardObjectSettings_.state_ == StartBoardState::kStanding) {
+    scene.startBoardObjectSettings_.state_ = StartBoardState::kFalling;
   }
 
   auto ctx = scene.BuildTutorialContext();
@@ -264,7 +264,7 @@ void TitleScene::EnteringTutorialPhaseState::Update(TitleScene& scene) {
 
   // HUD / プレイヤーUIのフェードイン更新
   if (scene.tutorialPlayerController_) {
-    scene.tutorialPlayerController_->UpdateCrosshair(scene.currentMousePos_, scene.currentAimTarget_ == TargetType::TargetBoard);
+    scene.tutorialPlayerController_->UpdateCrosshair(scene.currentMousePos_, scene.currentAimTarget_ == TargetType::kTargetBoard);
     scene.tutorialPlayerController_->UpdateUI(*scene.camera_, static_cast<float>(Win32Window::kClientWidth), static_cast<float>(Win32Window::kClientHeight));
     scene.tutorialPlayerController_->ApplyUiAlpha(scene.tutorialUiAlpha_);
   }
@@ -320,7 +320,7 @@ void TitleScene::TutorialPhaseState::Update(TitleScene& scene) {
     }
 
     if (!scene.tutorialController_->TryHitBlastProjectile(scene.currentRayOrigin_, scene.currentRayDir_, ctx)) {
-      if (scene.currentAimTarget_ == TargetType::TargetBoard && scene.aimedTargetIndex_ >= 0) {
+      if (scene.currentAimTarget_ == TargetType::kTargetBoard && scene.aimedTargetIndex_ >= 0) {
         scene.tutorialController_->OnTargetHit(scene.aimedTargetIndex_, ctx);
       } else {
         scene.EmitTutorialEnvironmentHit(scene.currentRayOrigin_, scene.currentRayDir_);
@@ -336,7 +336,7 @@ void TitleScene::TutorialPhaseState::Update(TitleScene& scene) {
   scene.UpdateTutorialTargetHpGauges();
   scene.UpdateTutorialEffects();
 
-  bool isAiming = (scene.currentAimTarget_ == TargetType::TargetBoard);
+  bool isAiming = (scene.currentAimTarget_ == TargetType::kTargetBoard);
   if (scene.tutorialPlayerController_) {
     scene.tutorialPlayerController_->UpdateCrosshair(scene.currentMousePos_, isAiming);
     scene.tutorialPlayerController_->UpdateUI(*scene.camera_, static_cast<float>(Win32Window::kClientWidth), static_cast<float>(Win32Window::kClientHeight));
@@ -353,38 +353,38 @@ void TitleScene::TutorialPhaseState::Update(TitleScene& scene) {
     // ステップに応じた操作説明スプライトの切り替え（タイトル簡易版消滅後にフェードイン）
     scene.tutorialControlAlpha_ = (std::min)(1.0f, scene.tutorialControlAlpha_ + ApplicationConfig::kDeltaTime * 4.0f);
     switch (scene.tutorialController_->GetCurrentStep()) {
-    case TutorialController::Step::ShootTarget:
-    case TutorialController::Step::AmmoDrop:
+    case TutorialController::Step::kShootTarget:
+    case TutorialController::Step::kAmmoDrop:
       scene.showTutorialStepControl_ = true;
       scene.tutorialHud_->SetShowControlSprite(false);
       if (scene.tutorialStepControlSprite_) {
         scene.tutorialStepControlSprite_->SetTexture(scene.tutorialShotControlPath_);
       }
       break;
-    case TutorialController::Step::SwitchWeapon:
+    case TutorialController::Step::kSwitchWeapon:
       scene.showTutorialStepControl_ = true;
       scene.tutorialHud_->SetShowControlSprite(false);
       if (scene.tutorialStepControlSprite_) {
         scene.tutorialStepControlSprite_->SetTexture(scene.tutorialSwitchControlPath_);
       }
       break;
-    case TutorialController::Step::Reload:
+    case TutorialController::Step::kReload:
       scene.showTutorialStepControl_ = true;
       scene.tutorialHud_->SetShowControlSprite(false);
       if (scene.tutorialStepControlSprite_) {
         scene.tutorialStepControlSprite_->SetTexture(scene.tutorialReloadControlPath_);
       }
       break;
-    case TutorialController::Step::Cover:
+    case TutorialController::Step::kCover:
       scene.showTutorialStepControl_ = true;
       scene.tutorialHud_->SetShowControlSprite(false);
       if (scene.tutorialStepControlSprite_) {
         scene.tutorialStepControlSprite_->SetTexture(scene.tutorialHideControlPath_);
       }
       break;
-    case TutorialController::Step::SpecialAmmo:
-    case TutorialController::Step::Timer:
-    case TutorialController::Step::Completed:
+    case TutorialController::Step::kSpecialAmmo:
+    case TutorialController::Step::kTimer:
+    case TutorialController::Step::kCompleted:
       scene.showTutorialStepControl_ = false;
       scene.tutorialHud_->SetShowControlSprite(true);
       break;
@@ -400,30 +400,30 @@ void TitleScene::TutorialPhaseState::Update(TitleScene& scene) {
     scene.showTutorialText_ = true;
     if (scene.tutorialTextSprite_) {
       switch (scene.tutorialController_->GetCurrentStep()) {
-      case TutorialController::Step::ShootTarget:
+      case TutorialController::Step::kShootTarget:
         scene.tutorialTextSprite_->SetTexture(scene.tutorialShotTextPath_);
         break;
-      case TutorialController::Step::AmmoDrop:
+      case TutorialController::Step::kAmmoDrop:
         scene.tutorialTextSprite_->SetTexture(scene.tutorialDropTextPath_);
         break;
-      case TutorialController::Step::SwitchWeapon:
+      case TutorialController::Step::kSwitchWeapon:
         scene.tutorialTextSprite_->SetTexture(scene.tutorialSwitchTextPath_);
         break;
-      case TutorialController::Step::Reload:
+      case TutorialController::Step::kReload:
         scene.tutorialTextSprite_->SetTexture(scene.tutorialReloadTextPath_);
         break;
-      case TutorialController::Step::Cover:
+      case TutorialController::Step::kCover:
         scene.tutorialTextSprite_->SetTexture(scene.tutorialHideTextPath_);
         break;
-      case TutorialController::Step::SpecialAmmo:
+      case TutorialController::Step::kSpecialAmmo:
         if (scene.tutorialController_->GetSpecialSubPhase() == 0) {
           scene.tutorialTextSprite_->SetTexture(scene.tutorialJammingTextPath_);
         } else {
           scene.tutorialTextSprite_->SetTexture(scene.tutorialBlastTextPath_);
         }
         break;
-      case TutorialController::Step::Timer:
-      case TutorialController::Step::Completed:
+      case TutorialController::Step::kTimer:
+      case TutorialController::Step::kCompleted:
         scene.tutorialTextSprite_->SetTexture(scene.tutorialTimeTextPath_);
         break;
       }
@@ -541,9 +541,9 @@ void TitleScene::ExitingTutorialPhaseState::Update(TitleScene& scene) {
     }
     scene.titleUiAlpha_ = 1.0f;
     scene.tutorialUiAlpha_ = 0.0f;
-    scene.startBoardObjectSettings_.state_ = StartBoardState::Standing;
+    scene.startBoardObjectSettings_.state_ = StartBoardState::kStanding;
     scene.startBoardObjectSettings_.fallAngle_ = 0.0f;
-    scene.tutorialBoardSettings_.state_ = StartBoardState::Standing;
+    scene.tutorialBoardSettings_.state_ = StartBoardState::kStanding;
     scene.tutorialBoardSettings_.fallAngle_ = 0.0f;
     scene.idleTimer_ = 0.0f;
     scene.ChangePhaseState(std::make_unique<MainPhaseState>());
@@ -790,7 +790,7 @@ void TitleScene::Initialize() {
     gs.fixedLifeTime = 0.3f;
     gs.fixedColor = {0.9f, 0.95f, 1.0f, 0.85f};
     emitter.SetGenerateSettings(gs);
-    emitter.SetShapeType(ParticleShapeType::Cylinder);
+    emitter.SetShapeType(ParticleShapeType::kCylinder);
     if (auto *cs = emitter.GetCylinderShape()) {
       CylinderSettings csSettings;
       csSettings.height = 0.12f;
@@ -1088,11 +1088,11 @@ void TitleScene::UpdateCrosshairAndRaycast() {
   currentRayOrigin_ = nearPos;
   currentRayDir_ = rayDir;
   // 3. 看板・的との交差判定（距離による簡易球判定）
-  currentAimTarget_ = TargetType::None;
+  currentAimTarget_ = TargetType::kNone;
   // カバー中は狙えない仕様
   if (!isCovering_) {
     float closestT = (std::numeric_limits<float>::max)();
-    TargetType closestHit = TargetType::None;
+    TargetType closestHit = TargetType::kNone;
     float t = 0.0f;
 
     // 敵側カバー (横:幅1.8m, 高さ1.0m, 奥行0.5m, 縦:幅1.0m, 高さ1.8m, 奥行0.5m)
@@ -1101,12 +1101,12 @@ void TitleScene::UpdateCrosshairAndRaycast() {
       AABB box = MakeAABB(cover.position_, cover.aabbSize_);
       if (IntersectRayAABB(nearPos, rayDir, box, t) && t < closestT) {
         closestT = t;
-        closestHit = TargetType::Cover;
+        closestHit = TargetType::kCover;
       }
     }
     // START看板との判定 (幅3.0m, 高さ1.5m, 奥行0.3m)
     if (startBoardObject_ &&
-        startBoardObjectSettings_.state_ == StartBoardState::Standing) {
+        startBoardObjectSettings_.state_ == StartBoardState::kStanding) {
       Vector3 startBoardCenter = startBoardObject_->GetTranslate();
       startBoardCenter.y += startBoardObjectSettings_.aabbSize_.y * 0.5f +
                             0.75f; // 高さの中心を計算
@@ -1114,12 +1114,12 @@ void TitleScene::UpdateCrosshairAndRaycast() {
           MakeAABB(startBoardCenter, startBoardObjectSettings_.aabbSize_);
       if (IntersectRayAABB(nearPos, rayDir, box, t) && t < closestT) {
         closestT = t;
-        closestHit = TargetType::StartBoard;
+        closestHit = TargetType::kStartBoard;
       }
     }
     // チュートリアル看板との判定
     if (!isTutorialUiActive_ && tutorialBoardObject_ &&
-        tutorialBoardSettings_.state_ == StartBoardState::Standing) {
+        tutorialBoardSettings_.state_ == StartBoardState::kStanding) {
       Vector3 scaledSize = {
           tutorialBoardSettings_.baseAabbSize_.x * tutorialBoardSettings_.scale_.x,
           tutorialBoardSettings_.baseAabbSize_.y * tutorialBoardSettings_.scale_.y,
@@ -1130,7 +1130,7 @@ void TitleScene::UpdateCrosshairAndRaycast() {
       AABB box = MakeAABB(tutCenter, scaledSize);
       if (IntersectRayAABB(nearPos, rayDir, box, t) && t < closestT) {
         closestT = t;
-        closestHit = TargetType::TutorialBoard;
+        closestHit = TargetType::kTutorialBoard;
       }
     }
     // 的4体の判定 (幅1.0m, 高さ1.5m, 奥行0.3m)
@@ -1145,7 +1145,7 @@ void TitleScene::UpdateCrosshairAndRaycast() {
       AABB box = MakeAABB(targetCenter, targetBoards_[i].aabbSize_);
       if (IntersectRayAABB(nearPos, rayDir, box, t) && t < closestT) {
         closestT = t;
-        closestHit = TargetType::TargetBoard;
+        closestHit = TargetType::kTargetBoard;
         aimedTargetIndex_ = static_cast<int>(i);
       }
     }
@@ -1155,8 +1155,8 @@ void TitleScene::UpdateCrosshairAndRaycast() {
     currentAimTarget_ = closestHit;
   }
   // 4. クロスヘアの色変更(狙えている時は赤、外れ or カバー中は緑)
-  if (currentAimTarget_ != TargetType::None &&
-      currentAimTarget_ != TargetType::Cover) {
+  if (currentAimTarget_ != TargetType::kNone &&
+      currentAimTarget_ != TargetType::kCover) {
     crosshairSprite_->SetColor(crosshairSpriteSettings_.colorAim_); // 赤
   } else {
     crosshairSprite_->SetColor(crosshairSpriteSettings_.colorNoAim_); // 緑
@@ -1184,15 +1184,15 @@ void TitleScene::UpdateCover() {
 void TitleScene::UpdatePlayerShot() {
   // カバー中でなく、左クリックが押されたら射撃（無限弾薬）
   if (!isCovering_ && Input::GetInstance()->IsMouseButtonTriggered(0)) {
-    if (currentAimTarget_ == TargetType::StartBoard) { // START看板
-      startBoardObjectSettings_.state_ = StartBoardState::Falling;
+    if (currentAimTarget_ == TargetType::kStartBoard) { // START看板
+      startBoardObjectSettings_.state_ = StartBoardState::kFalling;
       EmitTutorialEnvironmentHit(currentRayOrigin_, currentRayDir_);
-    } else if (currentAimTarget_ == TargetType::TutorialBoard) { // チュートリアル看板
-      tutorialBoardSettings_.state_ = StartBoardState::Falling;
+    } else if (currentAimTarget_ == TargetType::kTutorialBoard) { // チュートリアル看板
+      tutorialBoardSettings_.state_ = StartBoardState::kFalling;
       isStartingDemo_ = false;
       GameSession::GetInstance().SetDemoMode(false);
       EmitTutorialEnvironmentHit(currentRayOrigin_, currentRayDir_);
-    } else if (currentAimTarget_ == TargetType::TargetBoard) { // 的
+    } else if (currentAimTarget_ == TargetType::kTargetBoard) { // 的
       if (aimedTargetIndex_ >= 0 &&
           aimedTargetIndex_ < (int)targetBoards_.size()) {
         if (tutorialEffectManager_ && targetBoards_[aimedTargetIndex_].object_) {
@@ -1227,12 +1227,12 @@ void TitleScene::UpdateTargetsAnimation() {
 
 void TitleScene::UpdateStartBoardAnimation(bool triggerSceneTransition) {
   const float maxAngle = std::numbers::pi_v<float> * 0.5f;
-  if (startBoardObjectSettings_.state_ == StartBoardState::Falling) {
+  if (startBoardObjectSettings_.state_ == StartBoardState::kFalling) {
     startBoardObjectSettings_.fallAngle_ += kTargetFallSpeed * ApplicationConfig::kDeltaTime;
     // 倒れ切ったタイミングでシーン遷移
     if (startBoardObjectSettings_.fallAngle_ >= maxAngle) {
       startBoardObjectSettings_.fallAngle_ = maxAngle;
-      startBoardObjectSettings_.state_ = StartBoardState::Down;
+      startBoardObjectSettings_.state_ = StartBoardState::kDown;
       if (triggerSceneTransition) {
         StartTransitionOut();
         return;
@@ -1249,11 +1249,11 @@ void TitleScene::UpdateStartBoardAnimation(bool triggerSceneTransition) {
 
 void TitleScene::UpdateTutorialBoardAnimation() {
   const float maxAngle = std::numbers::pi_v<float> * 0.5f;
-  if (tutorialBoardSettings_.state_ == StartBoardState::Falling) {
+  if (tutorialBoardSettings_.state_ == StartBoardState::kFalling) {
     tutorialBoardSettings_.fallAngle_ += kTargetFallSpeed * ApplicationConfig::kDeltaTime;
     if (tutorialBoardSettings_.fallAngle_ >= maxAngle) {
       tutorialBoardSettings_.fallAngle_ = maxAngle;
-      tutorialBoardSettings_.state_ = StartBoardState::Down;
+      tutorialBoardSettings_.state_ = StartBoardState::kDown;
       if (!isTutorialUiActive_) {
         ChangePhaseState(std::make_unique<EnteringTutorialPhaseState>());
         return;
@@ -1387,7 +1387,7 @@ void TitleScene::EmitTutorialEnvironmentHit(const Vector3& rayOrigin, const Vect
   if (startBoardObject_) {
     Vector3 pos = startBoardObject_->GetTranslate();
     AABB box{};
-    if (startBoardObjectSettings_.state_ == StartBoardState::Standing) {
+    if (startBoardObjectSettings_.state_ == StartBoardState::kStanding) {
       Vector3 center = pos;
       center.y += startBoardObjectSettings_.aabbSize_.y * 0.5f + 0.75f;
       box = MakeAABB(center, startBoardObjectSettings_.aabbSize_);
@@ -1407,7 +1407,7 @@ void TitleScene::EmitTutorialEnvironmentHit(const Vector3& rayOrigin, const Vect
     Vector3 pos = tutorialBoardObject_->GetTranslate();
     Vector3 s = tutorialBoardSettings_.scale_;
     AABB box{};
-    if (tutorialBoardSettings_.state_ == StartBoardState::Standing) {
+    if (tutorialBoardSettings_.state_ == StartBoardState::kStanding) {
       Vector3 scaledSize = {
           tutorialBoardSettings_.baseAabbSize_.x * s.x,
           tutorialBoardSettings_.baseAabbSize_.y * s.y,
@@ -1569,7 +1569,7 @@ void TitleScene::UpdateEnemyShooting() {
   Vector3 dir = Normalize(Subtract(playerPos, spawnPos));
   Vector3 velocity = Multiply(kEnemyBulletSpeed, dir);
   // 弾を生成して追加
-  auto projectile = EnemyProjectile::Create(EnemyProjectile::Type::Normal, spawnPos, velocity);
+  auto projectile = EnemyProjectile::Create(EnemyProjectile::Type::kNormal, spawnPos, velocity);
   projectiles_.push_back(std::move(projectile));
 }
 
@@ -1695,7 +1695,7 @@ void TitleScene::UpdateSpotLight() {
                        ? Normalize(spotLightSettings_.direction)
                        : Vector3{0.0f, 1.0f, 0.0f};
   // スタート看板が起きている間のみ点灯する
-  spot.intensity = (startBoardObjectSettings_.state_ == StartBoardState::Standing)
+  spot.intensity = (startBoardObjectSettings_.state_ == StartBoardState::kStanding)
                        ? spotLightSettings_.intensity
                        : 0.0f;
   spot.distance = spotLightSettings_.distance;
@@ -1732,7 +1732,7 @@ void TitleScene::UpdateImGui() {
       StartTransitionOut();
   }
   if (!isTutorialUiActive_ && ImGui::Button("Start Tutorial")) {
-      tutorialBoardSettings_.state_ = StartBoardState::Falling;
+      tutorialBoardSettings_.state_ = StartBoardState::kFalling;
       ChangePhaseState(std::make_unique<EnteringTutorialPhaseState>());
   }
   if (isTutorialUiActive_ && tutorialController_) {

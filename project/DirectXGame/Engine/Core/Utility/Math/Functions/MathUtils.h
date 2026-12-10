@@ -1,8 +1,5 @@
 #pragma once
 
-#ifndef MATH_UTILS_H
-#define MATH_UTILS_H
-
 #include "../MathTypes.h" // Vector3, Matrix4x4などの構造体定義を含む
 
 namespace AreneMikanEngine {
@@ -276,5 +273,3 @@ inline Matrix4x4 operator*=(Matrix4x4 &m1, const Matrix4x4 &m2) {
 
 } // namespace MathUtils
 } // namespace AreneMikanEngine
-
-#endif // MATH_UTILS_H

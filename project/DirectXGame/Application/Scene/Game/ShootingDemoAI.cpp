@@ -104,7 +104,7 @@ void ShootingDemoAI::Update(const Context& ctx) {
   bool isMachineGun = ctx.isMachineGun;
 
   // 1. 通常戦闘フェーズ (Playing / RestartSmoothing)
-  if (ctx.mode == BattleMode::Playing) {
+  if (ctx.mode == BattleMode::kPlaying) {
     UpdateWeaponRotation(ctx, isMachineGun);
 
     bool needReloadCover = needHandgunReload_ || (!isMachineGun && ctx.ammo <= 0 && ctx.machineGunAmmo <= 0);
@@ -192,7 +192,7 @@ void ShootingDemoAI::Update(const Context& ctx) {
     }
   }
   // 2. ボス戦フェーズ (SwarmBattle)
-  else if (ctx.mode == BattleMode::SwarmBattle) {
+  else if (ctx.mode == BattleMode::kSwarmBattle) {
     swarmBattleTimer_ += ApplicationConfig::kDeltaTime;
 
     if (ctx.bossPhase <= 1) {
@@ -228,7 +228,7 @@ void ShootingDemoAI::Update(const Context& ctx) {
     }
   }
   // 3. ゲームオーバーフェーズ (GameOver)
-  else if (ctx.mode == BattleMode::GameOver) {
+  else if (ctx.mode == BattleMode::kGameOver) {
     isCovering_ = false;
     mousePos_.x += (ctx.titlePos.x - mousePos_.x) * 0.2f;
     mousePos_.y += (ctx.titlePos.y - mousePos_.y) * 0.2f;

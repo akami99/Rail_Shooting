@@ -83,7 +83,7 @@ void ShootingGameOverOverlay::Initialize() {
   deathReasonSprite_->SetScale(deathReasonScale_);
   deathReasonSprite_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 
-  selectedOption_ = SelectOption::None;
+  selectedOption_ = SelectOption::kNone;
   transitionTimer_ = 0.0f;
 }
 
@@ -93,11 +93,11 @@ void ShootingGameOverOverlay::Begin(DeathReason reason, float& outGameOverTimer)
     const char* texturePath;
   };
   constexpr std::array<DeathReasonTexture, 5> kDeathReasonTextures = {{
-    { DeathReason::NormalBullet,   "gameover/NormalBullet.png" },
-    { DeathReason::EngineerRocket, "gameover/EngineerRocket.png" },
-    { DeathReason::CoverBlast,     "gameover/CoverBlast.png" },
-    { DeathReason::TimeUp,         "gameover/TimeUp.png" },
-    { DeathReason::DroneExplosion, "gameover/DroneExplosion.png" },
+    { DeathReason::kNormalBullet,   "gameover/NormalBullet.png" },
+    { DeathReason::kEngineerRocket, "gameover/EngineerRocket.png" },
+    { DeathReason::kCoverBlast,     "gameover/CoverBlast.png" },
+    { DeathReason::kTimeUp,         "gameover/TimeUp.png" },
+    { DeathReason::kDroneExplosion, "gameover/DroneExplosion.png" },
   }};
 
   std::string reasonTexturePath = "gameover/NormalBullet.png";
@@ -118,7 +118,7 @@ void ShootingGameOverOverlay::Begin(DeathReason reason, float& outGameOverTimer)
 
   deathReason_ = reason;
   outGameOverTimer = 20.0f;
-  selectedOption_ = SelectOption::None;
+  selectedOption_ = SelectOption::kNone;
   transitionTimer_ = 0.0f;
 
   PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeVignette);
@@ -131,11 +131,11 @@ ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
     ShootingHUD* hud, ShootingPlayerController* playerController) {
   UpdateResult result;
 
-  if (selectedOption_ == SelectOption::None) {
+  if (selectedOption_ == SelectOption::kNone) {
     gameOverTimer -= ApplicationConfig::kDeltaTime;
     if (gameOverTimer <= 0.0f) {
       gameOverTimer = 0.0f;
-      selectedOption_ = SelectOption::Title;
+      selectedOption_ = SelectOption::kTitle;
       transitionTimer_ = 0.0f;
     }
   }
@@ -143,7 +143,7 @@ ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
   float t = (std::min)(1.0f, phaseTimer / 1.0f);
   float vignetteScale = 16.0f;
   float vignetteExponent = 0.8f;
-  if (selectedOption_ == SelectOption::None) {
+  if (selectedOption_ == SelectOption::kNone) {
     vignetteScale = 16.0f + (5.0f - 16.0f) * t;
     vignetteExponent = 0.8f + (1.5f - 0.8f) * t;
   } else {
@@ -163,7 +163,7 @@ ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
     titleSprite_->SetTranslate(titlePos_);
     titleSprite_->SetScale(titleScale_);
 
-    if (selectedOption_ == SelectOption::None) {
+    if (selectedOption_ == SelectOption::kNone) {
       bool isHoverRetry = IsPointInRect(mousePos, retryPos_, retryScale_);
       bool isHoverTitle = IsPointInRect(mousePos, titlePos_, titleScale_);
 
@@ -175,10 +175,10 @@ ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
 
       if (isClick) {
         if (isHoverRetry) {
-          selectedOption_ = SelectOption::Retry;
+          selectedOption_ = SelectOption::kRetry;
           transitionTimer_ = 0.0f;
         } else if (isHoverTitle) {
-          selectedOption_ = SelectOption::Title;
+          selectedOption_ = SelectOption::kTitle;
           transitionTimer_ = 0.0f;
         }
       }
@@ -189,7 +189,7 @@ ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
         bool isBlinkOn = std::sin(transitionTimer_ * 30.0f) > 0.0f;
         float blinkAlpha = isBlinkOn ? 1.0f : 0.0f;
 
-        if (selectedOption_ == SelectOption::Retry) {
+        if (selectedOption_ == SelectOption::kRetry) {
           retrySprite_->SetColor({ 1.0f, 1.0f, 1.0f, blinkAlpha });
           titleSprite_->SetColor({ 1.0f, 1.0f, 1.0f, 0.1f });
         } else {
@@ -207,7 +207,7 @@ ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
         if (deathReasonSprite_) {
           deathReasonSprite_->SetColor({ 1.0f, 1.0f, 1.0f, remainAlpha });
         }
-        if (selectedOption_ == SelectOption::Retry) {
+        if (selectedOption_ == SelectOption::kRetry) {
           retrySprite_->SetColor({ 1.0f, 1.0f, 1.0f, remainAlpha });
           titleSprite_->SetColor({ 1.0f, 1.0f, 1.0f, 0.0f });
         } else {
@@ -219,7 +219,7 @@ ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
         }
 
         if (fadeElapsed >= (kGameOverFadeOutDuration + kGameOverWaitAfterFade)) {
-          if (selectedOption_ == SelectOption::Retry) {
+          if (selectedOption_ == SelectOption::kRetry) {
             result.requestRetry = true;
           } else {
             result.requestTitle = true;
