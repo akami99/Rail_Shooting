@@ -1,0 +1,45 @@
+{
+  "default": {
+    "maxSpeed": 16.0,
+    "neighborRadius": 12.0,
+    "separationDist": 3.5,
+    "boundsMin": [-60.0, -5.0, 10.0],
+    "boundsMax": [60.0, 40.0, 160.0],
+    "separationWeight": 2.2,
+    "alignmentWeight": 1.0,
+    "cohesionWeight": 1.1,
+    "targetWeight": 0.9,
+    "attackDistance": 30.0,
+    "chargeSpeed": 18.0,
+    "rayRadius": 2.0
+  },
+  "bossBattle": {
+    "droneScale": 0.32,
+    "maxSpeed": 14.0,
+    "chargeSpeed": 16.0,
+    "neighborRadius": 5.5,
+    "separationDist": 1.5,
+    "scatterMaxSpeed": 28.0
+  },
+  "spawnDrones": {
+    "neighborRadius": 8.0,
+    "separationDist": 2.5,
+    "maxSpeed": 15.0,
+    "chargeSpeed": 22.0
+  },
+  "chargeFormation": {
+    "orbitSpeed": 3.6,
+    "spiralTwist": 0.8,
+    "radius3": 1.25,
+    "frontOffset10": 1.55,
+    "innerRadius10": 1.25,
+    "innerFront10": 0.80,
+    "outerRadius10": 2.35,
+    "outerFront10": 0.0,
+    "finalQuadRadius": 2.10,
+    "finalQuadFront": 0.0,
+    "finalFrontStart": 1.10,
+    "finalFrontStepZ": 0.42,
+    "finalFrontRadius": 1.00
+  }
+}

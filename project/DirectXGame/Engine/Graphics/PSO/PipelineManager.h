@@ -3,6 +3,7 @@
 #include <d3d12.h>
 #include <dxcapi.h> // IDxcBlob用に必要
 #include <wrl/client.h>
+#include <array>
 #include <cstdint> // uint32_t用に必要
 #include <memory> // std::unique_ptr用に必要
 
@@ -46,38 +47,25 @@ private: // メンバ変数
     ComPtr<IDxcBlob> psBlobSkyboxTile_;               // Pixel Shader (Tile 2D)
     ComPtr<ID3D12RootSignature> rootSignatureSkybox_; // ルートシグネチャ
 
-    // --- ポストエフェクト用アセット (CopyImage passthrough) ---
+    // ポストエフェクト用ピクセルシェーダー識別子
+    enum class PostProcessShaderId : size_t {
+        Copy = 0,
+        ColorFilter,
+        Vignette,
+        Smoothing,
+        GaussianBlur,
+        Outline,
+        RadialBlur,
+        Dissolve,
+        Random,
+        HSV,
+        Count
+    };
+
+    // --- ポストエフェクト用アセット (Fullscreen.VS.hlsl 共用) ---
     ComPtr<IDxcBlob> vsBlobPostProcess_;                   // Vertex Shader
-    ComPtr<IDxcBlob> psBlobPostProcess_;                   // Pixel Shader
     ComPtr<ID3D12RootSignature> rootSignaturePostProcess_; // ルートシグネチャ
-
-    // --- カラーフィルター用アセット (グレースケール/セピア) ---
-    ComPtr<IDxcBlob> vsBlobColorFilter_; // Vertex Shader (Fullscreenと共用)
-    ComPtr<IDxcBlob> psBlobColorFilter_; // Pixel Shader (Grayscale.PS.hlsl)
-
-    // --- ビネット用アセット ---
-    ComPtr<IDxcBlob> psBlobVignette_;    // Pixel Shader (Vignette.PS.hlsl)
-
-    // --- 平滑化用アセット ---
-    ComPtr<IDxcBlob> psBlobSmoothing_;   // Pixel Shader (Smoothing.PS.hlsl)
-
-    // --- Gaussian Blur用アセット ---
-    ComPtr<IDxcBlob> psBlobGaussianBlur_; // Pixel Shader (GaussianBlur.PS.hlsl)
-
-    // --- アウトライン用アセット ---
-    ComPtr<IDxcBlob> psBlobOutline_;      // Pixel Shader (Outline.PS.hlsl)
-
-    // --- Radial Blur用アセット ---
-    ComPtr<IDxcBlob> psBlobRadialBlur_;   // Pixel Shader (RadialBlur.PS.hlsl)
-
-    // --- Dissolve用アセット ---
-    ComPtr<IDxcBlob> psBlobDissolve_;     // Pixel Shader (Dissolve.PS.hlsl)
-
-    // --- Random用アセット ---
-    ComPtr<IDxcBlob> psBlobRandom_;       // Pixel Shader (Random.PS.hlsl)
-
-    // --- HSV用アセット ---
-    ComPtr<IDxcBlob> psBlobHSV_;          // Pixel Shader (HSV.PS.hlsl)
+    std::array<ComPtr<IDxcBlob>, static_cast<size_t>(PostProcessShaderId::Count)> postProcessPsBlobs_;
 
 private: // シングルトン管理用メンバ変数
     static std::unique_ptr<PipelineManager> instance_;
@@ -112,6 +100,9 @@ public: // メンバ関数
         const D3D12_RASTERIZER_DESC& rasterizerDesc, // Object3dCommonが決定
         const D3D12_DEPTH_STENCIL_DESC& depthStencilDesc,
         const D3D12_BLEND_DESC& blendDesc);
+
+    // ポストエフェクト用のグラフィックスパイプラインを識別子指定で生成して返す関数
+    ComPtr<ID3D12PipelineState> CreatePostProcessPSO(PostProcessShaderId shaderId);
 
     // ポストエフェクト用のグラフィックスパイプラインを生成して返す関数 (CopyImage passthrough)
     ComPtr<ID3D12PipelineState> CreatePostProcessPSO();

@@ -37,23 +37,16 @@ void CopyPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera*
 // =========================================================================
 // ColorFilterPostEffect
 // =========================================================================
-ColorFilterPostEffect::ColorFilterPostEffect(bool isSepia)
-    : isSepia_(isSepia) {
+ColorFilterPostEffect::ColorFilterPostEffect(const Vector3& colorScale)
+    : colorScale_(colorScale) {
 }
 
 void ColorFilterPostEffect::Initialize() {
     pso_ = PipelineManager::GetInstance()->CreateColorFilterPSO();
     CreateMappedConstantBuffer(paramsResource_, paramsMapped_);
-    if (isSepia_) {
-        // RGB (112, 74, 43) を 112 で正規化
-        paramsMapped_->colorScale[0] = 1.0f;
-        paramsMapped_->colorScale[1] = 74.0f / 112.0f;
-        paramsMapped_->colorScale[2] = 43.0f / 112.0f;
-    } else {
-        paramsMapped_->colorScale[0] = 1.0f;
-        paramsMapped_->colorScale[1] = 1.0f;
-        paramsMapped_->colorScale[2] = 1.0f;
-    }
+    paramsMapped_->colorScale[0] = colorScale_.x;
+    paramsMapped_->colorScale[1] = colorScale_.y;
+    paramsMapped_->colorScale[2] = colorScale_.z;
     paramsMapped_->strength = strengthNext_;
     currentStrength_ = strengthNext_;
 }

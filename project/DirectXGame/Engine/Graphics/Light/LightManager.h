@@ -89,16 +89,6 @@ private:
     friend std::default_delete<LightManager>;
 
 private:
-  // 平行光源バッファの作成
-  void CreateDirectionalResource();
-
-  // 点光源バッファの作成
-  void CreatePointResource();
-
-  // スポットライトバッファの作成
-  void CreateSpotResource();
-
-private:
   // シングルトンインスタンス
   static std::unique_ptr<LightManager> instance_;
 

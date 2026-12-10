@@ -26,7 +26,7 @@ private:
 /// @brief グレースケール / セピア共通のカラーフィルターポストエフェクト
 class ColorFilterPostEffect : public IPostEffect {
 public:
-    explicit ColorFilterPostEffect(bool isSepia);
+    explicit ColorFilterPostEffect(const Vector3& colorScale);
 
     void Initialize() override;
     void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
@@ -40,7 +40,7 @@ private:
         float strength;
     };
 
-    bool isSepia_ = false;
+    Vector3 colorScale_{ 1.0f, 1.0f, 1.0f };
     Microsoft::WRL::ComPtr<ID3D12PipelineState> pso_;
     Microsoft::WRL::ComPtr<ID3D12Resource> paramsResource_;
     Params* paramsMapped_ = nullptr;

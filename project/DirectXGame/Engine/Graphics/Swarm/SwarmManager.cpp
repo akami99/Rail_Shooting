@@ -10,6 +10,21 @@
 #include <algorithm>
 #include <cmath>
 #include <cassert>
+#include <fstream>
+#include <externals/nlohmann/json.hpp>
+
+namespace {
+Vector3 ReadJsonVec3(const nlohmann::json& obj, const char* key, const Vector3& fallback) {
+    if (!obj.contains(key) || !obj[key].is_array() || obj[key].size() < 3) {
+        return fallback;
+    }
+    return {
+        obj[key][0].get<float>(),
+        obj[key][1].get<float>(),
+        obj[key][2].get<float>()
+    };
+}
+} // namespace
 
 using namespace Microsoft::WRL;
 
@@ -199,25 +214,93 @@ void SwarmManager::TriggerFinalChargeGroup(const Vector3& playerPos) {
     }
 }
 
+bool SwarmManager::LoadConfig(const std::string& configPath) {
+    std::ifstream file(configPath);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    const nlohmann::json root = nlohmann::json::parse(file, nullptr, false);
+    if (root.is_discarded() || !root.is_object()) {
+        return false;
+    }
+
+    if (root.contains("default") && root["default"].is_object()) {
+        const auto& d = root["default"];
+        config_.maxSpeed = d.value("maxSpeed", config_.maxSpeed);
+        config_.neighborRadius = d.value("neighborRadius", config_.neighborRadius);
+        config_.separationDist = d.value("separationDist", config_.separationDist);
+        config_.boundsMin = ReadJsonVec3(d, "boundsMin", config_.boundsMin);
+        config_.boundsMax = ReadJsonVec3(d, "boundsMax", config_.boundsMax);
+        config_.separationWeight = d.value("separationWeight", config_.separationWeight);
+        config_.alignmentWeight = d.value("alignmentWeight", config_.alignmentWeight);
+        config_.cohesionWeight = d.value("cohesionWeight", config_.cohesionWeight);
+        config_.targetWeight = d.value("targetWeight", config_.targetWeight);
+        config_.attackDistance = d.value("attackDistance", config_.attackDistance);
+        config_.chargeSpeed = d.value("chargeSpeed", config_.chargeSpeed);
+        config_.rayRadius = d.value("rayRadius", config_.rayRadius);
+    }
+
+    if (root.contains("bossBattle") && root["bossBattle"].is_object()) {
+        const auto& b = root["bossBattle"];
+        config_.bossDroneScale = b.value("droneScale", config_.bossDroneScale);
+        config_.bossMaxSpeed = b.value("maxSpeed", config_.bossMaxSpeed);
+        config_.bossChargeSpeed = b.value("chargeSpeed", config_.bossChargeSpeed);
+        config_.bossNeighborRadius = b.value("neighborRadius", config_.bossNeighborRadius);
+        config_.bossSeparationDist = b.value("separationDist", config_.bossSeparationDist);
+        config_.bossScatterMaxSpeed = b.value("scatterMaxSpeed", config_.bossScatterMaxSpeed);
+    }
+
+    if (root.contains("spawnDrones") && root["spawnDrones"].is_object()) {
+        const auto& s = root["spawnDrones"];
+        config_.spawnNeighborRadius = s.value("neighborRadius", config_.spawnNeighborRadius);
+        config_.spawnSeparationDist = s.value("separationDist", config_.spawnSeparationDist);
+        config_.spawnMaxSpeed = s.value("maxSpeed", config_.spawnMaxSpeed);
+        config_.spawnChargeSpeed = s.value("chargeSpeed", config_.spawnChargeSpeed);
+    }
+
+    if (root.contains("chargeFormation") && root["chargeFormation"].is_object()) {
+        const auto& f = root["chargeFormation"];
+        formationSettings_.orbitSpeed = f.value("orbitSpeed", formationSettings_.orbitSpeed);
+        formationSettings_.spiralTwist = f.value("spiralTwist", formationSettings_.spiralTwist);
+        formationSettings_.radius3 = f.value("radius3", formationSettings_.radius3);
+        formationSettings_.frontOffset10 = f.value("frontOffset10", formationSettings_.frontOffset10);
+        formationSettings_.innerRadius10 = f.value("innerRadius10", formationSettings_.innerRadius10);
+        formationSettings_.innerFront10 = f.value("innerFront10", formationSettings_.innerFront10);
+        formationSettings_.outerRadius10 = f.value("outerRadius10", formationSettings_.outerRadius10);
+        formationSettings_.outerFront10 = f.value("outerFront10", formationSettings_.outerFront10);
+        formationSettings_.finalQuadRadius = f.value("finalQuadRadius", formationSettings_.finalQuadRadius);
+        formationSettings_.finalQuadFront = f.value("finalQuadFront", formationSettings_.finalQuadFront);
+        formationSettings_.finalFrontStart = f.value("finalFrontStart", formationSettings_.finalFrontStart);
+        formationSettings_.finalFrontStepZ = f.value("finalFrontStepZ", formationSettings_.finalFrontStepZ);
+        formationSettings_.finalFrontRadius = f.value("finalFrontRadius", formationSettings_.finalFrontRadius);
+    }
+
+    return true;
+}
+
 void SwarmManager::Initialize(uint32_t droneCount,
                               const std::string& modelDirectory,
                               const std::string& modelFilename) {
     droneCount_ = droneCount;
 
-    // デフォルトシミュレーションパラメータ
-    settings_.maxSpeed = 16.0f;
-    settings_.neighborRadius = 12.0f;
-    settings_.separationDist = 3.5f;
-    settings_.boundsMin = { -60.0f, -5.0f, 10.0f };
-    settings_.boundsMax = { 60.0f, 40.0f, 160.0f };
-    settings_.separationWeight = 2.2f;
-    settings_.alignmentWeight = 1.0f;
-    settings_.cohesionWeight = 1.1f;
-    settings_.targetWeight = 0.9f;
-    settings_.attackDistance = 30.0f;
-    settings_.ChargeSpeed = 18.0f;
+    // 外部設定ファイル読込 (未存在時はデフォルト構造体へフォールバック)
+    LoadConfig();
+
+    // シミュレーションパラメータ適用
+    settings_.maxSpeed = config_.maxSpeed;
+    settings_.neighborRadius = config_.neighborRadius;
+    settings_.separationDist = config_.separationDist;
+    settings_.boundsMin = config_.boundsMin;
+    settings_.boundsMax = config_.boundsMax;
+    settings_.separationWeight = config_.separationWeight;
+    settings_.alignmentWeight = config_.alignmentWeight;
+    settings_.cohesionWeight = config_.cohesionWeight;
+    settings_.targetWeight = config_.targetWeight;
+    settings_.attackDistance = config_.attackDistance;
+    settings_.ChargeSpeed = config_.chargeSpeed;
     settings_.droneCount = droneCount_;
-    settings_.rayRadius = 2.0f;
+    settings_.rayRadius = config_.rayRadius;
     settings_.attackDamage = 0.0f;
 
     TextureManager::GetInstance()->LoadTexture("white.png");
@@ -557,11 +640,11 @@ void SwarmManager::StartBossBattle(uint32_t count, const Vector3& playerBasePos,
     chargeGroups_.clear();
     frameEvents_ = {};
 
-    droneScale_ = 0.32f;
-    settings_.maxSpeed = 14.0f;
-    settings_.ChargeSpeed = 16.0f;
-    settings_.neighborRadius = 5.5f;
-    settings_.separationDist = 1.5f;
+    droneScale_ = config_.bossDroneScale;
+    settings_.maxSpeed = config_.bossMaxSpeed;
+    settings_.ChargeSpeed = config_.bossChargeSpeed;
+    settings_.neighborRadius = config_.bossNeighborRadius;
+    settings_.separationDist = config_.bossSeparationDist;
     settings_.droneCount = actualCount;
 
     if (!keepExistingPositions || dronesShadow_.size() != droneCount_) {
@@ -648,8 +731,8 @@ void SwarmManager::StartBossEntrance(uint32_t count, const Vector3& playerBasePo
     chargeGroups_.clear();
     frameEvents_ = {};
 
-    droneScale_ = 0.32f;
-    settings_.maxSpeed = 28.0f;
+    droneScale_ = config_.bossDroneScale;
+    settings_.maxSpeed = config_.bossScatterMaxSpeed;
     settings_.droneCount = actualCount;
 
     dronesShadow_.resize(droneCount_);
@@ -1855,11 +1938,11 @@ void SwarmManager::SpawnDrones(uint32_t count, const Vector3 & centerPos, float 
 
     settings_.boundsMin = { centerPos.x - radius, centerPos.y - 10.0f, centerPos.z - radius };
     settings_.boundsMax = { centerPos.x + radius, centerPos.y + 12.0f, centerPos.z + radius };
-    settings_.neighborRadius = 8.0f;
-    settings_.separationDist = 2.5f;
+    settings_.neighborRadius = config_.spawnNeighborRadius;
+    settings_.separationDist = config_.spawnSeparationDist;
     settings_.attackDistance = radius * 0.9f;
-    settings_.maxSpeed = 15.0f;
-    settings_.ChargeSpeed = 22.0f;
+    settings_.maxSpeed = config_.spawnMaxSpeed;
+    settings_.ChargeSpeed = config_.spawnChargeSpeed;
     settings_.droneCount = actualCount;
 
     pendingSpawnData_.resize(droneCount_);

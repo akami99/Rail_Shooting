@@ -7,6 +7,7 @@
 #include "TextureManager.h"
 #include "Object3d/Object3dCommon.h"
 #include "Camera/Camera.h"
+#include <array>
 
 // 静的メンバの実体化
 std::unique_ptr<PostProcessManager> PostProcessManager::instance_;
@@ -34,9 +35,21 @@ IPostEffect* PostProcessManager::FindEffect(int mode) const {
 void PostProcessManager::Initialize() {
     effects_.clear();
 
+    struct ColorFilterPreset {
+        int mode;
+        Vector3 colorScale;
+        ColorFilterPostEffect** targetPtr;
+    };
+    const std::array<ColorFilterPreset, 2> colorFilterPresets = {{
+        { kModeGrayscale, { 1.0f, 1.0f, 1.0f }, &grayscaleEffect_ },
+        // RGB (112, 74, 43) を 112 で正規化
+        { kModeSepia,     { 1.0f, 74.0f / 112.0f, 43.0f / 112.0f }, &sepiaEffect_ },
+    }};
+
     RegisterEffect<CopyPostEffect>(kModeCopy);
-    grayscaleEffect_ = RegisterEffect<ColorFilterPostEffect>(kModeGrayscale, false);
-    sepiaEffect_ = RegisterEffect<ColorFilterPostEffect>(kModeSepia, true);
+    for (const auto& preset : colorFilterPresets) {
+        *preset.targetPtr = RegisterEffect<ColorFilterPostEffect>(preset.mode, preset.colorScale);
+    }
     vignetteEffect_ = RegisterEffect<VignettePostEffect>(kModeVignette);
     smoothingEffect_ = RegisterEffect<SmoothingPostEffect>(kModeSmoothing);
     gaussianBlurEffect_ = RegisterEffect<GaussianBlurPostEffect>(kModeGaussianBlur);
@@ -47,8 +60,13 @@ void PostProcessManager::Initialize() {
     hsvEffect_ = RegisterEffect<HSVPostEffect>(kModeHSV);
 
     // マスクテクスチャを事前にロード
-    TextureManager::GetInstance()->LoadTexture("masks/noise0.png");
-    TextureManager::GetInstance()->LoadTexture("masks/noise1.png");
+    constexpr std::array<const char*, 2> kPreloadMaskTextures = {
+        "masks/noise0.png",
+        "masks/noise1.png",
+    };
+    for (const char* texturePath : kPreloadMaskTextures) {
+        TextureManager::GetInstance()->LoadTexture(texturePath);
+    }
 
     // 深度バッファ用の SRV を作成
     depthSrvIndex_ = SrvManager::GetInstance()->Allocate();

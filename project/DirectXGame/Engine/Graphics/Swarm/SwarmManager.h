@@ -150,6 +150,7 @@ public:
     void SetMaxSpeed(float maxSpeed) { settings_.maxSpeed = maxSpeed; }
 
     // パラメータ取得・設定
+    bool LoadConfig(const std::string& configPath = "Resources/Configs/swarm_config.json");
     const Swarm::SwarmGlobalConstants& GetSettings() const { return settings_; }
     void SetSettings(const Swarm::SwarmGlobalConstants& settings) { settings_ = settings; }
     uint32_t GetDroneCount() const { return droneCount_; }
@@ -254,6 +255,7 @@ private:
     float crashPushStrength_ = 0.4f;
 
     // シミュレーション設定値
+    Swarm::SwarmSimulationConfig config_{};
     Swarm::SwarmGlobalConstants settings_{};
     Swarm::ChargeFormationSettings formationSettings_{};
 

@@ -71,4 +71,35 @@ struct SwarmGlobalConstants {
     float attackDamage;               // ダメージ量 (4 bytes, 0なら攻撃なし)
 };
 
+// 外部設定ファイル(JSON)から読み込むシミュレーション既定値・プリセット
+struct SwarmSimulationConfig {
+    // 初期化時の既定値
+    float maxSpeed = 16.0f;
+    float neighborRadius = 12.0f;
+    float separationDist = 3.5f;
+    Vector3 boundsMin = { -60.0f, -5.0f, 10.0f };
+    Vector3 boundsMax = { 60.0f, 40.0f, 160.0f };
+    float separationWeight = 2.2f;
+    float alignmentWeight = 1.0f;
+    float cohesionWeight = 1.1f;
+    float targetWeight = 0.9f;
+    float attackDistance = 30.0f;
+    float chargeSpeed = 18.0f;
+    float rayRadius = 2.0f;
+
+    // ボス戦モード用プリセット
+    float bossDroneScale = 0.32f;
+    float bossMaxSpeed = 14.0f;
+    float bossChargeSpeed = 16.0f;
+    float bossNeighborRadius = 5.5f;
+    float bossSeparationDist = 1.5f;
+    float bossScatterMaxSpeed = 28.0f;
+
+    // 通常スポーンモード用プリセット
+    float spawnNeighborRadius = 8.0f;
+    float spawnSeparationDist = 2.5f;
+    float spawnMaxSpeed = 15.0f;
+    float spawnChargeSpeed = 22.0f;
+};
+
 } // namespace Swarm
