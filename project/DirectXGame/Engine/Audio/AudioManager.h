@@ -29,14 +29,16 @@ private:
   IXAudio2MasteringVoice *masterVoice;      // マスターボイス
   std::map<std::string, Sound> sounds; // ロードされたサウンドを管理するマップ
 
+  class InternalVoiceCallback;
+
   // 再生中のSourceVoiceとそのコールバックを管理する構造体
   struct PlayingVoice {
-    IXAudio2SourceVoice *pVoice;
-    IXAudio2VoiceCallback *pCallback; // コールバックオブジェクトも管理
-    std::atomic<bool> isFinished;     // 再生終了フラグ
+    std::unique_ptr<InternalVoiceCallback> pCallback; // コールバックオブジェクトも管理（Voiceより先に宣言し、Voice破棄後に解放）
+    IXAudio2SourceVoice *pVoice = nullptr;
+    std::atomic<bool> isFinished{ false };     // 再生終了フラグ
 
     // コンストラクタ
-    PlayingVoice() : pVoice(nullptr), pCallback(nullptr), isFinished(false) {}
+    PlayingVoice() = default;
 
     // デストラクタでボイスとコールバックを解放
     ~PlayingVoice();

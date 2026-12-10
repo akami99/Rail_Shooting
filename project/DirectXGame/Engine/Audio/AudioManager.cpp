@@ -26,21 +26,17 @@ void AudioManager::Destroy() {
 // PlayingVoice 構造体のデストラクタの実装
 AudioManager::PlayingVoice::~PlayingVoice() {
   if (pVoice) {
-    pVoice->DestroyVoice(); // ボイスを破棄
+    pVoice->DestroyVoice(); // ボイスを破棄（pCallbackより先に解放）
     pVoice = nullptr;
   }
-  if (pCallback) {
-    delete pCallback; // コールバックオブジェクトを解放
-    pCallback = nullptr;
-  }
+  pCallback.reset();
 }
 
 // PlayingVoice 構造体のムーブコンストラクタの実装
 AudioManager::PlayingVoice::PlayingVoice(PlayingVoice &&other) noexcept
-    : pVoice(other.pVoice), pCallback(other.pCallback),
+    : pCallback(std::move(other.pCallback)), pVoice(other.pVoice),
       isFinished(other.isFinished.load()) {
   other.pVoice = nullptr;
-  other.pCallback = nullptr;
   other.isFinished = false;
 }
 
@@ -48,20 +44,20 @@ AudioManager::PlayingVoice::PlayingVoice(PlayingVoice &&other) noexcept
 AudioManager::PlayingVoice &
 AudioManager::PlayingVoice::operator=(PlayingVoice &&other) noexcept {
   if (this != &other) {
-    // 既存のリソースを解放
-    if (pVoice)
+    // 既存のリソースを解放（必ず Voice -> Callback の順）
+    if (pVoice) {
       pVoice->DestroyVoice();
-    if (pCallback)
-      delete pCallback;
+      pVoice = nullptr;
+    }
+    pCallback.reset();
 
     // other のリソースをこのオブジェクトに移動
     pVoice = other.pVoice;
-    pCallback = other.pCallback;
+    pCallback = std::move(other.pCallback);
     isFinished = other.isFinished.load();
 
     // other のリソースを無効化
     other.pVoice = nullptr;
-    other.pCallback = nullptr;
     other.isFinished = false;
   }
   return *this;
@@ -176,13 +172,13 @@ void AudioManager::PlaySound(const std::string &name) {
   PlayingVoice &newVoice = playingVoices.back();
 
   // 2. 確定した newVoice.isFinished のアドレスを渡す
-  newVoice.pCallback = new InternalVoiceCallback(&newVoice.isFinished);
+  newVoice.pCallback = std::make_unique<InternalVoiceCallback>(&newVoice.isFinished);
 
   // 3. ボイス作成 (キャストを使用)
   HRESULT hr = xAudio2->CreateSourceVoice(
       &newVoice.pVoice,
       reinterpret_cast<const WAVEFORMATEX *>(&sound->GetWaveFormatEx()), 0,
-      XAUDIO2_DEFAULT_FREQ_RATIO, newVoice.pCallback);
+      XAUDIO2_DEFAULT_FREQ_RATIO, newVoice.pCallback.get());
 
   if (FAILED(hr)) {
     playingVoices.pop_back();
