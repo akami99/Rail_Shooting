@@ -21,34 +21,34 @@ public:
     /// <summary>
     /// 弾種に応じた具象インスタンスを生成して初期化するファクトリメソッド
     /// </summary>
-    static std::unique_ptr<EnemyProjectile> Create(Type type, const Vector3& position, const Vector3& velocity);
+    static std::unique_ptr<EnemyProjectile> Create(Type type, const AreneMikanEngine::Vector3& position, const AreneMikanEngine::Vector3& velocity);
 
-    void Initialize(const Vector3& position, const Vector3& velocity);
+    void Initialize(const AreneMikanEngine::Vector3& position, const AreneMikanEngine::Vector3& velocity);
     // Object Pool 再利用時の状態リセット
-    virtual void Reset(const Vector3& position, const Vector3& velocity);
+    virtual void Reset(const AreneMikanEngine::Vector3& position, const AreneMikanEngine::Vector3& velocity);
     // メインビュー用の更新
     void Update();
     // 指定したビュー用の更新
-    void Update(uint32_t viewIndex, Camera* camera);
+    void Update(uint32_t viewIndex, AreneMikanEngine::Camera* camera);
     void Draw(uint32_t viewIndex = 0);
 
-    virtual void UpdateHpGauge(Camera* camera, float clientWidth, float clientHeight) {
+    virtual void UpdateHpGauge(AreneMikanEngine::Camera* camera, float clientWidth, float clientHeight) {
         (void)camera;
         (void)clientWidth;
         (void)clientHeight;
     }
     virtual void DrawHpGauge() {}
 
-    const Vector3& GetPosition() const { return position_; }
-    void SetPosition(const Vector3& pos) {
+    const AreneMikanEngine::Vector3& GetPosition() const { return position_; }
+    void SetPosition(const AreneMikanEngine::Vector3& pos) {
         position_ = pos;
         if (object_) { object_->SetTranslate(pos); }
     }
-    Vector3 GetRotation() const { return object_ ? object_->GetRotation() : Vector3{ 0.0f, 0.0f, 0.0f }; }
-    void SetRotation(const Vector3& rot) { if (object_) { object_->SetRotation(rot); } }
-    Vector3 GetScale() const { return object_ ? object_->GetScale() : Vector3{ 1.0f, 1.0f, 1.0f }; }
-    void SetScale(const Vector3& scale) { if (object_) { object_->SetScale(scale); } }
-    const Vector3& GetVelocity() const { return velocity_; }
+    AreneMikanEngine::Vector3 GetRotation() const { return object_ ? object_->GetRotation() : AreneMikanEngine::Vector3{ 0.0f, 0.0f, 0.0f }; }
+    void SetRotation(const AreneMikanEngine::Vector3& rot) { if (object_) { object_->SetRotation(rot); } }
+    AreneMikanEngine::Vector3 GetScale() const { return object_ ? object_->GetScale() : AreneMikanEngine::Vector3{ 1.0f, 1.0f, 1.0f }; }
+    void SetScale(const AreneMikanEngine::Vector3& scale) { if (object_) { object_->SetScale(scale); } }
+    const AreneMikanEngine::Vector3& GetVelocity() const { return velocity_; }
     bool IsDead() const { return isDead_; }
     void Kill() { isDead_ = true; }
 
@@ -68,20 +68,20 @@ protected:
     void ApplyTransformFromVelocity();
     void ConfigureStats(float radius, int maxHp);
     void SetSharedModel();
-    void CreateCustomColoredModel(const Vector4& color);
+    void CreateCustomColoredModel(const AreneMikanEngine::Vector4& color);
     virtual void SetupVisualAndStats();
-    virtual void EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const;
+    virtual void EmitTrailEffect(const AreneMikanEngine::Vector3& trailPos, const AreneMikanEngine::Vector3& rot) const;
 
 private:
-    std::unique_ptr<Object3d> object_;
-    Vector3 position_{};
-    Vector3 velocity_{};
+    std::unique_ptr<AreneMikanEngine::Object3d> object_;
+    AreneMikanEngine::Vector3 position_{};
+    AreneMikanEngine::Vector3 velocity_{};
     float radius_ = 0.5f;
     int hp_ = 1;
     int maxHp_ = 1;
     bool isDead_ = false;
     bool isHitShot_ = true;
-    std::unique_ptr<Model> customModel_;
+    std::unique_ptr<AreneMikanEngine::Model> customModel_;
     float trailRotation_ = 0.0f; // ライフリング回転角
 
     const std::string bulletModelDirectory_ = "Resources/Assets/Models/ShootingScene/bullet";
@@ -104,16 +104,16 @@ public:
     Type GetType() const override { return Type::Blast; }
     bool IsExplosive() const override { return true; }
 
-    void UpdateHpGauge(Camera* camera, float clientWidth, float clientHeight) override;
+    void UpdateHpGauge(AreneMikanEngine::Camera* camera, float clientWidth, float clientHeight) override;
     void DrawHpGauge() override;
     bool ApplyDamage(int damage = 1) override;
-    void Reset(const Vector3& position, const Vector3& velocity) override;
+    void Reset(const AreneMikanEngine::Vector3& position, const AreneMikanEngine::Vector3& velocity) override;
 
 protected:
     void SetupVisualAndStats() override;
 
 private:
-    HpGaugeWidget hpGauge_;
+    AreneMikanEngine::HpGaugeWidget hpGauge_;
 };
 
 /// <summary>

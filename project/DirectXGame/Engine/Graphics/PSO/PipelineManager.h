@@ -7,6 +7,8 @@
 #include <cstdint> // uint32_t用に必要
 #include <memory> // std::unique_ptr用に必要
 
+namespace AreneMikanEngine {
+
 class PipelineManager {
 public:
     // 【Passkey Idiom】
@@ -184,3 +186,5 @@ private: // コンストラクタ関連（隠蔽）
 
     friend std::default_delete<PipelineManager>;
 };
+
+} // namespace AreneMikanEngine

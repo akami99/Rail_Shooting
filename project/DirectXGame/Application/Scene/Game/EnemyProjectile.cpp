@@ -9,6 +9,8 @@
 #include <array>
 #include <cmath>
 
+using namespace AreneMikanEngine;
+
 namespace {
     // 進行方向ベクトルとロール角(ライフリング)から、シリンダーのローカルY軸(円筒軸)を進行方向に向けたオイラー角(XYZ)を算出
     Vector3 CalculateTrailRotation(const Vector3& dir, float rollAngle) {

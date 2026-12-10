@@ -4,6 +4,8 @@
 #include <memory> // std::unique_ptr用に必要
 #include <string>
 
+namespace AreneMikanEngine {
+
 // シーン管理
 class SceneManager {
 public:
@@ -62,3 +64,5 @@ private:
     // 次のシーン（予約用）
     std::unique_ptr<BaseScene> nextScene_ = nullptr;
 };
+
+} // namespace AreneMikanEngine

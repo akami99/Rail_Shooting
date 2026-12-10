@@ -7,6 +7,8 @@
 #include "ImGuiManager.h"
 #include "../Input/Input.h"
 
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 using namespace MathGenerators;
 
@@ -258,3 +260,5 @@ void DebugCamera::Update() {
 
 #endif
 }
+
+} // namespace AreneMikanEngine

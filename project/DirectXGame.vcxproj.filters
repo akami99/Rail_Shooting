@@ -297,8 +297,8 @@
     <ClCompile Include="DirectXGame\Application\Scene\Game\ShootingScene.cpp">
       <Filter>ソース ファイル\Application\Scene</Filter>
     </ClCompile>
-    <ClCompile Include="DirectXGame\Application\Core\RAFramework.cpp">
-      <Filter>ソース ファイル\Application\Core</Filter>
+    <ClCompile Include="DirectXGame\Engine\Core\AMEFramework.cpp">
+      <Filter>ソース ファイル\Engine\Core</Filter>
     </ClCompile>
     <ClCompile Include="DirectXGame\Application\Core\MyGame.cpp">
       <Filter>ソース ファイル\Application\Core</Filter>
@@ -488,8 +488,8 @@
     <ClInclude Include="DirectXGame\Application\Core\MyGame.h">
       <Filter>ヘッダー ファイル\Application\Core</Filter>
     </ClInclude>
-    <ClInclude Include="DirectXGame\Application\Core\RAFramework.h">
-      <Filter>ヘッダー ファイル\Application\Core</Filter>
+    <ClInclude Include="DirectXGame\Engine\Core\AMEFramework.h">
+      <Filter>ヘッダー ファイル\Engine\Core</Filter>
     </ClInclude>
     <ClInclude Include="DirectXGame\Engine\Graphics\PSO\IPostEffect.h">
       <Filter>ヘッダー ファイル</Filter>

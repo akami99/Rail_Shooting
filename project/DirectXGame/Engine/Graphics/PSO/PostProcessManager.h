@@ -8,6 +8,8 @@
 #include "IPostEffect.h"
 #include "PostEffects.h"
 
+namespace AreneMikanEngine {
+
 class RenderTexture;
 class Camera;
 
@@ -259,3 +261,5 @@ private:
     PostProcessManager& operator=(const PostProcessManager&) = delete;
     friend std::default_delete<PostProcessManager>;
 };
+
+} // namespace AreneMikanEngine

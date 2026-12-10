@@ -10,6 +10,7 @@
 #ifdef USE_IMGUI
 #include "imgui.h"
 
+namespace AreneMikanEngine {
 namespace ImGuiConfig {
 
 /// <summary>
@@ -106,5 +107,6 @@ inline void DrawConfigToolbar(const char* id,
 }
 
 } // namespace ImGuiConfig
+} // namespace AreneMikanEngine
 
 #endif // USE_IMGUI

@@ -11,23 +11,25 @@
 #include <vector>
 #include <string>
 
+namespace AreneMikanEngine {
+
 class SwarmManager {
 public:
     // カメラ変換用定数バッファ
     struct CameraTransformBuffer {
-        Matrix4x4 viewProjection;
-        Vector3 cameraPosition;
+        AreneMikanEngine::Matrix4x4 viewProjection;
+        AreneMikanEngine::Vector3 cameraPosition;
         float droneScale = 1.5f;
         float crashDissolveThreshold = 0.0f;
         float dissolveEdgeRange = 0.08f;
-        Vector2 padding0 = { 0.0f, 0.0f };
-        Vector3 dissolveEdgeColor = { 0.0f, 1.0f, 0.8f };
+        AreneMikanEngine::Vector2 padding0 = { 0.0f, 0.0f };
+        AreneMikanEngine::Vector3 dissolveEdgeColor = { 0.0f, 1.0f, 0.8f };
         float padding1 = 0.0f;
     };
 
     struct AttackCommand {
-        Vector3 rayOrigin = { 0.0f, 0.0f, 0.0f };
-        Vector3 rayDirection = { 0.0f, 0.0f, 1.0f };
+        AreneMikanEngine::Vector3 rayOrigin = { 0.0f, 0.0f, 0.0f };
+        AreneMikanEngine::Vector3 rayDirection = { 0.0f, 0.0f, 1.0f };
         float rayRadius = 2.0f;
         float damage = 0.0f;
     };
@@ -35,11 +37,11 @@ public:
     // 突撃グループ構造体（第二形態・最終形態用）
     struct ChargeGroup {
         std::vector<uint32_t> droneIndices;
-        std::vector<Vector3> localOffsets;
+        std::vector<AreneMikanEngine::Vector3> localOffsets;
         std::vector<bool> orbitableFlags;
         uint32_t leaderIndex = 0; // グループリーダー（爆発実行機）
-        Vector3 centerPos = { 0.0f, 0.0f, 0.0f };
-        Vector3 velocity = { 0.0f, 0.0f, 0.0f };
+        AreneMikanEngine::Vector3 centerPos = { 0.0f, 0.0f, 0.0f };
+        AreneMikanEngine::Vector3 velocity = { 0.0f, 0.0f, 0.0f };
         float orbitTimer = 0.0f;
         float speed = 6.0f;
         float hitRadius = 2.2f;
@@ -52,10 +54,10 @@ public:
 
     // フレームごとのイベント通知（エフェクト・スコア・被弾・クリア判定用）
     struct FrameEvents {
-        std::vector<Vector3> hitPositions;
-        std::vector<Vector3> destroyedPositions;
-        std::vector<Vector3> selfDestructPositions;
-        std::vector<Vector3> chargeStartPositions;
+        std::vector<AreneMikanEngine::Vector3> hitPositions;
+        std::vector<AreneMikanEngine::Vector3> destroyedPositions;
+        std::vector<AreneMikanEngine::Vector3> selfDestructPositions;
+        std::vector<AreneMikanEngine::Vector3> chargeStartPositions;
         int dronesKilledByPlayer = 0;
         int playerDirectHits = 0;     // 直撃ヒット数（通常時：10ダメージ）
         int playerGroupBlastHits = 0; // グループ自爆ヒット数（カバー時：3ダメージ）
@@ -72,27 +74,27 @@ public:
                     const std::string& modelFilename = "enemy.obj");
 
     // シミュレーション更新
-    void Update(float deltaTime, const Vector3 & playerPos, Camera* camera, const AttackCommand* attackCmd = nullptr, bool isPlayerCovering = false);
+    void Update(float deltaTime, const AreneMikanEngine::Vector3 & playerPos, AreneMikanEngine::Camera* camera, const AttackCommand* attackCmd = nullptr, bool isPlayerCovering = false);
 
     // 描画 (GPU Instancing)
-    void Draw(Camera* camera);
+    void Draw(AreneMikanEngine::Camera* camera);
 
     // 突撃グループの頭上HPゲージ更新・描画
-    void UpdateHpGauges(Camera* camera, float clientWidth, float clientHeight);
+    void UpdateHpGauges(AreneMikanEngine::Camera* camera, float clientWidth, float clientHeight);
     void DrawHpGauges();
 
     // ドローンのスポーン（指定位置を中心に半径radius以内にcount機を配置：主にイントロ演出用）
-    void SpawnDrones(uint32_t count, const Vector3 & centerPos, float radius = 20.0f);
+    void SpawnDrones(uint32_t count, const AreneMikanEngine::Vector3 & centerPos, float radius = 20.0f);
 
     // ボス戦の開始（正面少し上に集め、3区間移動・攻撃ロジックを有効化）
-    void StartBossBattle(uint32_t count, const Vector3& playerBasePos, float baseYaw, bool keepExistingPositions = false);
+    void StartBossBattle(uint32_t count, const AreneMikanEngine::Vector3& playerBasePos, float baseYaw, bool keepExistingPositions = false);
 
     // ボス登場侵入演出の開始と更新
-    void StartBossEntrance(uint32_t count, const Vector3& playerBasePos, float baseYaw, const Vector3& spawnPos);
-    void UpdateBossEntrance(float deltaTime, const Vector3& anchorPos, Camera* camera);
+    void StartBossEntrance(uint32_t count, const AreneMikanEngine::Vector3& playerBasePos, float baseYaw, const AreneMikanEngine::Vector3& spawnPos);
+    void UpdateBossEntrance(float deltaTime, const AreneMikanEngine::Vector3& anchorPos, AreneMikanEngine::Camera* camera);
 
     // 指定機数の突撃を発動
-    void TriggerCharge(uint32_t count, const Vector3& playerPos);
+    void TriggerCharge(uint32_t count, const AreneMikanEngine::Vector3& playerPos);
 
     // ドローンをクリア
     void ClearDrones() {
@@ -115,16 +117,16 @@ public:
     float GetTargetCameraPitch() const;
 
     // 照準レイがドローンまたは突撃グループに当たっているか
-    bool IsRayHitting(const Vector3& rayOrigin, const Vector3& rayDir) const;
+    bool IsRayHitting(const AreneMikanEngine::Vector3& rayOrigin, const AreneMikanEngine::Vector3& rayDir) const;
 
     // 自動照準用のターゲット座標を取得 (優先順位: 突撃グループ -> 個別突撃機 -> 巡航機)
-    bool GetAutoAimTarget(Vector3& outTargetPos) const;
+    bool GetAutoAimTarget(AreneMikanEngine::Vector3& outTargetPos) const;
 
     // 墜落ドローン一斉ディゾルブ閾値設定 (0.0: 通常, 0.0〜1.0: 消滅進行)
     void SetCrashDissolveThreshold(float threshold) { crashDissolveThreshold_ = threshold; }
 
     // 墜落残骸ドローンの中心座標を取得
-    bool GetCrashCenter(Vector3& outCenter) const;
+    bool GetCrashCenter(AreneMikanEngine::Vector3& outCenter) const;
 
     // 直近フレームのイベント取得
     const FrameEvents& GetFrameEvents() const { return frameEvents_; }
@@ -166,11 +168,11 @@ public:
     const Swarm::ChargeFormationSettings& GetChargeFormationSettings() const { return formationSettings_; }
     void SetChargeFormationSettings(const Swarm::ChargeFormationSettings& settings) { formationSettings_ = settings; }
     void ComputeChargeFormationSlots(size_t count, bool isFinalGroup,
-                                     std::vector<Vector3>& outLocalSlots,
+                                     std::vector<AreneMikanEngine::Vector3>& outLocalSlots,
                                      std::vector<bool>& outOrbitable) const;
-    static Vector3 EvaluateFormationOffset(const Vector3& localSlot, bool orbitable,
+    static AreneMikanEngine::Vector3 EvaluateFormationOffset(const AreneMikanEngine::Vector3& localSlot, bool orbitable,
                                            float orbitTimer, float orbitSpeed, float spiralTwist,
-                                           const Vector3& right, const Vector3& up, const Vector3& forward);
+                                           const AreneMikanEngine::Vector3& right, const AreneMikanEngine::Vector3& up, const AreneMikanEngine::Vector3& forward);
 
     const std::vector<Swarm::DroneData>& GetDronesData() const { return dronesShadow_; }
     uint32_t GetAliveDroneCount() const;
@@ -179,9 +181,9 @@ private:
     void InitializeBuffers();
     void InitializePipeline();
     void InitializeModel(const std::string& directory, const std::string& filename);
-    void CreateChargeGroup(const std::vector<uint32_t>& indices, bool isFinalGroup, const Vector3& playerPos);
-    void UpdateBossSimulation(float deltaTime, const Vector3& playerPos, const AttackCommand* attackCmd, bool isPlayerCovering);
-    void UpdateIntroSimulation(float deltaTime, const Vector3& targetCenter);
+    void CreateChargeGroup(const std::vector<uint32_t>& indices, bool isFinalGroup, const AreneMikanEngine::Vector3& playerPos);
+    void UpdateBossSimulation(float deltaTime, const AreneMikanEngine::Vector3& playerPos, const AttackCommand* attackCmd, bool isPlayerCovering);
+    void UpdateIntroSimulation(float deltaTime, const AreneMikanEngine::Vector3& targetCenter);
     void UpdateCrashingDrones(float deltaTime);
 
     // ボス戦フェーズの State Pattern 基底インターフェース（内部実装詳細としてカプセル化）
@@ -192,14 +194,14 @@ private:
     public:
         virtual ~ISwarmBossPhaseState() = default;
         virtual int GetPhaseNumber() const = 0;
-        virtual void OnEnter(SwarmManager& manager, const Vector3& playerPos) {
+        virtual void OnEnter(SwarmManager& manager, const AreneMikanEngine::Vector3& playerPos) {
             (void)manager;
             (void)playerPos;
         }
-        virtual void CheckTransition(SwarmManager& manager, const Vector3& playerPos) = 0;
-        virtual void Update(SwarmManager& manager, float deltaTime, const Vector3& playerPos) = 0;
+        virtual void CheckTransition(SwarmManager& manager, const AreneMikanEngine::Vector3& playerPos) = 0;
+        virtual void Update(SwarmManager& manager, float deltaTime, const AreneMikanEngine::Vector3& playerPos) = 0;
         virtual bool CanTriggerNormalCharge() const { return true; }
-        virtual void ExecuteCharge(SwarmManager& manager, const std::vector<uint32_t>& selectedIndices, const Vector3& playerPos) const = 0;
+        virtual void ExecuteCharge(SwarmManager& manager, const std::vector<uint32_t>& selectedIndices, const AreneMikanEngine::Vector3& playerPos) const = 0;
         virtual bool ShouldUpdateCameraSection() const { return true; }
         virtual float ComputeAnchorLateral(float bossMoveTimer) const { return std::sin(bossMoveTimer * 0.55f) * 14.5f; }
         virtual float GetTargetCameraYaw(const SwarmManager& manager) const;
@@ -209,8 +211,8 @@ private:
     class BossPhase2State;
     class BossPhaseFinalState;
 
-    void ChangeBossPhaseState(std::unique_ptr<ISwarmBossPhaseState> nextState, const Vector3& playerPos = { 0.0f, 0.0f, 0.0f });
-    void TriggerFinalChargeGroup(const Vector3& playerPos);
+    void ChangeBossPhaseState(std::unique_ptr<ISwarmBossPhaseState> nextState, const AreneMikanEngine::Vector3& playerPos = { 0.0f, 0.0f, 0.0f });
+    void TriggerFinalChargeGroup(const AreneMikanEngine::Vector3& playerPos);
 
 private:
     template <class T> using ComPtr = Microsoft::WRL::ComPtr<T>;
@@ -242,7 +244,7 @@ private:
     ComPtr<ID3D12PipelineState> drawPSO_;
 
     // 描画モデル
-    std::unique_ptr<Model> droneModel_;
+    std::unique_ptr<AreneMikanEngine::Model> droneModel_;
     uint32_t textureSrvIndex_ = 0;
     uint32_t dissolveMaskSrvIndex_ = 0;
     float crashDissolveThreshold_ = 0.0f;
@@ -276,7 +278,7 @@ private:
     bool isBossDefeated_ = false;
     std::unique_ptr<ISwarmBossPhaseState> bossPhaseState_;
     uint32_t bossMaxHp_ = 100;
-    Vector3 bossPlayerBasePos_ = { 0.0f, 0.0f, 0.0f };
+    AreneMikanEngine::Vector3 bossPlayerBasePos_ = { 0.0f, 0.0f, 0.0f };
     float bossBaseYaw_ = 0.0f;
     float bossMoveTimer_ = 0.0f;
     float noShootTimer_ = 0.0f;
@@ -287,3 +289,5 @@ private:
     std::vector<ChargeGroup> chargeGroups_;
     FrameEvents frameEvents_{};
 };
+
+} // namespace AreneMikanEngine

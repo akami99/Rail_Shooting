@@ -8,6 +8,7 @@
 #include <cmath>
 #include <limits>
 
+using namespace AreneMikanEngine;
 using namespace MathUtils;
 
 namespace {

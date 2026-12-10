@@ -11,6 +11,9 @@
 #include "externals/DirectXTex/d3dx12.h"
 
 using namespace Microsoft::WRL;
+
+namespace AreneMikanEngine {
+
 using namespace BlendMode;
 
 std::unique_ptr<Object3dCommon> Object3dCommon::instance_ = nullptr;
@@ -132,3 +135,5 @@ void Object3dCommon::SetCommonDrawSettings(BlendState currentBlendMode, bool isW
   // 4. 環境マップの設定 (RootParameter Index 7)
   SrvManager::GetInstance()->SetGraphicsRootDescriptorTable(7, environmentMapSrvIndex_);
 }
+
+} // namespace AreneMikanEngine

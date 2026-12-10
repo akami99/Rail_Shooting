@@ -22,6 +22,8 @@
 namespace fs = std::filesystem;
 using json = nlohmann::json;
 
+namespace AreneMikanEngine {
+
 namespace {
 
 json ToJson(Vector2 v) { return json::array({ v.x, v.y }); }
@@ -1083,3 +1085,5 @@ void EffectEditor::DrawJsonSection(const std::string& groupName) {
 }
 
 #endif // USE_IMGUI
+
+} // namespace AreneMikanEngine

@@ -2,6 +2,7 @@
 #include <array>
 #include <d3d12.h>
 
+namespace AreneMikanEngine {
 namespace BlendMode {
 
 	// BlendState< 0:None, 1:Normal, 2:Add, 3:Sub, 4:Multiply, 5:Screen >
@@ -20,3 +21,4 @@ enum BlendState {
 std::array<D3D12_BLEND_DESC, kCountOfBlendMode> CreateBlendStateDescs();
 
 } // namespace BlendMode
+} // namespace AreneMikanEngine

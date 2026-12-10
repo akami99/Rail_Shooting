@@ -9,6 +9,8 @@
 
 using namespace Microsoft::WRL;
 
+namespace AreneMikanEngine {
+
 D3DResourceLeakChecker::~D3DResourceLeakChecker() {
   // リソースリークチェック
   ComPtr<IDXGIDebug1> debug;
@@ -31,3 +33,5 @@ D3DResourceLeakChecker::~D3DResourceLeakChecker() {
     OutputDebugStringA("=== End of Leak Check ===\n");
   }
 }
+
+} // namespace AreneMikanEngine

@@ -13,6 +13,8 @@
 // XAudio2 ライブラリをリンク
 #pragma comment(lib, "xaudio2.lib")
 
+namespace AreneMikanEngine {
+
 // AudioManager クラス
 class AudioManager {
 public:
@@ -128,3 +130,5 @@ public:
       static std::unique_ptr<AudioManager> instance_;
       friend std::default_delete<AudioManager>;
 };
+
+} // namespace AreneMikanEngine

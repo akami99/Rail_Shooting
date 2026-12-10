@@ -4,13 +4,15 @@
 #include <wrl/client.h>
 #include <string>
 
+namespace AreneMikanEngine {
+
 class Camera;
 
 // スカイボックス用定数バッファデータ
 struct SkyboxTransformData {
-    Matrix4x4 WVP;
-    Matrix4x4 World;
-    Vector2 uvScale;
+    AreneMikanEngine::Matrix4x4 WVP;
+    AreneMikanEngine::Matrix4x4 World;
+    AreneMikanEngine::Vector2 uvScale;
     float padding[2];
 };
 
@@ -42,26 +44,26 @@ private:
     // テクスチャのSRVインデックス
     uint32_t textureSrvIndex_ = 0;
     std::string texturePath_ = "skybox.dds";
-    Vector2 uvScale_ = { 20.0f, 20.0f };
+    AreneMikanEngine::Vector2 uvScale_ = { 20.0f, 20.0f };
     // カメラ参照
-    Camera* camera_ = nullptr;
+    AreneMikanEngine::Camera* camera_ = nullptr;
     // トランスフォーム (Debug/ImGui用)
-    Vector3 scale_ = { 500.0f, 500.0f, 500.0f };
-    Vector3 rotate_ = { 0.0f, 0.0f, 0.0f };
-    Vector3 translate_ = { 0.0f, 0.0f, 0.0f };
+    AreneMikanEngine::Vector3 scale_ = { 500.0f, 500.0f, 500.0f };
+    AreneMikanEngine::Vector3 rotate_ = { 0.0f, 0.0f, 0.0f };
+    AreneMikanEngine::Vector3 translate_ = { 0.0f, 0.0f, 0.0f };
 public:
 	~Skybox();
     // 通常のキューブマップ用初期化
     void Initialize(const std::string& cubeMapPath = "skybox.dds");
     // タイリング用初期化
-    void InitializeTile(const std::string& texturePath = "tile.png", Vector2 uvScale = { 20.0f, 20.0f });
+    void InitializeTile(const std::string& texturePath = "tile.png", AreneMikanEngine::Vector2 uvScale = { 20.0f, 20.0f });
 
 	// 全ビュー更新
     void Update();
 	// 指定したビュー用の更新
-    void Update(uint32_t viewIndex, Camera* camera);
+    void Update(uint32_t viewIndex, AreneMikanEngine::Camera* camera);
     void Draw(uint32_t viewIndex = 0);
-    void SetCamera(Camera* camera) { camera_ = camera; }
+    void SetCamera(AreneMikanEngine::Camera* camera) { camera_ = camera; }
 
     // モード設定・取得
     void SetMode(SkyboxMode mode) { mode_ = mode; }
@@ -74,18 +76,20 @@ public:
     const std::string& GetTexturePath() const { return texturePath_; }
 
     // UVスケール（タイリング調整）
-    const Vector2& GetUvScale() const { return uvScale_; }
-    void SetUvScale(Vector2 uvScale) { uvScale_ = uvScale; }
+    const AreneMikanEngine::Vector2& GetUvScale() const { return uvScale_; }
+    void SetUvScale(AreneMikanEngine::Vector2 uvScale) { uvScale_ = uvScale; }
 
     // ゲッター・セッター
-    const Vector3& GetScale() const { return scale_; }
-    void SetScale(const Vector3& scale) { scale_ = scale; }
-    const Vector3& GetRotate() const { return rotate_; }
-    void SetRotate(const Vector3& rotate) { rotate_ = rotate; }
-    const Vector3& GetTranslate() const { return translate_; }
-    void SetTranslate(const Vector3& translate) { translate_ = translate; }
+    const AreneMikanEngine::Vector3& GetScale() const { return scale_; }
+    void SetScale(const AreneMikanEngine::Vector3& scale) { scale_ = scale; }
+    const AreneMikanEngine::Vector3& GetRotate() const { return rotate_; }
+    void SetRotate(const AreneMikanEngine::Vector3& rotate) { rotate_ = rotate; }
+    const AreneMikanEngine::Vector3& GetTranslate() const { return translate_; }
+    void SetTranslate(const AreneMikanEngine::Vector3& translate) { translate_ = translate; }
 private:
     void CreateVertexResource();   // 箱の頂点データ生成
     void CreateIndexResource();    // 箱のインデックスデータ生成
 	void CreateTransformResource();// 定数バッファ生成
 };
+
+} // namespace AreneMikanEngine

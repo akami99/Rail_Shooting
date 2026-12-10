@@ -7,6 +7,8 @@
 
 using namespace Microsoft::WRL;
 
+namespace AreneMikanEngine {
+
 // 静的メンバ変数の実体
 std::unique_ptr<PipelineManager> PipelineManager::instance_ = nullptr;
 
@@ -485,7 +487,6 @@ void PipelineManager::LoadShader() {
 
 // ルートシグネチャの作成
 void PipelineManager::CreateRootSignature() {
-	HRESULT hr;
 
 #pragma region 共通のSampler設定
 	// 共通のSamplerの設定
@@ -912,3 +913,5 @@ ComPtr<ID3D12RootSignature> PipelineManager::CreateComputeRootSignature(
 	const D3D12_ROOT_SIGNATURE_DESC& desc) {
 	return CreateRootSignatureFromDesc(desc);
 }
+
+} // namespace AreneMikanEngine

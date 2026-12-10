@@ -7,6 +7,8 @@
 
 #include "externals/DirectXTex/DirectXTex.h"
 
+namespace AreneMikanEngine {
+
 // テクスチャマネージャー(シングルトン)
 class TextureManager {
 public:
@@ -97,3 +99,5 @@ private: // メンバ関数
 
   friend std::default_delete<TextureManager>;
 };
+
+} // namespace AreneMikanEngine

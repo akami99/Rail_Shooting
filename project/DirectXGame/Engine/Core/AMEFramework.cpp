@@ -1,4 +1,4 @@
-#include "RAFramework.h"
+#include "AMEFramework.h"
 // 必要なエンジンのインクルード
 #include "AudioManager.h"
 #include "DX12Context.h"
@@ -21,6 +21,8 @@
 #include <strsafe.h>
 
 #pragma comment(lib, "Dbghelp.lib")
+
+namespace AreneMikanEngine {
 
 // ダンプ出力関数（static関数としてこのファイル内だけで使う）
 static LONG WINAPI ExportDump(EXCEPTION_POINTERS *exception) {
@@ -45,7 +47,6 @@ static LONG WINAPI ExportDump(EXCEPTION_POINTERS *exception) {
   // 4. ハンドルの有効性チェック
   if (dumpFileHandle == INVALID_HANDLE_VALUE) {
     // ファイル作成に失敗した場合（権限不足など）、ダンプ処理はスキップして終了
-    // エラーコードをログに記録できれば理想だが、ここではシンプルな終了とする
     return EXCEPTION_EXECUTE_HANDLER;
   }
 
@@ -68,7 +69,7 @@ static LONG WINAPI ExportDump(EXCEPTION_POINTERS *exception) {
   return EXCEPTION_EXECUTE_HANDLER;
 }
 
-void RAFramework::Run() {
+void AMEFramework::Run() {
   Initialize();
 
   // ウィンドウのxボタンが押されるまでループ
@@ -92,7 +93,7 @@ void RAFramework::Run() {
   Finalize();
 }
 
-void RAFramework::Initialize() {
+void AMEFramework::Initialize() {
   // ログ初期化
   Logger::InitializeFileLogging();
 
@@ -137,7 +138,7 @@ void RAFramework::Initialize() {
   DX12Context::GetInstance()->ExecuteInitialCommandAndSync();
 }
 
-void RAFramework::Finalize() {
+void AMEFramework::Finalize() {
   // シーンを消す前に、GPUが現在描画しているフレームの処理を完全に終わらせる
   DX12Context::GetInstance()->WaitForGpu();
 
@@ -166,3 +167,5 @@ void RAFramework::Finalize() {
 
   Win32Window::GetInstance()->Destroy();
 }
+
+} // namespace AreneMikanEngine

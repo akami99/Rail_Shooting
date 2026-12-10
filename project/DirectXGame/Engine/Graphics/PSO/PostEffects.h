@@ -6,6 +6,8 @@
 #include <wrl/client.h>
 #include <string>
 
+namespace AreneMikanEngine {
+
 /// @brief パススルー（無効果）ポストエフェクト
 class CopyPostEffect : public IPostEffect {
 public:
@@ -26,7 +28,7 @@ private:
 /// @brief グレースケール / セピア共通のカラーフィルターポストエフェクト
 class ColorFilterPostEffect : public IPostEffect {
 public:
-    explicit ColorFilterPostEffect(const Vector3& colorScale);
+    explicit ColorFilterPostEffect(const AreneMikanEngine::Vector3& colorScale);
 
     void Initialize() override;
     void Apply(ID3D12GraphicsCommandList* commandList, const Camera* camera = nullptr) override;
@@ -40,7 +42,7 @@ private:
         float strength;
     };
 
-    Vector3 colorScale_{ 1.0f, 1.0f, 1.0f };
+    AreneMikanEngine::Vector3 colorScale_{ 1.0f, 1.0f, 1.0f };
     Microsoft::WRL::ComPtr<ID3D12PipelineState> pso_;
     Microsoft::WRL::ComPtr<ID3D12Resource> paramsResource_;
     Params* paramsMapped_ = nullptr;
@@ -147,7 +149,7 @@ public:
 
 private:
     struct Params {
-        Matrix4x4 projectionInverse;
+        AreneMikanEngine::Matrix4x4 projectionInverse;
         float depthEdgeMultiplier;
         float colorEdgeMultiplier;
         float padding[2];
@@ -159,7 +161,7 @@ private:
 
     float depthEdgeMultiplierNext_ = 6.0f;
     float colorEdgeMultiplierNext_ = 1.0f;
-    Matrix4x4 currentProjectionInverse_{};
+    AreneMikanEngine::Matrix4x4 currentProjectionInverse_{};
     float currentDepthEdgeMultiplier_ = -1.0f;
     float currentColorEdgeMultiplier_ = -1.0f;
 };
@@ -303,3 +305,5 @@ private:
     float currentSaturation_ = -2.0f;
     float currentValue_ = -2.0f;
 };
+
+} // namespace AreneMikanEngine

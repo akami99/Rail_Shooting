@@ -22,9 +22,9 @@
 #include "RenderTexture.h"
 #include "Swarm/SwarmManager.h"
 
-class Model;
+namespace AreneMikanEngine { class Model; }
 
-class ShootingScene : public BaseScene, public IShootingEventObserver {
+class ShootingScene : public AreneMikanEngine::BaseScene, public IShootingEventObserver {
 public:
     ShootingScene();
     ~ShootingScene() override;
@@ -77,12 +77,12 @@ private:
 
 private:
     // カメラ
-    std::unique_ptr<Camera> camera_;
+    std::unique_ptr<AreneMikanEngine::Camera> camera_;
 
     // スカイボックス
-    std::unique_ptr<Skybox> skybox_;
+    std::unique_ptr<AreneMikanEngine::Skybox> skybox_;
     std::string skyboxTilePath_ = "tile.png";
-    Vector2 skyboxUvScale_ = { 20.0f, 20.0f };
+    AreneMikanEngine::Vector2 skyboxUvScale_ = { 20.0f, 20.0f };
 
     // ステージレール・地形マネージャ
     std::unique_ptr<StageRailManager> railManager_;
@@ -100,7 +100,7 @@ private:
     std::unique_ptr<ShootingGameOverOverlay> gameOverOverlay_;
 
     // 照準が攻撃対象に重なっているか判定
-    bool CheckCrosshairAiming(Vector2 mousePos) const;
+    bool CheckCrosshairAiming(AreneMikanEngine::Vector2 mousePos) const;
 
     // オフスクリーン用分岐戦闘の際には記述する
 
@@ -111,7 +111,7 @@ private:
     float targetTimer_ = 0.0f;
     float orbitAngle_ = 0.0f;
     const float orbitRadius_ = 15.0f;
-    Vector3 targetBasePos_ = { 0.0f, 2.0f, 10.0f };
+    AreneMikanEngine::Vector3 targetBasePos_ = { 0.0f, 2.0f, 10.0f };
     bool isHit_ = false;
     float cameraBasePitch_ = 0.0f; // カメラの基準X軸回転
     float cameraYaw_ = 0.0f;       // カメラのY軸回転（ラジアン、90度ずつ変化）
@@ -168,7 +168,7 @@ private:
     const std::string bulletModel_ = "bullet.obj";
 
     // レベルデータ
-    std::unique_ptr<LevelData> levelData_;
+    std::unique_ptr<AreneMikanEngine::LevelData> levelData_;
 
     // UI管理（ライフ・スコア・タイマー・プログレスバー・案内・Ready/Go・カバー演出）
     std::unique_ptr<ShootingHUD> hud_;
@@ -208,7 +208,7 @@ private:
     // デモプレイ機能
     std::unique_ptr<ShootingDemoAI> demoAI_;
     void UpdateDemoAI();
-    Vector2 GetActiveMousePos() const;
+    AreneMikanEngine::Vector2 GetActiveMousePos() const;
 
     // デバッグ・確認用自動クリア機能
     bool isAutoClearing_ = false;
@@ -218,10 +218,10 @@ private:
 #ifdef USE_IMGUI
     // スウォームドローン1機コリジョン確認モード (Oキーで切り替え)
     bool isSwarmCollisionDebug_ = false;
-    std::unique_ptr<Object3d> debugDroneObj_;
-    std::unique_ptr<Object3d> debugDroneObj2_;
-    std::unique_ptr<Object3d> debugCollisionSphereObj_;
-    std::unique_ptr<Object3d> debugCollisionSphereObj2_;
+    std::unique_ptr<AreneMikanEngine::Object3d> debugDroneObj_;
+    std::unique_ptr<AreneMikanEngine::Object3d> debugDroneObj2_;
+    std::unique_ptr<AreneMikanEngine::Object3d> debugCollisionSphereObj_;
+    std::unique_ptr<AreneMikanEngine::Object3d> debugCollisionSphereObj2_;
     float debugCollisionDist_ = 3.5f;
     float debugDroneRotY_ = 0.0f;
     bool debugAutoRotate_ = true;
@@ -229,7 +229,7 @@ private:
 
     // スウォーム突撃編隊・螺旋軌道確認エディタ (Pキーで切り替え)
     bool isSwarmFormationDebug_ = false;
-    std::vector<std::unique_ptr<Object3d>> debugFormationDroneObjs_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Object3d>> debugFormationDroneObjs_;
     int debugFormationMode_ = 1; // 0: 3機, 1: 10機, 2: 最終攻撃
     int debugFormationFinalCount_ = 15;
     float debugFormationDist_ = 8.0f;
@@ -242,5 +242,5 @@ private:
 
     // エフェクトマネージャ・エフェクトエディタツール
     std::unique_ptr<ShootingEffectManager> effectManager_;
-    std::unique_ptr<EffectEditor> effectEditor_;
+    std::unique_ptr<AreneMikanEngine::EffectEditor> effectEditor_;
 };

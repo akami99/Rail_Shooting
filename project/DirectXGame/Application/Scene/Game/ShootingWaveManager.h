@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-class Camera;
+namespace AreneMikanEngine { class Camera; }
 class ShootingEffectManager;
 class StageRailManager;
 
@@ -25,7 +25,7 @@ class IShootingEventObserver {
 public:
     virtual ~IShootingEventObserver() = default;
     virtual void OnScoreEarned(int scoreDelta) { (void)scoreDelta; }
-    virtual void OnEliteEnemyDefeated(const Vector3& worldPos) { (void)worldPos; }
+    virtual void OnEliteEnemyDefeated(const AreneMikanEngine::Vector3& worldPos) { (void)worldPos; }
 };
 
 /// <summary>
@@ -56,56 +56,56 @@ public:
     bool LoadBalanceConfig(const std::string& configPath = "Resources/Configs/shooting_balance.json");
     bool SaveBalanceConfig(const std::string& configPath = "Resources/Configs/shooting_balance.json") const;
 
-    void Initialize(const LevelData* levelData,
+    void Initialize(const AreneMikanEngine::LevelData* levelData,
                     const StageRailManager& railManager,
-                    Camera* camera,
+                    AreneMikanEngine::Camera* camera,
                     const std::string& enemyModelDir,
                     const std::string& enemyModelName,
-                    const Vector3& introSwarmOffset,
+                    const AreneMikanEngine::Vector3& introSwarmOffset,
                     float introSwarmRadius,
                     uint32_t introSwarmCount);
     void Finalize();
 
     // イントロ・ボス登場・終了フェーズ制御
-    void UpdateIntroSwarm(float deltaTime, const Vector3& swarmCenter, Camera* camera);
-    void ResetSwarmToBossSpawn(const Vector3& basePos, float baseYaw);
+    void UpdateIntroSwarm(float deltaTime, const AreneMikanEngine::Vector3& swarmCenter, AreneMikanEngine::Camera* camera);
+    void ResetSwarmToBossSpawn(const AreneMikanEngine::Vector3& basePos, float baseYaw);
     void ClearSwarmDrones();
     void ClearAmbientSwarmDrones();
     void ClearProjectiles();
-    void UpdateAliveEnemiesTransforms(int mainViewIndex, Camera* camera);
+    void UpdateAliveEnemiesTransforms(int mainViewIndex, AreneMikanEngine::Camera* camera);
 
-    void StartBossIntro(const Vector3& basePos, float baseYaw);
-    void UpdateBossIntro(float phaseTimer, float bossIntroTotalDuration, const Vector3& basePos, float baseYaw, Camera* camera);
-    void BeginSwarmBattle(const Vector3& basePos, float baseYaw);
-    void UpdateAmbientSwarm(float deltaTime, const Vector3& anchor, Camera* camera);
-    void UpdateBossDefeatLookDown(float phaseTimer, float deltaTime, const Vector3& basePos, float baseYaw,
-                                  Camera* camera, float& ioCameraYaw, float& ioCameraPitch);
+    void StartBossIntro(const AreneMikanEngine::Vector3& basePos, float baseYaw);
+    void UpdateBossIntro(float phaseTimer, float bossIntroTotalDuration, const AreneMikanEngine::Vector3& basePos, float baseYaw, AreneMikanEngine::Camera* camera);
+    void BeginSwarmBattle(const AreneMikanEngine::Vector3& basePos, float baseYaw);
+    void UpdateAmbientSwarm(float deltaTime, const AreneMikanEngine::Vector3& anchor, AreneMikanEngine::Camera* camera);
+    void UpdateBossDefeatLookDown(float phaseTimer, float deltaTime, const AreneMikanEngine::Vector3& basePos, float baseYaw,
+                                  AreneMikanEngine::Camera* camera, float& ioCameraYaw, float& ioCameraPitch);
 
     // プレイ中・ボス戦メイン更新
     void UpdateRailEnemyTriggers(StageRailManager& railManager);
-    void UpdateEnemiesAndProjectiles(float deltaTime, float railProgress, const Vector3& playerPos, int mainViewIndex, Camera* camera);
+    void UpdateEnemiesAndProjectiles(float deltaTime, float railProgress, const AreneMikanEngine::Vector3& playerPos, int mainViewIndex, AreneMikanEngine::Camera* camera);
     PlayerHitReport ResolveProjectileHits(bool isCovering, bool isInvincible, bool isForceInvincible,
-                                          const Vector3& railTargetPos, const Vector3& camPos,
+                                          const AreneMikanEngine::Vector3& railTargetPos, const AreneMikanEngine::Vector3& camPos,
                                           int playerHp, int directDamage);
     void RemoveDeadProjectiles();
-    void ProcessPlayerShot(Vector2 mousePos, float clientWidth, float clientHeight,
-                           Camera* camera, float railProgress, ShootingEffectManager* effectManager);
-    bool UpdateAutoClearBossAttack(float deltaTime, Camera* camera, float& autoClearAttackTimer, Vector3& outTargetPos);
+    void ProcessPlayerShot(AreneMikanEngine::Vector2 mousePos, float clientWidth, float clientHeight,
+                           AreneMikanEngine::Camera* camera, float railProgress, ShootingEffectManager* effectManager);
+    bool UpdateAutoClearBossAttack(float deltaTime, AreneMikanEngine::Camera* camera, float& autoClearAttackTimer, AreneMikanEngine::Vector3& outTargetPos);
 
     // Observer 管理
     void AddObserver(IShootingEventObserver* observer);
     void RemoveObserver(IShootingEventObserver* observer);
-    SwarmStepResult UpdateSwarmSimulation(float deltaTime, const Vector3& playerPos, Camera* camera,
+    SwarmStepResult UpdateSwarmSimulation(float deltaTime, const AreneMikanEngine::Vector3& playerPos, AreneMikanEngine::Camera* camera,
                                           bool isCovering, ShootingEffectManager* effectManager);
-    void UpdateHpGauges(Camera* camera, float clientWidth, float clientHeight, float railProgress, bool isSwarmBattle);
+    void UpdateHpGauges(AreneMikanEngine::Camera* camera, float clientWidth, float clientHeight, float railProgress, bool isSwarmBattle);
 
     // 判定・情報取得
-    bool CheckAiming(const Vector3& nearPos, const Vector3& rayDir, float railProgress) const;
+    bool CheckAiming(const AreneMikanEngine::Vector3& nearPos, const AreneMikanEngine::Vector3& rayDir, float railProgress) const;
     bool AreAllEnemiesDead() const;
     float GetNextBattleDistance(float currentProgress, float maxProgress) const;
-    void RespawnIntroSwarm(uint32_t count, const Vector3& center, float radius);
+    void RespawnIntroSwarm(uint32_t count, const AreneMikanEngine::Vector3& center, float radius);
     std::vector<bool> ComputeSectionCleared(const std::vector<float>& sectionProgresses) const;
-    void PopulateDemoAIContext(ShootingDemoAI::Context& ctx, float railProgress, const Vector3& camPos, bool isSwarmBattle) const;
+    void PopulateDemoAIContext(ShootingDemoAI::Context& ctx, float railProgress, const AreneMikanEngine::Vector3& camPos, bool isSwarmBattle) const;
 
     bool IsBossDefeated() const;
     bool IsBossMode() const;
@@ -116,22 +116,22 @@ public:
     void AddSwarmBattleTimer(float dt) { swarmBattleTimer_ += dt; }
 
     // リセット・ジャンプ
-    void ResetForJumpToSection(float targetProgress, int mainViewIndex, Camera* camera, int& outClearedScore);
-    void ResetForGameReset(int mainViewIndex, Camera* camera);
-    void JumpToBossBattle(const Vector3& basePos, float baseYaw);
+    void ResetForJumpToSection(float targetProgress, int mainViewIndex, AreneMikanEngine::Camera* camera, int& outClearedScore);
+    void ResetForGameReset(int mainViewIndex, AreneMikanEngine::Camera* camera);
+    void JumpToBossBattle(const AreneMikanEngine::Vector3& basePos, float baseYaw);
     void KillAllForAutoClear();
 
     // 描画
-    void DrawEnemiesAndProjectiles(float railProgress, bool drawEnemies, Camera* camera);
+    void DrawEnemiesAndProjectiles(float railProgress, bool drawEnemies, AreneMikanEngine::Camera* camera);
     void DrawHpGauges(bool isSwarmBattle);
 
 #ifdef USE_IMGUI
-    void UpdateObject3dImGui(Camera* camera, bool& outRequestedSwarmBattle);
+    void UpdateObject3dImGui(AreneMikanEngine::Camera* camera, bool& outRequestedSwarmBattle);
     bool UpdateSwarmCollisionDebugImGui(float& outDroneScale, float& outColRadius);
     bool UpdateSwarmFormationDebugImGui(int& ioFormationMode, int& ioFinalCount, float& outDroneScale);
     bool ComputeSwarmFormationPreviewOffsets(int formationMode, int finalCount, float orbitTimer,
-                                             const Vector3& right, const Vector3& up, const Vector3& forward,
-                                             std::vector<Vector3>& outOffsets, std::vector<bool>& outOrbitable) const;
+                                             const AreneMikanEngine::Vector3& right, const AreneMikanEngine::Vector3& up, const AreneMikanEngine::Vector3& forward,
+                                             std::vector<AreneMikanEngine::Vector3>& outOffsets, std::vector<bool>& outOrbitable) const;
 #endif // USE_IMGUI
 
 private:
@@ -149,10 +149,10 @@ private:
         virtual ~IEnemyBehavior() = default;
         virtual EnemyType GetType() const = 0;
         virtual int GetMaxHp() const = 0;
-        virtual Vector4 GetModelColor() const = 0;
+        virtual AreneMikanEngine::Vector4 GetModelColor() const = 0;
         virtual float GetSpawnInterval(float normalInterval, float engineerInterval) const = 0;
         virtual float GetHitShotRate(float baseRate) const = 0;
-        virtual Vector4 GetChargeRingColor(int hitShotCount) const = 0;
+        virtual AreneMikanEngine::Vector4 GetChargeRingColor(int hitShotCount) const = 0;
         virtual EnemyProjectile::Type SelectHitProjectileType(int hitShotCount) const = 0;
         virtual EnemyProjectile::Type SelectMissProjectileType() const = 0;
         virtual bool DropsMachineGunAmmoOnDeath() const { return false; }
@@ -164,11 +164,11 @@ private:
     };
 
     struct EnemyInfo {
-        std::unique_ptr<Object3d> object;
-        std::unique_ptr<Model> model;
+        std::unique_ptr<AreneMikanEngine::Object3d> object;
+        std::unique_ptr<AreneMikanEngine::Model> model;
         std::unique_ptr<IEnemyBehavior> behavior;
-        Vector3 basePosition;
-        Vector3 baseRotation;
+        AreneMikanEngine::Vector3 basePosition;
+        AreneMikanEngine::Vector3 baseRotation;
         float distance = 0.0f;
         bool isActive = false;
         bool isDead = false;
@@ -179,14 +179,14 @@ private:
         bool isNextHitShot = false;
         bool isHitShotReserved = false;
         bool hasFiredEliteFirstShot = false;
-        Vector3 initialOffsetPosition = { 0.0f, 0.0f, 0.0f };
+        AreneMikanEngine::Vector3 initialOffsetPosition = { 0.0f, 0.0f, 0.0f };
         float slideTimer = 0.0f;
         float slideDelay = 0.0f;
         float slideDuration = 1.0f;
         float deathTimer = 0.0f;
         int hp = 1;
         int maxHp = 1;
-        HpGaugeWidget hpGauge;
+        AreneMikanEngine::HpGaugeWidget hpGauge;
     };
 
     struct EnemyStatsSpec;
@@ -199,17 +199,17 @@ private:
     class EngineerEnemyBehavior;
     class EliteEnemyBehavior;
 
-    Vector3 CalculateRingRotation(const Vector3& direction) const;
-    Vector3 CalculateBossEntranceAnchor(float t, const Vector3& basePos, float baseYaw) const;
+    AreneMikanEngine::Vector3 CalculateRingRotation(const AreneMikanEngine::Vector3& direction) const;
+    AreneMikanEngine::Vector3 CalculateBossEntranceAnchor(float t, const AreneMikanEngine::Vector3& basePos, float baseYaw) const;
     void NotifyScoreEarned(int scoreDelta);
-    void NotifyEliteEnemyDefeated(const Vector3& worldPos);
+    void NotifyEliteEnemyDefeated(const AreneMikanEngine::Vector3& worldPos);
 
     // Object Pool パターン：弾種ごとの再利用プール
     static constexpr size_t kProjectilePoolCount = 3;
     static bool TryToPoolIndex(EnemyProjectile::Type type, size_t& outIndex);
     std::unique_ptr<EnemyProjectile> AcquireProjectile(EnemyProjectile::Type type,
-                                                       const Vector3& position,
-                                                       const Vector3& velocity);
+                                                       const AreneMikanEngine::Vector3& position,
+                                                       const AreneMikanEngine::Vector3& velocity);
     void ReleaseProjectileToPool(std::unique_ptr<EnemyProjectile> projectile);
 
     std::vector<IShootingEventObserver*> observers_;
@@ -237,13 +237,13 @@ private:
     float squadHitShotCooldown_ = 0.0f;
 
     // スウォーム・ボス戦管理
-    std::unique_ptr<SwarmManager> swarmManager_;
-    std::unique_ptr<SwarmManager> ambientSwarmManager_;
-    SwarmManager::AttackCommand pendingSwarmAttack_{};
+    std::unique_ptr<AreneMikanEngine::SwarmManager> swarmManager_;
+    std::unique_ptr<AreneMikanEngine::SwarmManager> ambientSwarmManager_;
+    AreneMikanEngine::SwarmManager::AttackCommand pendingSwarmAttack_{};
     bool hasPendingSwarmAttack_ = false;
     float swarmBattleTimer_ = 0.0f;
     bool hasSpawnedBossEntrance_ = false;
 
     // ボス全体HPゲージUI
-    HpGaugeWidget bossHpGauge_;
+    AreneMikanEngine::HpGaugeWidget bossHpGauge_;
 };

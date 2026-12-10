@@ -9,6 +9,8 @@
 #include <format>
 #include <utility>
 
+namespace AreneMikanEngine {
+
 using namespace StringUtility;
 
 std::unique_ptr<ModelManager> ModelManager::instance_ = nullptr;
@@ -99,3 +101,5 @@ void ModelManager::CreateRing(const std::string& name, const std::string& textur
     models_.insert(std::make_pair(name, std::move(model)));
     Logger::Log(std::format("INFO: Created ring primitive: {}\n", name));
 }
+
+} // namespace AreneMikanEngine

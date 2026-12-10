@@ -7,13 +7,15 @@
 
 #include <externals/nlohmann/json.hpp>
 
+namespace AreneMikanEngine {
+
 // レベルデータ
 struct LevelData {
 
 	struct BezierControlPoint {
-		Vector3 co;
-		Vector3 handleLeft;
-		Vector3 handleRight;
+		AreneMikanEngine::Vector3 co;
+		AreneMikanEngine::Vector3 handleLeft;
+		AreneMikanEngine::Vector3 handleRight;
 	};
 
 	struct ObjectData {
@@ -25,11 +27,11 @@ struct LevelData {
 		std::string fileName;
 		std::string enemyType = "NORMAL";
 		// 平行移動
-		Vector3 translation;
+		AreneMikanEngine::Vector3 translation;
 		// 回転角 (ラジアン)
-		Vector3 rotation;
+		AreneMikanEngine::Vector3 rotation;
 		// スケーリング
-		Vector3 scaling;
+		AreneMikanEngine::Vector3 scaling;
 		// 子要素
 		std::vector<ObjectData> children;
 		// ベジェ制御点 (CURVEのみ)
@@ -37,8 +39,8 @@ struct LevelData {
 	};
 
 	struct PlayerSpawnData {
-		Vector3 translation;
-		Vector3 rotation;
+		AreneMikanEngine::Vector3 translation;
+		AreneMikanEngine::Vector3 rotation;
 		float distance = 0.0f;
 		int area = 0;
 	};
@@ -46,8 +48,8 @@ struct LevelData {
 	struct EnemySpawnData {
 		std::string fileName;
 		std::string enemyType = "NORMAL";
-		Vector3 translation;
-		Vector3 rotation;
+		AreneMikanEngine::Vector3 translation;
+		AreneMikanEngine::Vector3 rotation;
 		float distance = 0.0f;
 		int area = 0;
 	};
@@ -86,3 +88,5 @@ private:
 	/// <param name="jsonObject">パース対象のJSONオブジェクト</param>
 	static void ParseObject(LevelData::ObjectData& objectData, const nlohmann::json& jsonObject);
 };
+
+} // namespace AreneMikanEngine

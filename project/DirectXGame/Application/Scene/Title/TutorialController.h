@@ -5,8 +5,8 @@
 #include <memory>
 #include <vector>
 
-class Camera;
-class Object3d;
+namespace AreneMikanEngine { class Camera; }
+namespace AreneMikanEngine { class Object3d; }
 class ShootingEffectManager;
 class ShootingPlayerController;
 
@@ -32,9 +32,9 @@ public:
     /// TitleScene の的1体分のチュートリアル操作用ビュー
     /// </summary>
     struct TargetView {
-        Object3d* object = nullptr;
-        Vector3 basePosition{};
-        Vector3 aabbSize{ 1.0f, 1.5f, 0.3f };
+        AreneMikanEngine::Object3d* object = nullptr;
+        AreneMikanEngine::Vector3 basePosition{};
+        AreneMikanEngine::Vector3 aabbSize{ 1.0f, 1.5f, 0.3f };
         int* hp = nullptr;
         int* maxHp = nullptr;
         bool* preventAutoRise = nullptr;
@@ -44,7 +44,7 @@ public:
         std::function<bool()> isDown;
         std::function<void()> forceFall;
         std::function<void()> forceRise;
-        std::function<void(const Vector4&)> setColor;
+        std::function<void(const AreneMikanEngine::Vector4&)> setColor;
     };
 
     /// <summary>
@@ -55,8 +55,8 @@ public:
         std::vector<std::unique_ptr<EnemyProjectile>>* projectiles = nullptr;
         ShootingPlayerController* playerController = nullptr;
         ShootingEffectManager* effectManager = nullptr;
-        Camera* camera = nullptr;
-        Vector3 playerBasePos{};
+        AreneMikanEngine::Camera* camera = nullptr;
+        AreneMikanEngine::Vector3 playerBasePos{};
         float deltaTime = 1.0f / 60.0f;
 
         // 演出フィードバック用コールバック
@@ -73,7 +73,7 @@ public:
     void OnTargetHit(int targetIndex, Context& ctx);
 
     // 爆発弾への射撃命中判定（SpecialAmmo ステップ用）
-    bool TryHitBlastProjectile(const Vector3& rayOrigin, const Vector3& rayDir, Context& ctx);
+    bool TryHitBlastProjectile(const AreneMikanEngine::Vector3& rayOrigin, const AreneMikanEngine::Vector3& rayDir, Context& ctx);
 
     Step GetCurrentStep() const { return stepState_ ? stepState_->GetStep() : Step::ShootTarget; }
     bool IsFinished() const { return isFinished_; }
@@ -106,8 +106,8 @@ private:
         virtual void OnTargetKilled(TutorialController& controller, TargetView& target, Context& ctx) {
             (void)controller; (void)target; (void)ctx;
         }
-        virtual bool TryHitBlastProjectile(TutorialController& controller, const Vector3& rayOrigin,
-                                           const Vector3& rayDir, Context& ctx) {
+        virtual bool TryHitBlastProjectile(TutorialController& controller, const AreneMikanEngine::Vector3& rayOrigin,
+                                           const AreneMikanEngine::Vector3& rayDir, Context& ctx) {
             (void)controller; (void)rayOrigin; (void)rayDir; (void)ctx;
             return false;
         }
@@ -131,7 +131,7 @@ private:
     static std::unique_ptr<ITutorialStepState> CreateStepState(Step step);
     void ChangeStepState(std::unique_ptr<ITutorialStepState> nextState, Context& ctx);
     void EnterStep(Step nextStep, Context& ctx);
-    void SetupTargets(Context& ctx, const Vector4& color, int maxHp, bool isElite, bool preventAutoRise, bool isInvincible, bool standUp);
+    void SetupTargets(Context& ctx, const AreneMikanEngine::Vector4& color, int maxHp, bool isElite, bool preventAutoRise, bool isInvincible, bool standUp);
     void SpawnEnemyProjectile(EnemyProjectile::Type type, Context& ctx);
     void UpdateStepProjectiles(Context& ctx, bool countCoverSuccess);
     void ApplyTutorialDamageAndRecoverIfNeeded(Context& ctx, int damage);

@@ -15,6 +15,9 @@
 #pragma comment(lib, "dxgi.lib")
 
 using namespace Microsoft::WRL;
+
+namespace AreneMikanEngine {
+
 using namespace StringUtility;
 
 std::unique_ptr<DX12Context> DX12Context::instance_ = nullptr;
@@ -951,3 +954,5 @@ DX12Context::CreateTextureResource(const DirectX::TexMetadata &metadata) {
   assert(SUCCEEDED(hr));
   return resource;
 }
+
+} // namespace AreneMikanEngine

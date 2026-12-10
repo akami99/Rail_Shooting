@@ -3,7 +3,7 @@
 #include "Sprite.h"
 #include <memory>
 
-class Camera;
+namespace AreneMikanEngine { class Camera; }
 
 /// <summary>
 /// シューティングシーンのデモプレイAI（照準・射撃・カバー・武器切替・案内UI）を管理するクラス
@@ -19,7 +19,7 @@ public:
 
     struct Context {
         BattleMode mode = BattleMode::Other;
-        const Camera* camera = nullptr;
+        const AreneMikanEngine::Camera* camera = nullptr;
         float gameTimer = 0.0f;
         bool isCovering = false;
         int playerHp = 0;
@@ -33,20 +33,20 @@ public:
 
         // Playing用ターゲット情報
         bool hasTargetEnemy = false;
-        Vector3 targetEnemyPos{};
+        AreneMikanEngine::Vector3 targetEnemyPos{};
         bool hasTargetBlastProj = false;
-        Vector3 targetBlastProjPos{};
+        AreneMikanEngine::Vector3 targetBlastProjPos{};
         float minBlastProjDist = 99999.0f;
         bool hasIncomingNormalProj = false;
 
         // SwarmBattle用ターゲット情報
         int bossPhase = 1;
         bool hasSwarmTarget = false;
-        Vector3 swarmTargetPos{};
+        AreneMikanEngine::Vector3 swarmTargetPos{};
 
         // GameOver用
-        Vector2 retryPos{ 300.0f, 360.0f };
-        Vector2 titlePos{ 980.0f, 360.0f };
+        AreneMikanEngine::Vector2 retryPos{ 300.0f, 360.0f };
+        AreneMikanEngine::Vector2 titlePos{ 980.0f, 360.0f };
     };
 
     ShootingDemoAI() = default;
@@ -56,20 +56,20 @@ public:
     void Update(const Context& ctx);
     void DrawUI();
 
-    const Vector2& GetMousePos() const { return mousePos_; }
+    const AreneMikanEngine::Vector2& GetMousePos() const { return mousePos_; }
     bool IsCovering() const { return isCovering_; }
     bool IsShootTriggered() const { return isShootTriggered_; }
     bool WantsSwitchToHandgun() const { return wantsSwitchToHandgun_; }
     bool WantsSwitchToMachineGun() const { return wantsSwitchToMachineGun_; }
 
 private:
-    Vector2 WorldToScreen(const Vector3& worldPos, const Camera* camera) const;
+    AreneMikanEngine::Vector2 WorldToScreen(const AreneMikanEngine::Vector3& worldPos, const AreneMikanEngine::Camera* camera) const;
     void UpdateWeaponRotation(const Context& ctx, bool& isMachineGun);
 
 private:
-    std::unique_ptr<Sprite> pressSpaceSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> pressSpaceSprite_;
     float blinkTimer_ = 0.0f;
-    Vector2 mousePos_ = { 640.0f, 360.0f };
+    AreneMikanEngine::Vector2 mousePos_ = { 640.0f, 360.0f };
     bool isCovering_ = false;
     bool isShootTriggered_ = false;
     bool wantsSwitchToHandgun_ = false;

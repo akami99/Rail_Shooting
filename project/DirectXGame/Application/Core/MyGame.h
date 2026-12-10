@@ -1,5 +1,5 @@
 #pragma once
-#include "RAFramework.h"
+#include "AMEFramework.h"
 
 #include "DebugCamera.h"
 #include "MathTypes.h"
@@ -9,7 +9,7 @@
 #include "PostProcessManager.h"
 #include <memory>
 
-class MyGame : public RAFramework {
+class MyGame : public AreneMikanEngine::AMEFramework {
 public:
     void Initialize() override;
     void Finalize() override;
@@ -17,5 +17,5 @@ public:
     void Draw() override;
 
 private:
-    std::unique_ptr<RenderTexture> renderTexture_;
+    std::unique_ptr<AreneMikanEngine::RenderTexture> renderTexture_;
 };

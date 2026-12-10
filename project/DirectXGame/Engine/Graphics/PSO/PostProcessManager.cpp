@@ -9,6 +9,8 @@
 #include "Camera/Camera.h"
 #include <array>
 
+namespace AreneMikanEngine {
+
 // 静的メンバの実体化
 std::unique_ptr<PostProcessManager> PostProcessManager::instance_;
 
@@ -138,3 +140,5 @@ void PostProcessManager::Update(float deltaTime) {
         activeEffect->Update(deltaTime);
     }
 }
+
+} // namespace AreneMikanEngine

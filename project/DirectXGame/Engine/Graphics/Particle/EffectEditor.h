@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+namespace AreneMikanEngine {
+
 class Camera;
 
 /// <summary>
@@ -25,7 +27,7 @@ public:
 	/// <summary>
 	/// ImGuiによるエフェクトエディタUIの更新・描画
 	/// </summary>
-	void UpdateImGui(const Camera* camera = nullptr);
+	void UpdateImGui(const AreneMikanEngine::Camera* camera = nullptr);
 
 	/// <summary>
 	/// エフェクトをJSONファイルに保存する
@@ -49,8 +51,8 @@ public:
 	void SetIsUpdateParticle(bool isUpdate) { isUpdateParticle_ = isUpdate; }
 	bool UseBillboard() const { return useBillboard_; }
 	void SetUseBillboard(bool useBillboard) { useBillboard_ = useBillboard; }
-	BlendMode::BlendState GetBlendMode() const { return blendMode_; }
-	void SetBlendMode(BlendMode::BlendState mode) { blendMode_ = mode; }
+	AreneMikanEngine::BlendMode::BlendState GetBlendMode() const { return blendMode_; }
+	void SetBlendMode(AreneMikanEngine::BlendMode::BlendState mode) { blendMode_ = mode; }
 
 	// Command Pattern による Undo / Redo 操作
 	void Undo();
@@ -64,7 +66,7 @@ private:
 		std::string groupName;
 		ParticleEmitter emitter;
 		std::string texturePath;
-		BlendMode::BlendState blendMode = BlendMode::BlendState::kBlendModeAdd;
+		AreneMikanEngine::BlendMode::BlendState blendMode = AreneMikanEngine::BlendMode::BlendState::kBlendModeAdd;
 		bool useBillboard = false;
 	};
 
@@ -73,11 +75,11 @@ private:
 
 	void RefreshTextureList();
 	void RefreshJsonFileList();
-	Vector3 CalculateCameraFrontPos(const Camera* camera, float distance) const;
+	AreneMikanEngine::Vector3 CalculateCameraFrontPos(const AreneMikanEngine::Camera* camera, float distance) const;
 
 #ifdef USE_IMGUI
 	void DrawGroupSelectorSection();
-	bool DrawPreviewControlSection(const Camera* camera, const std::string& groupName, ParticleEmitter* emitter);
+	bool DrawPreviewControlSection(const AreneMikanEngine::Camera* camera, const std::string& groupName, ParticleEmitter* emitter);
 	bool DrawEmitterSettingsSection(const std::string& groupName, ParticleEmitter* emitter);
 	bool DrawShapeSettingsSection(ParticleEmitter* emitter);
 	void DrawCodeExportSection(const std::string& groupName);
@@ -100,7 +102,7 @@ private:
 	bool isWindowOpen_ = true;
 	bool isUpdateParticle_ = true;
 	bool useBillboard_ = false;
-	BlendMode::BlendState blendMode_ = BlendMode::BlendState::kBlendModeAdd;
+	AreneMikanEngine::BlendMode::BlendState blendMode_ = AreneMikanEngine::BlendMode::BlendState::kBlendModeAdd;
 	float cameraEmitDistance_ = 5.0f;
 
 	// コード出力用
@@ -109,7 +111,7 @@ private:
 	bool autoRefreshCode_ = true;
 
 	// Undo / Redo コマンド履歴
-	CommandHistory commandHistory_;
+	AreneMikanEngine::CommandHistory commandHistory_;
 	bool hasPendingEdit_ = false;
 	EditorSnapshot pendingBeforeSnapshot_{};
 
@@ -118,3 +120,5 @@ private:
 	int selectedJsonIndex_ = -1;
 	std::string statusMessage_;
 };
+
+} // namespace AreneMikanEngine

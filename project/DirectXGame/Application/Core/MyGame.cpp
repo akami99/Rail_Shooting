@@ -2,7 +2,7 @@
 #include <chrono>
 
 // フレームワーク基盤
-#include "RAFramework.h"
+#include "AMEFramework.h"
 // エンジン
 #include "DX12Context.h"
 // 管理系
@@ -18,12 +18,14 @@
 #include "SceneFactory.h"
 
 #pragma comment(lib, "Dbghelp.lib")
+
 #pragma comment(lib, "dxguid.lib")
 #pragma comment(lib, "dxcompiler.lib")
 #pragma comment(lib, "DirectXTex.lib")
+using namespace AreneMikanEngine;
 
 void MyGame::Initialize() {
-  RAFramework::Initialize();
+  AMEFramework::Initialize();
 
   	// 閉じているコマンドリストを再度開く（テクスチャロード等のために必要）
 	DX12Context::GetInstance()->ResetCommandList();
@@ -62,7 +64,7 @@ void MyGame::Initialize() {
 
 void MyGame::Finalize() {
   PostProcessManager::Destroy();
-  RAFramework::Finalize();
+  AMEFramework::Finalize();
 }
 
 void MyGame::Update() {

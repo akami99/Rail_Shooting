@@ -1,5 +1,7 @@
 #pragma once
 
+namespace AreneMikanEngine {
+
 // 前方宣言（シーンマネージャーを作る時に必要になるかも）
 class IScene {
 public:
@@ -15,3 +17,5 @@ public:
     // 終了処理
     virtual void Finalize() = 0;
 };
+
+} // namespace AreneMikanEngine

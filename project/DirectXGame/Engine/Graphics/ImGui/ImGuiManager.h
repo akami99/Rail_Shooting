@@ -6,6 +6,8 @@
 #include "imgui_impl_win32.h"
 #endif
 
+namespace AreneMikanEngine {
+
 // ImGuiの管理
 class ImGuiManager {
 public:
@@ -21,3 +23,5 @@ public:
   // 描画
   void Draw();
 };
+
+} // namespace AreneMikanEngine

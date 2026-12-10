@@ -5,6 +5,8 @@
 #ifndef PARTICLE_TYPES_H
 #define PARTICLE_TYPES_H
 
+namespace AreneMikanEngine {
+
 // パーティクルの構造体
 struct Particle {
   Transform transform; // 変換行列
@@ -96,5 +98,7 @@ struct PlaneSettings {
     bool isUvSwap = false;
     Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
 };
+
+} // namespace AreneMikanEngine
 
 #endif // PARTICLE_TYPES_H

@@ -11,6 +11,8 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 
+namespace AreneMikanEngine {
+
 // 3Dモデル
 class Model {
 private: // namespace省略のためのusing宣言
@@ -23,7 +25,7 @@ private: // namespace省略のためのusing宣言
 
 private: // メンバ変数
   // Objのファイルデータ
-  ModelData modelData_{};
+  AreneMikanEngine::ModelData modelData_{};
 
   // インデックスデータ用リソース
   ComPtr<ID3D12Resource> indexResource_ = nullptr;
@@ -34,14 +36,14 @@ private: // メンバ変数
   // バッファリソース内の使い道を捕捉するバッファビュー
   D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
   // バッファリソース内のデータを表すポインタ
-  VertexData *vertexData_ = nullptr;
+  AreneMikanEngine::VertexData *vertexData_ = nullptr;
 
   // マテリアルデータ
 
   // バッファリソース
   ComPtr<ID3D12Resource> materialResource_ = nullptr;
   // バッファリソース内のデータを指すポインタ
-  Material *materialData_ = nullptr;
+  AreneMikanEngine::Material *materialData_ = nullptr;
 
   // Dissolveマスク用テクスチャパス
   std::string dissolveMaskFilePath_ = "masks/noise0.png";
@@ -53,13 +55,13 @@ public: // メンバ関数
 
   // リングプリミティブの生成
   void CreateRing(const std::string &textureFilePath, float innerRadius, float outerRadius, uint32_t division);
-  void CreateRing(const std::string &textureFilePath, const RingSettings& settings);
+  void CreateRing(const std::string &textureFilePath, const AreneMikanEngine::RingSettings& settings);
 
   // シリンダープリミティブの生成
-  void CreateCylinder(const std::string &textureFilePath, const CylinderSettings& settings);
+  void CreateCylinder(const std::string &textureFilePath, const AreneMikanEngine::CylinderSettings& settings);
 
   // 平面プリミティブの生成
-  void CreatePlane(const std::string &textureFilePath, const PlaneSettings& settings);
+  void CreatePlane(const std::string &textureFilePath, const AreneMikanEngine::PlaneSettings& settings);
 
   // 描画処理(object3d側から個別の設定を渡せる)
   void Draw(D3D12_GPU_VIRTUAL_ADDRESS overrideMaterialCBV = 0, 
@@ -69,13 +71,13 @@ public: // メンバ関数
   // getter
 
   // RootNodeを取得するGetter
-  const Node& GetRootNode() const { return modelData_.rootNode; }
+  const AreneMikanEngine::Node& GetRootNode() const { return modelData_.rootNode; }
 
   // マテリアルデータの取得
-  const Material &GetMaterialData() const { return *materialData_; }
+  const AreneMikanEngine::Material &GetMaterialData() const { return *materialData_; }
 
   // 色の取得
-  const Vector4 &GetColor() const { return materialData_->color; }
+  const AreneMikanEngine::Vector4 &GetColor() const { return materialData_->color; }
 
   // ライティングが有効かどうか
   const int32_t &IsEnableLighting() const {
@@ -91,7 +93,7 @@ public: // メンバ関数
   int32_t GetDissolveEnable() const { return materialData_ ? materialData_->enableDissolve : 0; }
   float GetDissolveThreshold() const { return materialData_ ? materialData_->dissolveThreshold : 0.0f; }
   float GetDissolveEdgeRange() const { return materialData_ ? materialData_->dissolveEdgeRange : 0.0f; }
-  Vector3 GetDissolveEdgeColor() const { return materialData_ ? materialData_->dissolveEdgeColor : Vector3{0.0f,0.0f,0.0f}; }
+  AreneMikanEngine::Vector3 GetDissolveEdgeColor() const { return materialData_ ? materialData_->dissolveEdgeColor : AreneMikanEngine::Vector3{0.0f,0.0f,0.0f}; }
   const std::string& GetDissolveMaskTexturePath() const { return dissolveMaskFilePath_; }
 
   // バッファビューの取得
@@ -104,7 +106,7 @@ public: // メンバ関数
   // setter
 
   // 色の設定
-  void SetColor(const Vector4 &color) { materialData_->color = color; }
+  void SetColor(const AreneMikanEngine::Vector4 &color) { materialData_->color = color; }
 
   // ライティングが有効かを設定
   void SetEnableLighting(const int32_t enableLighting) {
@@ -118,13 +120,13 @@ public: // メンバ関数
 
   // Dissolveの設定
   void SetDissolveMaskTexture(const std::string &filePath);
-  void SetDissolveParams(int32_t enable, float threshold, float edgeRange, const Vector3 &edgeColor);
+  void SetDissolveParams(int32_t enable, float threshold, float edgeRange, const AreneMikanEngine::Vector3 &edgeColor);
 
   // テクスチャパスの設定
   void SetTextureFilePath(const std::string &filePath);
 
   // UVスケールの設定
-  void SetUvScale(Vector2 uvScale);
+  void SetUvScale(AreneMikanEngine::Vector2 uvScale);
 
 private: // メンバ関数
   // .objファイルの読み取り
@@ -132,7 +134,7 @@ private: // メンバ関数
                    const std::string &fileName);
 
   // assimpのノードを変換
-  Node ReadNode(aiNode* node);
+  AreneMikanEngine::Node ReadNode(aiNode* node);
 
   // インデックスバッファ作成用関数
   void CreateIndexResource();
@@ -143,3 +145,5 @@ private: // メンバ関数
   // マテリアルバッファの作成
   void CreateMaterialResource();
 };
+
+} // namespace AreneMikanEngine

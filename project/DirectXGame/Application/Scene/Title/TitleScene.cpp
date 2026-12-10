@@ -20,6 +20,7 @@
 #include "MatrixGenerators.h"
 
 // using
+using namespace AreneMikanEngine;
 using namespace MathUtils;
 using namespace MathGenerators;
 using namespace BlendMode;

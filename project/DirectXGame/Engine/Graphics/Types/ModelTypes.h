@@ -8,6 +8,8 @@
 #ifndef MODEL_TYPES_H
 #define MODEL_TYPES_H
 
+namespace AreneMikanEngine {
+
 // ノードの構造体
 struct Node {
 	Matrix4x4 localMatrix;         // NodeのLocalMatrix(Transform)
@@ -28,5 +30,7 @@ struct ModelData {
   MaterialData material;            // マテリアルデータ
   Node rootNode;                    // 階層
 };
+
+} // namespace AreneMikanEngine
 
 #endif // MODEL_TYPES_H

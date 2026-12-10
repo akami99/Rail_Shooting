@@ -4,6 +4,8 @@
 #include <cmath>
 #include <numbers>
 
+namespace AreneMikanEngine {
+
 namespace {
 template <typename T>
 void CreateMappedLightBuffer(
@@ -98,3 +100,5 @@ void LightManager::Draw() {
     DX12Context::GetInstance()->GetCommandList()->SetGraphicsRootConstantBufferView(
         6, spotResource_->GetGPUVirtualAddress());
 }
+
+} // namespace AreneMikanEngine

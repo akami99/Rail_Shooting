@@ -10,6 +10,8 @@
 
 using Microsoft::WRL::ComPtr;
 
+namespace AreneMikanEngine {
+
 // コンストラクタの実装
 Sound::Sound() {
   // メンバー変数を初期化
@@ -162,3 +164,5 @@ void Sound::Unload() {
   buffer.clear();
   wfex = {}; // フォーマット情報もリセット
 }
+
+} // namespace AreneMikanEngine

@@ -3,6 +3,8 @@
 
 #include <cmath>
 
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 
 namespace MathGenerators {
@@ -176,3 +178,4 @@ Matrix4x4 MakeViewportMatrix(float left, float top, float width, float height,
 }
 
 } // namespace MathGenerators
+} // namespace AreneMikanEngine

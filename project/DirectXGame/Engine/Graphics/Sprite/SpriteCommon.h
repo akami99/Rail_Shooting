@@ -7,6 +7,8 @@
 
 #include "BlendMode/BlendMode.h"
 
+namespace AreneMikanEngine {
+
 // スプライト共通部
 class SpriteCommon {
 public:
@@ -31,7 +33,7 @@ private: // メンバ変数
 
   // グラフィックスパイプラインステート (ブレンドモードごとに配列で保持)
   ComPtr<ID3D12PipelineState>
-      psoArray_[BlendMode::BlendState::kCountOfBlendMode];
+      psoArray_[AreneMikanEngine::BlendMode::BlendState::kCountOfBlendMode];
 
   // その他共通設定
   D3D12_RASTERIZER_DESC rasterizerDesc_{};
@@ -49,7 +51,7 @@ public: // メンバ関数
   void Finalize();
 
   // 共通描画設定
-  void SetCommonDrawSettings(BlendMode::BlendState currentBlendMode);
+  void SetCommonDrawSettings(AreneMikanEngine::BlendMode::BlendState currentBlendMode);
 
 private: // コンストラクタ周り
     ~SpriteCommon() = default;
@@ -58,3 +60,5 @@ private: // コンストラクタ周り
 
     friend std::default_delete<SpriteCommon>;
 };
+
+} // namespace AreneMikanEngine

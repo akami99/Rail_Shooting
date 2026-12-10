@@ -4,6 +4,8 @@
 #include <string>
 #include <memory>
 
+namespace AreneMikanEngine {
+
 // 前方宣言
 class Model;
 
@@ -70,3 +72,5 @@ private: // メンバ関数
 
   friend std::default_delete<ModelManager>;
 };
+
+} // namespace AreneMikanEngine

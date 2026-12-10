@@ -10,6 +10,8 @@
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 #endif
 
+namespace AreneMikanEngine {
+
 // スマートポインタの実体定義
 std::unique_ptr<Win32Window> Win32Window::instance_ = nullptr;
 
@@ -130,3 +132,5 @@ bool Win32Window::ProcessMessage() {
 
   return false;
 }
+
+} // namespace AreneMikanEngine

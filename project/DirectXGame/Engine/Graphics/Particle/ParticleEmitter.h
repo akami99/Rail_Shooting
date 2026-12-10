@@ -8,21 +8,23 @@
 #include <numbers>
 #include <memory>
 
+namespace AreneMikanEngine {
+
 struct ParticleGenerateSettings {
 	bool isRandomScale = true;
-	Vector3 scaleMin = { 0.05f, 0.4f, 1.0f };
-	Vector3 scaleMax = { 0.05f, 1.5f, 1.0f };
-	Vector3 fixedScale = { 1.0f, 1.0f, 1.0f };
+	AreneMikanEngine::Vector3 scaleMin = { 0.05f, 0.4f, 1.0f };
+	AreneMikanEngine::Vector3 scaleMax = { 0.05f, 1.5f, 1.0f };
+	AreneMikanEngine::Vector3 fixedScale = { 1.0f, 1.0f, 1.0f };
 
 	bool isRandomRotate = true;
-	Vector3 rotateMin = { 0.0f, 0.0f, -std::numbers::pi_v<float> };
-	Vector3 rotateMax = { 0.0f, 0.0f, std::numbers::pi_v<float> };
-	Vector3 fixedRotate = { 0.0f, 0.0f, 0.0f };
+	AreneMikanEngine::Vector3 rotateMin = { 0.0f, 0.0f, -std::numbers::pi_v<float> };
+	AreneMikanEngine::Vector3 rotateMax = { 0.0f, 0.0f, std::numbers::pi_v<float> };
+	AreneMikanEngine::Vector3 fixedRotate = { 0.0f, 0.0f, 0.0f };
 
 	bool isRandomVelocity = false;
-	Vector3 velocityMin = { -1.0f, -1.0f, -1.0f };
-	Vector3 velocityMax = { 1.0f, 1.0f, 1.0f };
-	Vector3 fixedVelocity = { 0.0f, 0.0f, 0.0f };
+	AreneMikanEngine::Vector3 velocityMin = { -1.0f, -1.0f, -1.0f };
+	AreneMikanEngine::Vector3 velocityMax = { 1.0f, 1.0f, 1.0f };
+	AreneMikanEngine::Vector3 fixedVelocity = { 0.0f, 0.0f, 0.0f };
 
 	bool isRandomLifeTime = false;
 	float lifeTimeMin = 1.0f;
@@ -30,30 +32,30 @@ struct ParticleGenerateSettings {
 	float fixedLifeTime = 1.0f;
 
 	bool isRandomColor = true;
-	Vector4 colorMin = { 0.0f, 0.0f, 0.0f, 1.0f };
-	Vector4 colorMax = { 1.0f, 1.0f, 1.0f, 1.0f };
-	Vector4 fixedColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+	AreneMikanEngine::Vector4 colorMin = { 0.0f, 0.0f, 0.0f, 1.0f };
+	AreneMikanEngine::Vector4 colorMax = { 1.0f, 1.0f, 1.0f, 1.0f };
+	AreneMikanEngine::Vector4 fixedColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 };
 
 struct ParticleFieldSettings {
 	bool isAccelerationFieldActive = false;
-	AccelerationField accelerationField = { {15.0f, 0.0f, 0.0f}, {{-1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f}} };
+	AreneMikanEngine::AccelerationField accelerationField = { {15.0f, 0.0f, 0.0f}, {{-1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f}} };
 
 	bool isGravityFieldActive = false;
-	Vector3 gravity = { 0.0f, -9.8f, 0.0f };
+	AreneMikanEngine::Vector3 gravity = { 0.0f, -9.8f, 0.0f };
 };
 
 struct ParticleUVAnimationSettings {
 	bool isActive = false;
 	bool isIndividual = false;            // 各パーティクル個別でアニメーションを行うか (エフェクト形式)
-	Vector2 scrollSpeed = { 0.0f, 0.0f }; // U, V scroll speed per second
+	AreneMikanEngine::Vector2 scrollSpeed = { 0.0f, 0.0f }; // U, V scroll speed per second
 	float rotateSpeed = 0.0f;             // Rotation speed (rad/sec)
-	Vector2 scaleSpeed = { 0.0f, 0.0f };  // Scale change speed per second
+	AreneMikanEngine::Vector2 scaleSpeed = { 0.0f, 0.0f };  // Scale change speed per second
 
 	// Current state values (for global animation)
-	Vector2 currentTranslate = { 0.0f, 0.0f };
+	AreneMikanEngine::Vector2 currentTranslate = { 0.0f, 0.0f };
 	float currentRotate = 0.0f;
-	Vector2 currentScale = { 1.0f, 1.0f };
+	AreneMikanEngine::Vector2 currentScale = { 1.0f, 1.0f };
 };
 
 class ParticleEmitter {
@@ -66,7 +68,7 @@ public:
 	}
 
 	// 引数付きコンストラクタ（shapeの初期化を追加）
-	ParticleEmitter(const Transform& t, uint32_t c, float freq)
+	ParticleEmitter(const AreneMikanEngine::Transform& t, uint32_t c, float freq)
 		: transform_(t), count_(c), frequency_(freq), frequencyTime_(0.0f), isEmit_(true),
 		isEffectMode_(false), isLoop_(false), isPlaying_(false),
 		shape_(std::make_unique<BillboardShape>()) {
@@ -103,14 +105,14 @@ public:
 	void Emit(const std::string& groupName);
 
 	// --- ゲッター・セッター ---
-	const Transform& GetTransform() const { return transform_; }
-	void SetTransform(const Transform& transform) { transform_ = transform; }
-	const Vector3& GetTranslate() const { return transform_.translate; }
-	void SetTranslate(const Vector3& translate) { transform_.translate = translate; }
-	const Vector3& GetRotate() const { return transform_.rotate; }
-	void SetRotate(const Vector3& rotate) { transform_.rotate = rotate; }
-	const Vector3& GetScale() const { return transform_.scale; }
-	void SetScale(const Vector3& scale) { transform_.scale = scale; }
+	const AreneMikanEngine::Transform& GetTransform() const { return transform_; }
+	void SetTransform(const AreneMikanEngine::Transform& transform) { transform_ = transform; }
+	const AreneMikanEngine::Vector3& GetTranslate() const { return transform_.translate; }
+	void SetTranslate(const AreneMikanEngine::Vector3& translate) { transform_.translate = translate; }
+	const AreneMikanEngine::Vector3& GetRotate() const { return transform_.rotate; }
+	void SetRotate(const AreneMikanEngine::Vector3& rotate) { transform_.rotate = rotate; }
+	const AreneMikanEngine::Vector3& GetScale() const { return transform_.scale; }
+	void SetScale(const AreneMikanEngine::Vector3& scale) { transform_.scale = scale; }
 
 	uint32_t GetCount() const { return count_; }
 	void SetCount(uint32_t count) { count_ = count; }
@@ -157,7 +159,7 @@ public:
 
 private:
 	// エミッターの設定値
-	Transform transform_{}; // 位置、回転、スケール
+	AreneMikanEngine::Transform transform_{}; // 位置、回転、スケール
 	uint32_t count_;      // 1回で発生させる個数
 	float frequency_;     // 発生頻度 (秒)
 	float frequencyTime_; // 頻度計算用の時刻 (初期値 0.0f)
@@ -172,3 +174,5 @@ private:
 	// 多態性を持った形状クラスのポインタ
 	std::unique_ptr<ParticleShape> shape_;
 };
+
+} // namespace AreneMikanEngine

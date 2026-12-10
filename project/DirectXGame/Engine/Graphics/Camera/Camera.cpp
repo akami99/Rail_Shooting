@@ -9,6 +9,8 @@
 #include <assert.h>
 #include <cmath>
 
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 using namespace MathGenerators;
 
@@ -93,3 +95,5 @@ bool Camera::TryWorldToScreen(const Vector3& worldPos, float clientWidth, float 
   outScreenPos.y = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
   return true;
 }
+
+} // namespace AreneMikanEngine

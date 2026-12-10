@@ -2,6 +2,8 @@
 
 #include <d3d12.h>
 
+namespace AreneMikanEngine {
+
 class Camera;
 
 /// @brief ポストエフェクトの基底インターフェース
@@ -32,3 +34,5 @@ public:
     /// </summary>
     virtual bool NeedsDepthResource() const { return false; }
 };
+
+} // namespace AreneMikanEngine

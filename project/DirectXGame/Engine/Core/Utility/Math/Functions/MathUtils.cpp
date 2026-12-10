@@ -4,6 +4,7 @@
 #include <cassert>   // assert
 #include <cmath>     // sqrtf
 
+namespace AreneMikanEngine {
 namespace MathUtils {
 // 基本的なベクトル演算
 
@@ -401,3 +402,4 @@ Vector3 SphericalToCartesian(float radius, float lat, float lon) {
 }
 
 } // namespace MathUtils
+} // namespace AreneMikanEngine

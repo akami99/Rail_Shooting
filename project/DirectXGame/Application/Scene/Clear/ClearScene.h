@@ -10,7 +10,7 @@
 #include "Object3d.h"
 #include "Sprite.h"
 
-class ClearScene : public BaseScene {
+class ClearScene : public AreneMikanEngine::BaseScene {
 public:
     void Initialize() override;
     void Update() override;
@@ -34,73 +34,73 @@ private:
     void UpdateCover();
 
     // AABB生成ヘルパー
-    static AABB MakeAABB(const Vector3& center, const Vector3& size);
+    static AreneMikanEngine::AABB MakeAABB(const AreneMikanEngine::Vector3& center, const AreneMikanEngine::Vector3& size);
 
     // 直方体とレイの交差判定
-    bool IntersectRayAABB(const Vector3 &rayOrigin, const Vector3 &rayDir, const AABB &aabb, float &outT);
+    bool IntersectRayAABB(const AreneMikanEngine::Vector3 &rayOrigin, const AreneMikanEngine::Vector3 &rayDir, const AreneMikanEngine::AABB &aabb, float &outT);
 
 private:
     // カメラ
-    std::unique_ptr<Camera> camera_;
-    DebugCamera debugCamera_;
+    std::unique_ptr<AreneMikanEngine::Camera> camera_;
+    AreneMikanEngine::DebugCamera debugCamera_;
     bool useDebugCamera_ = false;
-    Vector3 gameCameraRotate_{ 0.0f, 0.0f, 0.0f };
-    Vector3 gameCameraTranslate_{ 0.0f, 1.5f, -1.5f };
+    AreneMikanEngine::Vector3 gameCameraRotate_{ 0.0f, 0.0f, 0.0f };
+    AreneMikanEngine::Vector3 gameCameraTranslate_{ 0.0f, 1.5f, -1.5f };
 
     // 3Dオブジェクト（タイトルシーンと同様の背景・遮蔽オブジェクト・左右看板）
-    std::unique_ptr<Object3d> floorObject_;
-    std::unique_ptr<Object3d> backWallObject_;
-    std::unique_ptr<Object3d> playerCoverObject_;
-    std::unique_ptr<Object3d> titleBoardObject_;
-    std::unique_ptr<Object3d> retryBoardObject_;
+    std::unique_ptr<AreneMikanEngine::Object3d> floorObject_;
+    std::unique_ptr<AreneMikanEngine::Object3d> backWallObject_;
+    std::unique_ptr<AreneMikanEngine::Object3d> playerCoverObject_;
+    std::unique_ptr<AreneMikanEngine::Object3d> titleBoardObject_;
+    std::unique_ptr<AreneMikanEngine::Object3d> retryBoardObject_;
 
     // 入場フェードイン用（暗転状態から目を開ける）
     float introFadeTimer_ = 0.0f;
     static constexpr float kIntroFadeDuration = 0.6f;
 
     // UIスプライト
-    std::unique_ptr<Sprite> clearTextSprite_;
-    std::unique_ptr<Sprite> timeTextSprite_;
-    std::unique_ptr<Sprite> scoreTextSprite_;
-    std::unique_ptr<Sprite> crosshairSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> clearTextSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> timeTextSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> scoreTextSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> crosshairSprite_;
 
     // タイム用数字スプライト（4桁 + ドット）
-    std::vector<std::unique_ptr<Sprite>> timeDigits_;
-    std::unique_ptr<Sprite> timeDot_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> timeDigits_;
+    std::unique_ptr<AreneMikanEngine::Sprite> timeDot_;
 
     // スコア用数字スプライト（4桁）
-    std::vector<std::unique_ptr<Sprite>> scoreDigits_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> scoreDigits_;
 
     // 設定
     int currentBlendMode_ = 1;  // NormalBlend
     bool isShowSprite_ = true;
 
     // UIレイアウト調整用パラメータ
-    Vector2 clearTextPos_ = { 640.0f, 86.0f };
-    Vector2 clearTextScale_ = { 420.0f, 105.0f };
+    AreneMikanEngine::Vector2 clearTextPos_ = { 640.0f, 86.0f };
+    AreneMikanEngine::Vector2 clearTextScale_ = { 420.0f, 105.0f };
 
-    Vector2 timeTextPos_ = { 420.0f, 220.0f };
-    Vector2 timeTextScale_ = { 220.0f, 55.0f };
-    Vector2 timeDigitsPos_ = { 672.0f, 215.0f };
-    Vector2 timeDigitScale_ = { 40.0f, 40.0f };
+    AreneMikanEngine::Vector2 timeTextPos_ = { 420.0f, 220.0f };
+    AreneMikanEngine::Vector2 timeTextScale_ = { 220.0f, 55.0f };
+    AreneMikanEngine::Vector2 timeDigitsPos_ = { 672.0f, 215.0f };
+    AreneMikanEngine::Vector2 timeDigitScale_ = { 40.0f, 40.0f };
     float timeDigitSpacing_ = 36.0f;
     float timeDotGap_ = 12.0f;
-    Vector2 timeDotOffset_ = { 5.0f, 21.0f };
-    Vector2 timeDotScale_ = { 6.0f, 6.0f };
+    AreneMikanEngine::Vector2 timeDotOffset_ = { 5.0f, 21.0f };
+    AreneMikanEngine::Vector2 timeDotScale_ = { 6.0f, 6.0f };
 
-    Vector2 scoreTextPos_ = { 417.0f, 340.0f };
-    Vector2 scoreTextScale_ = { 220.0f, 55.0f };
-    Vector2 scoreDigitsPos_ = { 672.0f, 335.0f };
-    Vector2 scoreDigitScale_ = { 40.0f, 40.0f };
+    AreneMikanEngine::Vector2 scoreTextPos_ = { 417.0f, 340.0f };
+    AreneMikanEngine::Vector2 scoreTextScale_ = { 220.0f, 55.0f };
+    AreneMikanEngine::Vector2 scoreDigitsPos_ = { 672.0f, 335.0f };
+    AreneMikanEngine::Vector2 scoreDigitScale_ = { 40.0f, 40.0f };
     float scoreDigitSpacing_ = 36.0f;
 
     // 看板配置調整用パラメータ
-    Vector3 titleBoardPos_ = { -6.0f, 0.0f, 12.0f };
-    Vector3 titleBoardRot_ = { 0.0f, -0.58f, 0.0f };
-    Vector3 titleBoardScale_ = { 1.0f, 1.0f, 1.0f };
-    Vector3 retryBoardPos_ = { 6.0f, 0.0f, 12.0f };
-    Vector3 retryBoardRot_ = { 0.0f, 0.58f, 0.0f };
-    Vector3 retryBoardScale_ = { 1.0f, 1.0f, 1.0f };
+    AreneMikanEngine::Vector3 titleBoardPos_ = { -6.0f, 0.0f, 12.0f };
+    AreneMikanEngine::Vector3 titleBoardRot_ = { 0.0f, -0.58f, 0.0f };
+    AreneMikanEngine::Vector3 titleBoardScale_ = { 1.0f, 1.0f, 1.0f };
+    AreneMikanEngine::Vector3 retryBoardPos_ = { 6.0f, 0.0f, 12.0f };
+    AreneMikanEngine::Vector3 retryBoardRot_ = { 0.0f, 0.58f, 0.0f };
+    AreneMikanEngine::Vector3 retryBoardScale_ = { 1.0f, 1.0f, 1.0f };
 
     // 照準・看板射撃選択用
     enum class BoardState {
@@ -127,9 +127,9 @@ private:
     float titleBoardCurrentYaw_ = -0.58f;
     float retryBoardCurrentYaw_ = 0.58f;
     static constexpr float kBoardFallSpeed = 4.0f;
-    static constexpr Vector3 kBoardBaseAabbSize = { 3.0f, 1.5f, 0.3f };
-    static constexpr Vector4 kCrosshairColorAim = { 1.0f, 0.0f, 0.0f, 1.0f };
-    static constexpr Vector4 kCrosshairColorNoAim = { 0.0f, 1.0f, 0.0f, 0.4f };
+    static constexpr AreneMikanEngine::Vector3 kBoardBaseAabbSize = { 3.0f, 1.5f, 0.3f };
+    static constexpr AreneMikanEngine::Vector4 kCrosshairColorAim = { 1.0f, 0.0f, 0.0f, 1.0f };
+    static constexpr AreneMikanEngine::Vector4 kCrosshairColorNoAim = { 0.0f, 1.0f, 0.0f, 0.4f };
 
     // 退場フェードアウト用（目を閉じて遷移）
     bool isTransitioningOut_ = false;

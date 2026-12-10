@@ -5,16 +5,18 @@
 #include <d3d12.h>       // ID3D12Resource のため
 #include <wrl/client.h>   // Microsoft::WRL::ComPtr のため
 
+namespace AreneMikanEngine {
+
 // カメラ
 class Camera {
 private: // メンバ変数
-  Transform transform_{};
+  AreneMikanEngine::Transform transform_{};
   // ワールド行列
-  Matrix4x4 worldMatrix_{};
+  AreneMikanEngine::Matrix4x4 worldMatrix_{};
   // ビュー行列
-  Matrix4x4 viewMatrix_{};
+  AreneMikanEngine::Matrix4x4 viewMatrix_{};
   // 透視投影行列
-  Matrix4x4 projectionMatrix_{};
+  AreneMikanEngine::Matrix4x4 projectionMatrix_{};
   // 垂直方向視野角
   float fovY_{};
   // アスペクト比
@@ -24,16 +26,16 @@ private: // メンバ変数
   // ファークリップ距離
   float farClip_{};
   // ビュープロジェクション行列
-  Matrix4x4 viewProjectionMatrix_{};
+  AreneMikanEngine::Matrix4x4 viewProjectionMatrix_{};
   // 定数バッファ
   Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
   // 定数バッファのデータポインタ
-  CameraForGPU *constData_ = nullptr;
+  AreneMikanEngine::CameraForGPU *constData_ = nullptr;
 
   bool isMapped_ = false;
 
 protected: // 派生クラスと共有する行列・定数バッファ更新
-  void UpdateProjectionAndConstantBuffer(const Matrix4x4& worldMatrix, const Matrix4x4& viewMatrix);
+  void UpdateProjectionAndConstantBuffer(const AreneMikanEngine::Matrix4x4& worldMatrix, const AreneMikanEngine::Matrix4x4& viewMatrix);
 
 public: // メンバ関数
   // コンストラクタ
@@ -56,28 +58,28 @@ public: // メンバ関数
       return constBuffer_->GetGPUVirtualAddress();
   }
   // ワールド行列の取得
-  const Matrix4x4 &GetWorldMatrix() const { return worldMatrix_; }
+  const AreneMikanEngine::Matrix4x4 &GetWorldMatrix() const { return worldMatrix_; }
   // ビュー行列の取得
-  const Matrix4x4 &GetViewMatrix() const { return viewMatrix_; }
+  const AreneMikanEngine::Matrix4x4 &GetViewMatrix() const { return viewMatrix_; }
   // 透視投影行列の取得
-  const Matrix4x4 &GetProjectionMatrix() const { return projectionMatrix_; }
+  const AreneMikanEngine::Matrix4x4 &GetProjectionMatrix() const { return projectionMatrix_; }
   // ビュープロジェクション行列の取得
-  const Matrix4x4 &GetViewProjectionMatrix() const {
+  const AreneMikanEngine::Matrix4x4 &GetViewProjectionMatrix() const {
     return viewProjectionMatrix_;
   }
   // ワールド座標をスクリーン座標へ投影（カメラ前面・深度範囲内のとき true）
-  bool TryWorldToScreen(const Vector3& worldPos, float clientWidth, float clientHeight, Vector2& outScreenPos) const;
+  bool TryWorldToScreen(const AreneMikanEngine::Vector3& worldPos, float clientWidth, float clientHeight, AreneMikanEngine::Vector2& outScreenPos) const;
   // 回転の取得
-  const Vector3 &GetRotate() const { return transform_.rotate; }
+  const AreneMikanEngine::Vector3 &GetRotate() const { return transform_.rotate; }
   // 座標の取得
-  const Vector3 &GetTranslate() const { return transform_.translate; }
+  const AreneMikanEngine::Vector3 &GetTranslate() const { return transform_.translate; }
 
   // setter
 
   // 回転の設定
-  void SetRotate(const Vector3 &rotate) { transform_.rotate = rotate; }
+  void SetRotate(const AreneMikanEngine::Vector3 &rotate) { transform_.rotate = rotate; }
   // 座標の設定
-  void SetTranslate(const Vector3 &translate) {
+  void SetTranslate(const AreneMikanEngine::Vector3 &translate) {
     transform_.translate = translate;
   }
   // 垂直方向視野角の設定
@@ -89,3 +91,5 @@ public: // メンバ関数
   // ファークリップ距離の設定
   void SetFarClip(float farClip) { farClip_ = farClip; }
 };
+
+} // namespace AreneMikanEngine

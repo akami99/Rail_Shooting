@@ -17,7 +17,7 @@
 #include "Game/ShootingPlayerController.h"
 #include "TutorialController.h"
 
-class TitleScene : public BaseScene {
+class TitleScene : public AreneMikanEngine::BaseScene {
 public:
   void Initialize() override;
   void Update() override;
@@ -43,7 +43,7 @@ private:
   void UpdateTutorialTargetHpGauges();
   void DrawTutorialTargetHpGauges();
   // チュートリアル中の環境（看板・床・壁・カバー）への着弾エフェクト
-  void EmitTutorialEnvironmentHit(const Vector3& rayOrigin, const Vector3& rayDir);
+  void EmitTutorialEnvironmentHit(const AreneMikanEngine::Vector3& rayOrigin, const AreneMikanEngine::Vector3& rayDir);
   // チュートリアル中のポストエフェクト＆カメラシェイク更新
   void UpdateTutorialEffects();
   // スポットライト更新（スタート看板が起きている間のみ点灯）
@@ -70,15 +70,15 @@ private:
 #endif
 
   // 直方体とレイの交差判定
-  bool IntersectRayAABB(const Vector3& rayOrigin, const Vector3& rayDir, const AABB& aabb, float& outT);
+  bool IntersectRayAABB(const AreneMikanEngine::Vector3& rayOrigin, const AreneMikanEngine::Vector3& rayDir, const AreneMikanEngine::AABB& aabb, float& outT);
 
   bool IsTargetHiddenByCover(int targetIdx);
 
   // 中心座標とサイズから AABB を生成するヘルパー
-  AABB MakeAABB(const Vector3 &center, const Vector3 &size);
+  AreneMikanEngine::AABB MakeAABB(const AreneMikanEngine::Vector3 &center, const AreneMikanEngine::Vector3 &size);
 
   // 退場演出用の進行度算出描画ヘルパー
-  void DrawObjectWithTransition(Object3d *obj, float startTime, float duration);
+  void DrawObjectWithTransition(AreneMikanEngine::Object3d *obj, float startTime, float duration);
 
 private:
   // --- シーンの進行フェーズ (State Pattern) ---
@@ -105,26 +105,26 @@ private:
   static constexpr float kTransitionOutDuration = 2.5f; // 退場演出全体の長さ(s)
 
   // カメラ(必ずスマートポインタにすること)
-  std::unique_ptr<Camera> camera_;
+  std::unique_ptr<AreneMikanEngine::Camera> camera_;
   struct CameraSettings {
-    Vector3 translate;
-    Vector3 rotate;
+    AreneMikanEngine::Vector3 translate;
+    AreneMikanEngine::Vector3 rotate;
     float fovY;
   };
   CameraSettings cameraSettings_{{0.0f, 1.5f, -1.5f}, {0.0f, 0.0f, 0.0f}, 45.0f};
 
   struct DirectionalLightSettings {
-    Vector4 color = {1.0f, 1.0f, 1.0f, 1.0f};
-    Vector3 direction = {0.0f, -1.0f, 0.3f};
+    AreneMikanEngine::Vector4 color = {1.0f, 1.0f, 1.0f, 1.0f};
+    AreneMikanEngine::Vector3 direction = {0.0f, -1.0f, 0.3f};
     float intensity = 1.0f;
   };
   DirectionalLightSettings directionalLightSettings_;
-  DirectionalLight savedDirectionalLight_{};
+  AreneMikanEngine::DirectionalLight savedDirectionalLight_{};
 
   struct SpotLightSettings {
-    Vector4 color = {1.0f, 1.0f, 0.0f, 1.0f};
-    Vector3 position = {0.0f, 0.1f, 20.5f};
-    Vector3 direction = {0.0f, 0.6f, 0.8f};
+    AreneMikanEngine::Vector4 color = {1.0f, 1.0f, 0.0f, 1.0f};
+    AreneMikanEngine::Vector3 position = {0.0f, 0.1f, 20.5f};
+    AreneMikanEngine::Vector3 direction = {0.0f, 0.6f, 0.8f};
     float intensity = 4.0f;
     float distance = 10.0f;
     float decay = 10.0f;
@@ -132,10 +132,10 @@ private:
     float falloffStartDeg = 30.0f;
   };
   SpotLightSettings spotLightSettings_;
-  PointLight savedPointLight_{};
-  SpotLight savedSpotLight_{};
+  AreneMikanEngine::PointLight savedPointLight_{};
+  AreneMikanEngine::SpotLight savedSpotLight_{};
 
-  DebugCamera debugCamera_;
+  AreneMikanEngine::DebugCamera debugCamera_;
   bool useDebugCamera_ = false;
 
   // --- スタート看板の状態 ---
@@ -147,60 +147,60 @@ private:
 
   // ゲームオブジェクト(必ずスマートポインタにすること)
   // 3Dオブジェクト
-  std::unique_ptr<Object3d> floorObject_;
-  std::unique_ptr<Object3d> backWallObject_;
-  std::unique_ptr<Object3d> backdropWallObject_; // 背景遮蔽用壁（ディゾルブ時のクリア色露出防止）
-  std::unique_ptr<Object3d> playerCoverObject_;
-  std::unique_ptr<Object3d> startBoardObject_;
-  std::unique_ptr<Object3d> tutorialBoardObject_;
+  std::unique_ptr<AreneMikanEngine::Object3d> floorObject_;
+  std::unique_ptr<AreneMikanEngine::Object3d> backWallObject_;
+  std::unique_ptr<AreneMikanEngine::Object3d> backdropWallObject_; // 背景遮蔽用壁（ディゾルブ時のクリア色露出防止）
+  std::unique_ptr<AreneMikanEngine::Object3d> playerCoverObject_;
+  std::unique_ptr<AreneMikanEngine::Object3d> startBoardObject_;
+  std::unique_ptr<AreneMikanEngine::Object3d> tutorialBoardObject_;
   // スプライト
-  std::unique_ptr<Sprite> titleTextSprite_;
-  std::unique_ptr<Sprite> controlSprite_;
-  std::unique_ptr<Sprite> crosshairSprite_;
+  std::unique_ptr<AreneMikanEngine::Sprite> titleTextSprite_;
+  std::unique_ptr<AreneMikanEngine::Sprite> controlSprite_;
+  std::unique_ptr<AreneMikanEngine::Sprite> crosshairSprite_;
 
   // オブジェクト設定
   struct FloorObjectSettings {
-      Vector3 position_;
-      Vector3 scale_;
-      Vector2 uvScale_;
+      AreneMikanEngine::Vector3 position_;
+      AreneMikanEngine::Vector3 scale_;
+      AreneMikanEngine::Vector2 uvScale_;
   };
   FloorObjectSettings floorObjectSettings_ = {
       {0.0f, 0.0f, -15.0f}, {4.0f, 1.0f, 3.0f}, { 10.0f, 10.0f } };
 
   struct BackWallObjectSettings {
-      Vector3 position_;
-      Vector3 scale_;
-      Vector2 uvScale_;
+      AreneMikanEngine::Vector3 position_;
+      AreneMikanEngine::Vector3 scale_;
+      AreneMikanEngine::Vector2 uvScale_;
   };
   BackWallObjectSettings backWallObjectSettings_ = {
       {0.0f, 9.0f, 30.0f}, {4.0f, 3.0f, 1.0f}, { 10.0f, 4.0f } };
 
   struct BackdropWallSettings {
-      Vector3 position_ = { 0.0f, 9.0f, 33.0f }; // 通常壁(30.0f)の背後に配置
-      Vector3 scale_ = { 30.0f, 25.0f, 1.0f };    // 画面全体を覆う拡大スケール
-      Vector4 color_ = { 0.0f, 0.0f, 0.0f, 1.0f }; // デフォルト黒（白への切り替えも可）
+      AreneMikanEngine::Vector3 position_ = { 0.0f, 9.0f, 33.0f }; // 通常壁(30.0f)の背後に配置
+      AreneMikanEngine::Vector3 scale_ = { 30.0f, 25.0f, 1.0f };    // 画面全体を覆う拡大スケール
+      AreneMikanEngine::Vector4 color_ = { 0.0f, 0.0f, 0.0f, 1.0f }; // デフォルト黒（白への切り替えも可）
   };
   BackdropWallSettings backdropWallSettings_;
 
   struct PlayerCoverObjectSettings {
-      Vector3 position_;
-      Vector2 uvScale_;
+      AreneMikanEngine::Vector3 position_;
+      AreneMikanEngine::Vector2 uvScale_;
   };
   PlayerCoverObjectSettings playerCoverObjectSettings_ = {
       {0.0f, 0.5f, 0.5f}, {1.0f, 8.0f}};
 
   struct TargetCoverInfo {
-      std::unique_ptr<Object3d> object_;
-      Vector3 position_ = { 0.0f, 0.0f, 0.0f };
-      Vector3 rotation_ = { 0.0f, 0.0f, 0.0f };
-      Vector3 aabbSize_ = { 1.8f, 1.0f, 0.5f };
-      Vector2 uvScale_ = { 1.0f, 8.0f };
+      std::unique_ptr<AreneMikanEngine::Object3d> object_;
+      AreneMikanEngine::Vector3 position_ = { 0.0f, 0.0f, 0.0f };
+      AreneMikanEngine::Vector3 rotation_ = { 0.0f, 0.0f, 0.0f };
+      AreneMikanEngine::Vector3 aabbSize_ = { 1.8f, 1.0f, 0.5f };
+      AreneMikanEngine::Vector2 uvScale_ = { 1.0f, 8.0f };
   };
   std::vector<TargetCoverInfo> targetCovers_;
 
   // 4つのカバー設定(左から順に: 縦 → 横 → 縦(左半分隠し) → 横)
   struct CoverConfig {
-      Vector3 pos;
+      AreneMikanEngine::Vector3 pos;
       bool isVertical;
   };
   CoverConfig coverConfigs_[4] = {
@@ -209,13 +209,13 @@ private:
       { { 4.5f, 0.9f, 24.5f}, true  }, // 3. 右内（縦長・敵の半分を隠すように配置）
       { { 7.5f, 0.3f, 24.5f}, false }  // 4. 右外（横長・動き始め）
   };
-  static constexpr Vector3 kCoverVerticalSize = { 1.0f, 1.8f, 0.5f }; // 縦長カバーのサイズ
-  static constexpr Vector3 kCoverVerticalRotate = { 0.0f, 0.0f, std::numbers::pi_v<float> *0.5f }; // 縦長カバーの回転角度
+  static constexpr AreneMikanEngine::Vector3 kCoverVerticalSize = { 1.0f, 1.8f, 0.5f }; // 縦長カバーのサイズ
+  static constexpr AreneMikanEngine::Vector3 kCoverVerticalRotate = { 0.0f, 0.0f, std::numbers::pi_v<float> *0.5f }; // 縦長カバーの回転角度
 
   struct StartBoardObjectInfo {
-    Vector3 position_;
-    Vector3 rotation_;
-    Vector3 aabbSize_;
+    AreneMikanEngine::Vector3 position_;
+    AreneMikanEngine::Vector3 rotation_;
+    AreneMikanEngine::Vector3 aabbSize_;
     StartBoardState state_ = StartBoardState::Standing;
     float fallAngle_ = 0.0f; // 倒れた角度
   };
@@ -223,10 +223,10 @@ private:
       {0.0f, 0.0f, 22.0f}, {0.0f, 0.0f, 0.0f}, {3.0f, 1.5f, 0.3f}};
 
   struct TutorialBoardObjectInfo {
-    Vector3 position_ = {-0.85f, 1.00f, 0.7f};
-    Vector3 rotation_ = {0.0f, -0.5f, 0.0f};
-    Vector3 scale_ = {0.16f, 0.16f, 0.05f};
-    Vector3 baseAabbSize_ = {3.0f, 1.5f, 0.3f};
+    AreneMikanEngine::Vector3 position_ = {-0.85f, 1.00f, 0.7f};
+    AreneMikanEngine::Vector3 rotation_ = {0.0f, -0.5f, 0.0f};
+    AreneMikanEngine::Vector3 scale_ = {0.16f, 0.16f, 0.05f};
+    AreneMikanEngine::Vector3 baseAabbSize_ = {3.0f, 1.5f, 0.3f};
     StartBoardState state_ = StartBoardState::Standing;
     float fallAngle_ = 0.0f;
   };
@@ -248,10 +248,10 @@ private:
   class RisingTargetState;
 
   struct TargetBoardInfo {
-    std::unique_ptr<Object3d> object_;
-    Vector3 basePosition_ = {0.0f, 0.0f, 0.0f};
-    Vector3 rotation_ = {0.0f, 0.0f, 0.0f};
-    Vector3 aabbSize_ = {1.0f, 1.5f, 0.3f};
+    std::unique_ptr<AreneMikanEngine::Object3d> object_;
+    AreneMikanEngine::Vector3 basePosition_ = {0.0f, 0.0f, 0.0f};
+    AreneMikanEngine::Vector3 rotation_ = {0.0f, 0.0f, 0.0f};
+    AreneMikanEngine::Vector3 aabbSize_ = {1.0f, 1.5f, 0.3f};
     std::unique_ptr<ITargetState> state_;
     float fallAngle_ = 0.0f; // 倒れた角度
     float downTimer_ = 0.0f; // 倒れてからの経過時間(カウント用)
@@ -264,8 +264,8 @@ private:
     bool preventAutoRise_ = false;
     bool isElite_ = false;
     bool isInvincible_ = false;
-    Vector4 color_ = {1.0f, 1.0f, 1.0f, 1.0f};
-    HpGaugeWidget hpGauge_;
+    AreneMikanEngine::Vector4 color_ = {1.0f, 1.0f, 1.0f, 1.0f};
+    AreneMikanEngine::HpGaugeWidget hpGauge_;
 
     void ChangeState(std::unique_ptr<ITargetState> nextState) {
       state_ = std::move(nextState);
@@ -278,7 +278,7 @@ private:
 
   // 4体の初期配置(左外、左内、右内、右外)
   struct SpawnConfig {
-      Vector3 pos;
+      AreneMikanEngine::Vector3 pos;
       bool isMoving;
       float speed;
   };
@@ -291,22 +291,22 @@ private:
 
   // スプライト設定
   struct TitleTextSpriteSettings {
-    Vector2 translate_;
-    Vector2 scale_;
+    AreneMikanEngine::Vector2 translate_;
+    AreneMikanEngine::Vector2 scale_;
   };
   TitleTextSpriteSettings titleTextSpriteSettings_ = {
       {640.0f, 180.0f}, {320.0f, 256.0f} };
 
   struct ControlSpriteSettings {
-    Vector2 translate_;
-    Vector2 scale_;
+    AreneMikanEngine::Vector2 translate_;
+    AreneMikanEngine::Vector2 scale_;
   };
   ControlSpriteSettings controlSpriteSettings_ = {
       {1120.0f, 620.0f}, {256.0f, 128.0f} };
 
   struct CrosshairSpriteSettings {
-    Vector4 colorAim_;   // 攻撃可能時の色
-    Vector4 colorNoAim_; // 攻撃不可能時の色
+    AreneMikanEngine::Vector4 colorAim_;   // 攻撃可能時の色
+    AreneMikanEngine::Vector4 colorNoAim_; // 攻撃不可能時の色
   };
   CrosshairSpriteSettings crosshairSpriteSettings_ = {
       {1.0f, 0.0f, 0.0f, 1.0f},  // 攻撃可能時は赤
@@ -327,7 +327,7 @@ private:
 
   // --- 敵の射撃管理 ---
   std::vector<std::unique_ptr<EnemyProjectile>> projectiles_;
-  static constexpr Vector3 kShootOffset = {-0.3f, 1.0f, -0.5f}; // 射撃位置のオフセット
+  static constexpr AreneMikanEngine::Vector3 kShootOffset = {-0.3f, 1.0f, -0.5f}; // 射撃位置のオフセット
   float shootTimer_ = 0.0f;
   static constexpr float kShootInterval = 3.0f; // 発射間隔（3秒）
   int nextShootTargetIndex_ = 0;       //次に撃つ的（0: 左, 1: 右）
@@ -345,8 +345,8 @@ private:
   // --- デモ遷移管理 ---
   float idleTimer_ = 0.0f;
   bool isStartingDemo_ = false;
-  Vector2 demoCursorPos_ = { 640.0f, 360.0f };
-  Vector2 lastRecordedMousePos_ = { 0.0f, 0.0f };
+  AreneMikanEngine::Vector2 demoCursorPos_ = { 640.0f, 360.0f };
+  AreneMikanEngine::Vector2 lastRecordedMousePos_ = { 0.0f, 0.0f };
   static constexpr float kDemoIdleTimeout = 10.0f; // 10秒無入力でデモへ
 
   // --- チュートリアル管理 ---
@@ -354,11 +354,11 @@ private:
   std::unique_ptr<ShootingHUD> tutorialHud_;
   std::unique_ptr<ShootingPlayerController> tutorialPlayerController_;
   std::unique_ptr<ShootingEffectManager> tutorialEffectManager_;
-  std::unique_ptr<Sprite> tutorialStepControlSprite_;
-  std::unique_ptr<Sprite> tutorialTextSprite_;
+  std::unique_ptr<AreneMikanEngine::Sprite> tutorialStepControlSprite_;
+  std::unique_ptr<AreneMikanEngine::Sprite> tutorialTextSprite_;
   struct TutorialTextSpriteSettings {
-    Vector2 translate_ = {250.0f, 200.0f};
-    Vector2 scale_ = {400.0f, 200.0f};
+    AreneMikanEngine::Vector2 translate_ = {250.0f, 200.0f};
+    AreneMikanEngine::Vector2 scale_ = {400.0f, 200.0f};
   };
   TutorialTextSpriteSettings tutorialTextSpriteSettings_;
   bool isTutorialUiActive_ = false;
@@ -376,14 +376,14 @@ private:
   float tutorialCameraShakeTimer_ = 0.0f;
   float tutorialCameraShakeDuration_ = 0.0f;
   float tutorialCameraShakeIntensity_ = 0.0f;
-  Vector3 currentRayOrigin_{};
-  Vector3 currentRayDir_{0.0f, 0.0f, 1.0f};
-  Vector2 currentMousePos_{640.0f, 360.0f};
+  AreneMikanEngine::Vector3 currentRayOrigin_{};
+  AreneMikanEngine::Vector3 currentRayDir_{0.0f, 0.0f, 1.0f};
+  AreneMikanEngine::Vector2 currentMousePos_{640.0f, 360.0f};
   static constexpr float kTutorialFadeDuration = 0.5f;
 
   // --- 退場演出用 ---
-  const Vector3 kTransitionEdgeColor = { 0.0f, 1.0f, 0.8f };  // ディゾルブ境界の発光色
-  const Vector4 kWireframeColor = { 0.0f, 0.9f, 1.0f, 1.0f }; // ワイヤーフレームの線色
+  const AreneMikanEngine::Vector3 kTransitionEdgeColor = { 0.0f, 1.0f, 0.8f };  // ディゾルブ境界の発光色
+  const AreneMikanEngine::Vector4 kWireframeColor = { 0.0f, 0.9f, 1.0f, 1.0f }; // ワイヤーフレームの線色
   
   struct TransitionSettings {
       float startTime;
@@ -412,7 +412,7 @@ private:
   bool testDissolve_ = true;
   float testThreshold_ = 0.0f;
   float testEdgeRange_ = 0.05f;
-  Vector3 testEdgeColor_ = { 0.0f, 1.0f, 0.8f };
+  AreneMikanEngine::Vector3 testEdgeColor_ = { 0.0f, 1.0f, 0.8f };
 #endif
 
   /// パス定数

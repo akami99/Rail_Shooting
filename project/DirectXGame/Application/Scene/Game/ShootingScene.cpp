@@ -17,6 +17,7 @@
 #include <cmath>
 #include <numbers>
 
+using namespace AreneMikanEngine;
 using namespace MathUtils;
 using namespace BlendMode;
 

@@ -1,6 +1,8 @@
 #include "ParticleEmitter.h"
 #include "ParticleManager.h"
 
+namespace AreneMikanEngine {
+
 // コピーコンストラクタ: shape の clone() を呼んで複製（ディープコピー）
 ParticleEmitter::ParticleEmitter(const ParticleEmitter& other) {
 	*this = other;
@@ -59,3 +61,5 @@ void ParticleEmitter::Emit(const std::string& groupName) {
 		count_                // 設定された個数
 	);
 }
+
+} // namespace AreneMikanEngine

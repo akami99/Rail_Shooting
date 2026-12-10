@@ -13,7 +13,7 @@
 #include "BlendMode.h"
 #include "LevelLoader.h"
 
-class DemoScene : public BaseScene {
+class DemoScene : public AreneMikanEngine::BaseScene {
 public:
     void Initialize() override;
     void Update() override;
@@ -24,17 +24,17 @@ private:
     // 定数
     static inline const float kMoveSpeed = 0.1f;
     static inline const float kRotateSpeed = 0.02f;
-    static inline const Vector3 kDefaultCameraRotate = { 0.3f, 0.0f, 0.0f };
-    static inline const Vector3 kDefaultCameraTranslate = { 0.0f, 4.0f, -10.0f };
+    static inline const AreneMikanEngine::Vector3 kDefaultCameraRotate = { 0.3f, 0.0f, 0.0f };
+    static inline const AreneMikanEngine::Vector3 kDefaultCameraTranslate = { 0.0f, 4.0f, -10.0f };
 
     // ゲームカメラの更新
     void UpdateGameCamera();
 
     // レベルデータからオブジェクトを再帰的に生成
-    void CreateObjects(const std::vector<LevelData::ObjectData>& data);
+    void CreateObjects(const std::vector<AreneMikanEngine::LevelData::ObjectData>& data);
 
     // プレイヤースポーンポイントの読み込み用ダミー関数
-    void CreatePlayerSpawns(const std::vector<LevelData::PlayerSpawnData>& data);
+    void CreatePlayerSpawns(const std::vector<AreneMikanEngine::LevelData::PlayerSpawnData>& data);
 
 #ifdef USE_IMGUI
     // ImGui操作の更新
@@ -53,20 +53,20 @@ private:
 
 private:
     // カメラ
-    std::unique_ptr<Camera> camera_;
+    std::unique_ptr<AreneMikanEngine::Camera> camera_;
 
-    DebugCamera debugCamera_;
+    AreneMikanEngine::DebugCamera debugCamera_;
     bool useDebugCamera_ = false;
-    Vector3 gameCameraRotate_{};
-    Vector3 gameCameraTranslate_{};
+    AreneMikanEngine::Vector3 gameCameraRotate_{};
+    AreneMikanEngine::Vector3 gameCameraTranslate_{};
 
     // ゲームオブジェクト
-	std::unique_ptr<Skybox> skybox_;
-    std::vector < std::unique_ptr<Object3d>> object3ds_;
-    std::vector<std::unique_ptr<Sprite>> sprites_;
+	std::unique_ptr<AreneMikanEngine::Skybox> skybox_;
+    std::vector < std::unique_ptr<AreneMikanEngine::Object3d>> object3ds_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> sprites_;
 
     // レベルデータ
-    std::unique_ptr<LevelData> levelData_;
+    std::unique_ptr<AreneMikanEngine::LevelData> levelData_;
 
     // 設定
 	bool isShowParticle_ = true;    // パーティクルの表示フラグ
@@ -79,9 +79,9 @@ private:
 
 	// ブレンドモード
     // 描画に使用するブレンドモードのインデックス（ImGuiで操作する用）
-	int currentBlendMode_ = BlendMode::BlendState::kBlendModeNormal;
+	int currentBlendMode_ = AreneMikanEngine::BlendMode::BlendState::kBlendModeNormal;
 	// パーティクルのブレンドモードのインデックス（ImGuiで操作する用）
-    int particleBlendMode_ = BlendMode::BlendState::kBlendModeAdd;
+    int particleBlendMode_ = AreneMikanEngine::BlendMode::BlendState::kBlendModeAdd;
 
     // パス定数
     // 3Dモデルのファイルパス

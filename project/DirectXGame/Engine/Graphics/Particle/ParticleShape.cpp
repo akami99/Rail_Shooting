@@ -1,6 +1,8 @@
 #include "ParticleShape.h"
 #include "Model/Model.h"
 
+namespace AreneMikanEngine {
+
 // ============================================================
 // BillboardShape の実装
 // ============================================================
@@ -268,3 +270,5 @@ void PlaneShape::LoadFromJson(const nlohmann::json& root) {
     s.color = ShapeVec4FromJson(jp.value("color", nlohmann::json::array()), s.color);
     SetSettings(s);
 }
+
+} // namespace AreneMikanEngine

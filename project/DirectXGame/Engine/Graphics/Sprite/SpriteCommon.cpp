@@ -8,6 +8,9 @@
 #include "externals/DirectXTex/d3dx12.h"
 
 using namespace Microsoft::WRL;
+
+namespace AreneMikanEngine {
+
 using namespace BlendMode;
 
 HRESULT hr;
@@ -64,3 +67,5 @@ void SpriteCommon::SetCommonDrawSettings(BlendState currentBlendMode) {
   DX12Context::GetInstance()->GetCommandList()->IASetPrimitiveTopology(
       D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 }
+
+} // namespace AreneMikanEngine

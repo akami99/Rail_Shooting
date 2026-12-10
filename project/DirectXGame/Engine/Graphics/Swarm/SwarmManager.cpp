@@ -14,6 +14,8 @@
 
 using namespace Microsoft::WRL;
 
+namespace AreneMikanEngine {
+
 // =========================================================================
 // ボス形態フェーズ State Pattern 実装
 // =========================================================================
@@ -2131,3 +2133,5 @@ bool SwarmManager::GetCrashCenter(Vector3& outCenter) const {
     outCenter.y = bossGroundY_;
     return false;
 }
+
+} // namespace AreneMikanEngine

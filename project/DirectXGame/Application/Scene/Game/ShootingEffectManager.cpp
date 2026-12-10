@@ -3,6 +3,8 @@
 #include "Particle/ParticleManager.h"
 #include <vector>
 
+using namespace AreneMikanEngine;
+
 void ShootingEffectManager::Initialize() {
   InitializeSceneEffects();
   ClearAll();

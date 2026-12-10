@@ -9,6 +9,8 @@
 #pragma comment(lib, "mfreadwrite.lib")
 #pragma comment(lib, "mfuuid.lib")
 
+namespace AreneMikanEngine {
+
 std::unique_ptr<AudioManager> AudioManager::instance_ = nullptr;
 
 // シングルトンインスタンスの取得実装
@@ -216,3 +218,5 @@ void AudioManager::CleanupFinishedVoices() {
   playingVoices.remove_if(
       [](const PlayingVoice &voice) { return voice.isFinished.load(); });
 }
+
+} // namespace AreneMikanEngine

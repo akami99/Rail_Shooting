@@ -9,6 +9,8 @@
 #pragma warning(pop)
 #include <cstdint>
 
+namespace AreneMikanEngine {
+
 class RenderTexture {
 public:
     template <class T> using ComPtr = Microsoft::WRL::ComPtr<T>;
@@ -46,3 +48,5 @@ private:
     // クリアカラー
     const float clearColor_[4] = { 1.0f, 0.0f, 0.0f, 1.0f };//0.1f, 0.25f, 0.5f, 1.0f
 };
+
+} // namespace AreneMikanEngine

@@ -4,6 +4,8 @@
 #include <ostream>
 #include <string>
 
+namespace AreneMikanEngine {
+
 // ログ出力クラス
 class Logger {
 public:
@@ -25,3 +27,5 @@ private:
 	static constexpr const char* kCurrentFile = "current.log";
 	static constexpr int kMaxBackups = 5;
 };
+
+} // namespace AreneMikanEngine

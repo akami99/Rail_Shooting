@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <memory>
 
-class Camera;
+namespace AreneMikanEngine { class Camera; }
 class ShootingHUD;
 class ShootingPlayerController;
 class ShootingWaveManager;
-class Skybox;
+namespace AreneMikanEngine { class Skybox; }
 class StageRailManager;
 
 /// <summary>
@@ -23,8 +23,8 @@ public:
         ShootingPlayerController* playerController;
         ShootingWaveManager* waveManager;
         ShootingHUD* hud;
-        Camera* camera;
-        Skybox* skybox;
+        AreneMikanEngine::Camera* camera;
+        AreneMikanEngine::Skybox* skybox;
         float& cameraBasePitch;
         float& cameraYaw;
         float cameraBaseRoll;
@@ -62,36 +62,36 @@ public:
     bool IsIntroReadyGoActive() const;
 
     // 各フェーズ更新（終了条件到達時に true を返す）
-    bool UpdateIntroConstruct(float& phaseTimer, StageRailManager* railManager, Camera* camera, Skybox* skybox, int mainViewIndex);
+    bool UpdateIntroConstruct(float& phaseTimer, StageRailManager* railManager, AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox, int mainViewIndex);
     bool UpdatePreviewMode(StageRailManager* railManager, ShootingPlayerController* playerController,
-                           ShootingWaveManager* waveManager, Camera* camera, Skybox* skybox,
+                           ShootingWaveManager* waveManager, AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox,
                            float cameraBasePitch, float cameraYaw, int mainViewIndex);
     bool UpdateIntroFastForward(float& phaseTimer, StageRailManager* railManager, ShootingPlayerController* playerController,
-                                ShootingWaveManager* waveManager, Camera* camera, Skybox* skybox, int mainViewIndex);
+                                ShootingWaveManager* waveManager, AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox, int mainViewIndex);
     bool UpdateIntroSwarmShowcase(float& phaseTimer, StageRailManager* railManager, ShootingPlayerController* playerController,
-                                  ShootingWaveManager* waveManager, Camera* camera, Skybox* skybox,
+                                  ShootingWaveManager* waveManager, AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox,
                                   float cameraBasePitch, float cameraYaw, int mainViewIndex);
     bool UpdateIntroRewind(float& phaseTimer, StageRailManager* railManager, ShootingPlayerController* playerController,
-                           ShootingWaveManager* waveManager, Camera* camera, Skybox* skybox,
+                           ShootingWaveManager* waveManager, AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox,
                            float& cameraBasePitch, float& cameraYaw, float cameraBaseRoll,
                            float baseCombatPitch, float baseCombatYaw, int mainViewIndex);
     bool UpdateIntroReadyGo(float& phaseTimer, ShootingHUD* hud, StageRailManager* railManager,
-                            Camera* camera, Skybox* skybox, int mainViewIndex);
+                            AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox, int mainViewIndex);
     bool UpdateReturnToTitleVignette(float& phaseTimer, StageRailManager* railManager,
-                                     Camera* camera, Skybox* skybox, int mainViewIndex);
+                                     AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox, int mainViewIndex);
     bool UpdateClearVignette(float& phaseTimer, StageRailManager* railManager,
-                             Camera* camera, Skybox* skybox, int mainViewIndex);
+                             AreneMikanEngine::Camera* camera, AreneMikanEngine::Skybox* skybox, int mainViewIndex);
     bool UpdateRestartSmoothing(float& phaseTimer);
 
     // ワイヤーフレーム＆ディゾルブ遷移描画
-    void DrawObjectWithIntroTransition(Object3d* obj, float startTime, float duration,
+    void DrawObjectWithIntroTransition(AreneMikanEngine::Object3d* obj, float startTime, float duration,
                                        bool isIntroConstruct, float phaseTimer, int blendMode) const;
-    void DrawObjectWithClearTransition(Object3d* obj, float startTime, float duration,
+    void DrawObjectWithClearTransition(AreneMikanEngine::Object3d* obj, float startTime, float duration,
                                        bool isClearVignette, float phaseTimer, int blendMode) const;
 
     // 取得・設定
-    const Vector3& GetTransitionEdgeColor() const { return kTransitionEdgeColor; }
-    const Vector3& GetIntroSwarmOffset() const { return introSwarmOffset_; }
+    const AreneMikanEngine::Vector3& GetTransitionEdgeColor() const { return kTransitionEdgeColor; }
+    const AreneMikanEngine::Vector3& GetIntroSwarmOffset() const { return introSwarmOffset_; }
     float GetIntroSwarmRadius() const { return introSwarmRadius_; }
     uint32_t GetIntroSwarmCount() const { return introSwarmCount_; }
     void ClearPreviewMode() { isIntroPreviewMode_ = false; }
@@ -126,11 +126,11 @@ private:
     void ChangeIntroState(std::unique_ptr<IIntroState> nextState);
     std::unique_ptr<IIntroState> introState_;
 
-    static inline const Vector3 kTransitionEdgeColor = { 0.0f, 1.0f, 0.8f };
-    static inline const Vector4 kWireframeColor = { 0.0f, 0.9f, 1.0f, 1.0f };
+    static inline const AreneMikanEngine::Vector3 kTransitionEdgeColor = { 0.0f, 1.0f, 0.8f };
+    static inline const AreneMikanEngine::Vector4 kWireframeColor = { 0.0f, 0.9f, 1.0f, 1.0f };
 
     // スタート演出・終点スウォーム調整用パラメータ
-    Vector3 introSwarmOffset_ = { 0.0f, 7.5f, 20.0f };
+    AreneMikanEngine::Vector3 introSwarmOffset_ = { 0.0f, 7.5f, 20.0f };
     float introSwarmRadius_ = 60.0f;
     uint32_t introSwarmCount_ = 100;
     float introCameraStopOffset_ = 0.0f;

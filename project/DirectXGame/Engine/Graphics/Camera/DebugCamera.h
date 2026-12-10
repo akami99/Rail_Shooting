@@ -4,6 +4,8 @@
 #include "Math/Matrix/MatrixGenerators.h"
 #include <memory>
 
+namespace AreneMikanEngine {
+
 /// <summary>
 /// デバッグカメラ
 /// </summary>
@@ -21,20 +23,20 @@ private:
   class OrbitModeState;
 
   void ChangeModeState(std::unique_ptr<IDebugCameraModeState> nextState);
-  static Vector3 ComputeLocalMove(float moveSpeed);
+  static AreneMikanEngine::Vector3 ComputeLocalMove(float moveSpeed);
 
   // X,Y,Z周りのローカル回転角
-  Vector3 rotation_ = {0, 0, 0};
+  AreneMikanEngine::Vector3 rotation_ = {0, 0, 0};
   // ローカル座標
-  Vector3 translation_ = {0, 0, -50};
+  AreneMikanEngine::Vector3 translation_ = {0, 0, -50};
   // 累積回転行列
-  Matrix4x4 matRot_;
+  AreneMikanEngine::Matrix4x4 matRot_;
   // 操作モードステート
   std::unique_ptr<IDebugCameraModeState> modeState_;
   // オービットカメラのオイラー角 (ピボット回転用)
-  Vector3 cameraEulerRotation_;
+  AreneMikanEngine::Vector3 cameraEulerRotation_;
   // オービットカメラが注視するターゲット座標
-  Vector3 target_;
+  AreneMikanEngine::Vector3 target_;
   // オービットカメラのターゲットからの距離
   float orbitDistance_;
 
@@ -56,5 +58,7 @@ public:
   void Update() override;
 
   // 回転の取得（既存呼び出し元との互換用エイリアス）
-  const Vector3 &GetRotation() const { return GetRotate(); }
+  const AreneMikanEngine::Vector3 &GetRotation() const { return GetRotate(); }
 };
+
+} // namespace AreneMikanEngine

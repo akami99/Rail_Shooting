@@ -4,6 +4,8 @@
 #include "Base/DX12Context.h"
 #include "Base/SrvManager.h"
 
+namespace AreneMikanEngine {
+
 using namespace StringUtility;
 using namespace Microsoft::WRL;
 
@@ -206,3 +208,5 @@ const TextureManager::TextureData* TextureManager::FindTextureData(const std::st
 
     return nullptr; // 見つからない
 }
+
+} // namespace AreneMikanEngine

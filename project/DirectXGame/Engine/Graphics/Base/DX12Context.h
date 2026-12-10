@@ -9,6 +9,8 @@
 
 #include "externals/DirectXTex/DirectXTex.h"
 
+namespace AreneMikanEngine {
+
 // DirectX基盤
 class DX12Context {
 public: // namespace省略のためのusing宣言
@@ -301,3 +303,5 @@ private: // ヘルパー関数
 
     friend std::default_delete<DX12Context>;
 };
+
+} // namespace AreneMikanEngine

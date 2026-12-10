@@ -7,6 +7,8 @@
 
 #include "BlendMode/BlendMode.h"
 
+namespace AreneMikanEngine {
+
 // 前方宣言
 class Camera;
 
@@ -32,15 +34,15 @@ private: // メンバ変数
   static std::unique_ptr<Object3dCommon> instance_;
 
   // デフォルトカメラ
-  Camera* defaultCamera_ = nullptr;
+  AreneMikanEngine::Camera* defaultCamera_ = nullptr;
 
   // グラフィックスパイプラインステート (ブレンドモードごとに配列で保持)
   ComPtr<ID3D12PipelineState>
-      psoArray_[BlendMode::BlendState::kCountOfBlendMode];
+      psoArray_[AreneMikanEngine::BlendMode::BlendState::kCountOfBlendMode];
 
   // ワイヤーフレーム用のグラフィックスパイプラインステート
   ComPtr<ID3D12PipelineState>
-      psoWireframeArray_[BlendMode::BlendState::kCountOfBlendMode];
+      psoWireframeArray_[AreneMikanEngine::BlendMode::BlendState::kCountOfBlendMode];
 
   // 環境マップ
   uint32_t environmentMapSrvIndex_ = 0;
@@ -59,16 +61,16 @@ public: // メンバ関数
   void Finalize();
 
   // 共通描画設定(ブレンドモード, ワイヤーフレーム)
-  void SetCommonDrawSettings(BlendMode::BlendState currentBlendMode, bool isWireframe = false);
+  void SetCommonDrawSettings(AreneMikanEngine::BlendMode::BlendState currentBlendMode, bool isWireframe = false);
   // getter
 
   // デフォルトカメラの取得
-  Camera* GetDefaultCamera() const { return defaultCamera_; };
+  AreneMikanEngine::Camera* GetDefaultCamera() const { return defaultCamera_; };
 
   // setter
 
   // デフォルトカメラの設定(最初に設定しておく用)
-  void SetDefaultCamera(Camera *camera) { defaultCamera_ = camera; };
+  void SetDefaultCamera(AreneMikanEngine::Camera *camera) { defaultCamera_ = camera; };
 
   // 環境マップの設定
   void SetEnvironmentMap(uint32_t srvIndex) { environmentMapSrvIndex_ = srvIndex; };
@@ -80,3 +82,5 @@ private: // コンストラクタ周り
 
     friend std::default_delete<Object3dCommon>;
 };
+
+} // namespace AreneMikanEngine

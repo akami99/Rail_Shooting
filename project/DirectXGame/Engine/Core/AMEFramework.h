@@ -4,13 +4,15 @@
 
 #include "ImGuiManager.h"
 
+namespace AreneMikanEngine {
+
 // 前方宣言
 class Win32Window;
 
 // ゲーム全体を管理するフレームワーククラス
-class RAFramework {
+class AMEFramework {
 public:
-    virtual ~RAFramework() = default;
+    virtual ~AMEFramework() = default;
 
     // 実行関数
     void Run();
@@ -36,3 +38,5 @@ private:
     // ImGuiマネージャ
     std::unique_ptr<ImGuiManager> imGuiManager_;
 };
+
+} // namespace AreneMikanEngine

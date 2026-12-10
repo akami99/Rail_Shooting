@@ -19,6 +19,8 @@
 
 #include "externals/DirectXTex/d3dx12.h"
 
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 using namespace MathGenerators;
 using namespace BlendMode;
@@ -923,3 +925,5 @@ bool ParticleManager::LoadEffectFromJson(
 	SetEmitter(groupName, emitter);
 	return true;
 }
+
+} // namespace AreneMikanEngine

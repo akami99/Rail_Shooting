@@ -11,6 +11,8 @@
 
 #include <assert.h>
 
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 using namespace MathGenerators;
 
@@ -224,3 +226,5 @@ void Skybox::CreateTransformResource() {
         transformData_[i]->uvScale = uvScale_;
     }
 }
+
+} // namespace AreneMikanEngine

@@ -5,6 +5,8 @@
 #include <memory>
 #include <string>
 
+namespace AreneMikanEngine {
+
 class Model;
 
 // 形状の種類を識別するための列挙型 (ImGui コンボボックス用)
@@ -26,11 +28,11 @@ public:
     virtual std::unique_ptr<ParticleShape> clone() const = 0;
 
     // マテリアル定数バッファへの設定転送 (純粋仮想)
-    virtual void ApplyMaterial(Material* mat) const = 0;
+    virtual void ApplyMaterial(AreneMikanEngine::Material* mat) const = 0;
 
     // 使用するモデルを返す。nullptr = デフォルトの矩形(Billboard)を使用
     // 設定が変更された場合にのみ内部で再構築する（ダーティフラグ）
-    virtual Model* GetOrBuildModel(const std::string& texPath) = 0;
+    virtual AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) = 0;
 
     // このシェイプがビルボード変換を必要とするか
     virtual bool NeedsBillboard() const { return false; }
@@ -63,8 +65,8 @@ private:
 class BillboardShape : public ParticleShape {
 public:
     std::unique_ptr<ParticleShape> clone() const override;
-    void ApplyMaterial(Material* mat) const override;
-    Model* GetOrBuildModel(const std::string& texPath) override { return nullptr; }
+    void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
+    AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override { return nullptr; }
     bool NeedsBillboard() const override { return true; }
     ParticleShapeType GetType() const override { return ParticleShapeType::Billboard; }
 };
@@ -77,22 +79,22 @@ public:
     RingShape();
     ~RingShape() override;
 
-    const RingSettings& GetSettings() const { return settings_; }
-    void SetSettings(const RingSettings& newSettings) {
+    const AreneMikanEngine::RingSettings& GetSettings() const { return settings_; }
+    void SetSettings(const AreneMikanEngine::RingSettings& newSettings) {
         settings_ = newSettings;
         MarkDirty();
     }
 
     std::unique_ptr<ParticleShape> clone() const override;
-    void ApplyMaterial(Material* mat) const override;
-    Model* GetOrBuildModel(const std::string& texPath) override;
+    void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
+    AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override;
     ParticleShapeType GetType() const override { return ParticleShapeType::Ring; }
     void SaveToJson(nlohmann::json& root) const override;
     void LoadFromJson(const nlohmann::json& root) override;
 
 private:
-    RingSettings settings_;
-    std::unique_ptr<Model> model_;
+    AreneMikanEngine::RingSettings settings_;
+    std::unique_ptr<AreneMikanEngine::Model> model_;
 };
 
 // ============================================================
@@ -103,22 +105,22 @@ public:
     CylinderShape();
     ~CylinderShape() override;
 
-    const CylinderSettings& GetSettings() const { return settings_; }
-    void SetSettings(const CylinderSettings& newSettings) {
+    const AreneMikanEngine::CylinderSettings& GetSettings() const { return settings_; }
+    void SetSettings(const AreneMikanEngine::CylinderSettings& newSettings) {
         settings_ = newSettings;
         MarkDirty();
     }
 
     std::unique_ptr<ParticleShape> clone() const override;
-    void ApplyMaterial(Material* mat) const override;
-    Model* GetOrBuildModel(const std::string& texPath) override;
+    void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
+    AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override;
     ParticleShapeType GetType() const override { return ParticleShapeType::Cylinder; }
     void SaveToJson(nlohmann::json& root) const override;
     void LoadFromJson(const nlohmann::json& root) override;
 
 private:
-    CylinderSettings settings_;
-    std::unique_ptr<Model> model_;
+    AreneMikanEngine::CylinderSettings settings_;
+    std::unique_ptr<AreneMikanEngine::Model> model_;
 };
 
 // ============================================================
@@ -129,20 +131,22 @@ public:
     PlaneShape();
     ~PlaneShape() override;
 
-    const PlaneSettings& GetSettings() const { return settings_; }
-    void SetSettings(const PlaneSettings& newSettings) {
+    const AreneMikanEngine::PlaneSettings& GetSettings() const { return settings_; }
+    void SetSettings(const AreneMikanEngine::PlaneSettings& newSettings) {
         settings_ = newSettings;
         MarkDirty();
     }
 
     std::unique_ptr<ParticleShape> clone() const override;
-    void ApplyMaterial(Material* mat) const override;
-    Model* GetOrBuildModel(const std::string& texPath) override;
+    void ApplyMaterial(AreneMikanEngine::Material* mat) const override;
+    AreneMikanEngine::Model* GetOrBuildModel(const std::string& texPath) override;
     ParticleShapeType GetType() const override { return ParticleShapeType::Plane; }
     void SaveToJson(nlohmann::json& root) const override;
     void LoadFromJson(const nlohmann::json& root) override;
 
 private:
-    PlaneSettings settings_;
-    std::unique_ptr<Model> model_;
+    AreneMikanEngine::PlaneSettings settings_;
+    std::unique_ptr<AreneMikanEngine::Model> model_;
 };
+
+} // namespace AreneMikanEngine

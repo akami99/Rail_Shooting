@@ -5,6 +5,8 @@
 #define WIN32_LEAN_AND_MEAN // 不要なWindows機能を省いてビルドを速くする
 #include <Windows.h>
 
+namespace AreneMikanEngine {
+
 // WindowsAPI
 class Win32Window {
 public: // 静的定数
@@ -63,3 +65,5 @@ private: // メンバ変数
     // ウィンドウクラスの設定
     WNDCLASS wc_{};
 };
+
+} // namespace AreneMikanEngine

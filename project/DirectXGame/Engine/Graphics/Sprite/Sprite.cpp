@@ -10,6 +10,9 @@
 #include <cassert>
 
 using namespace Microsoft::WRL;
+
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 using namespace MathGenerators;
 
@@ -339,3 +342,5 @@ void Sprite::SetDissolveParams(int32_t enable, float threshold, float edgeRange,
     materialData_->dissolveEdgeColor = edgeColor;
   }
 }
+
+} // namespace AreneMikanEngine

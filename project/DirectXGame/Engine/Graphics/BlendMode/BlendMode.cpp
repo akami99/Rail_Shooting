@@ -1,5 +1,6 @@
 #include "BlendMode.h"
 
+namespace AreneMikanEngine {
 namespace BlendMode {
 
 std::array<D3D12_BLEND_DESC, kCountOfBlendMode> CreateBlendStateDescs() {
@@ -98,3 +99,4 @@ std::array<D3D12_BLEND_DESC, kCountOfBlendMode> CreateBlendStateDescs() {
 }
 
 } // namespace BlendMode
+} // namespace AreneMikanEngine

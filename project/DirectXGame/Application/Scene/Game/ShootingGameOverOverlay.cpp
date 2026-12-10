@@ -14,6 +14,8 @@
 #include "imgui.h"
 #endif // USE_IMGUI
 
+using namespace AreneMikanEngine;
+
 bool ShootingGameOverOverlay::LoadLayoutConfig(const std::string& configPath) {
   nlohmann::json root;
   if (!JsonConfig::LoadFromFile(configPath, root)) {

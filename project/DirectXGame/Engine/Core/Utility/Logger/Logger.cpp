@@ -9,6 +9,8 @@
 
 namespace fs = std::filesystem;
 
+namespace AreneMikanEngine {
+
 /// <summary>
 /// 古いログファイルをリネームして整理する
 /// </summary>
@@ -78,3 +80,5 @@ void Logger::Log(std::ostream& os, const std::string& message) {
 	os << message << std::endl;
 	OutputDebugStringA(message.c_str());
 }
+
+} // namespace AreneMikanEngine

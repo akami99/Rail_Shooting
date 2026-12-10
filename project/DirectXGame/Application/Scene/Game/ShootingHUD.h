@@ -26,7 +26,7 @@ public:
     void ResetLifeGauge(int playerHp, int maxPlayerHp);
 
     void UpdateScoreAndGuides(int score, bool isCovering);
-    void UpdateProgressBar(Vector2 basePos, Vector2 baseSize,
+    void UpdateProgressBar(AreneMikanEngine::Vector2 basePos, AreneMikanEngine::Vector2 baseSize,
                            float progress, float maxProgress,
                            const std::vector<float>& sectionProgresses,
                            const std::vector<bool>& sectionCleared,
@@ -67,78 +67,78 @@ public:
 #endif
 
 private:
-    void UpdateTimerInternal(float timeValue, Vector2 basePos, Vector2 bgSize,
-                             Vector2 digitSize, float spacing, Vector2 dotSize, bool showDecimals);
+    void UpdateTimerInternal(float timeValue, AreneMikanEngine::Vector2 basePos, AreneMikanEngine::Vector2 bgSize,
+                             AreneMikanEngine::Vector2 digitSize, float spacing, AreneMikanEngine::Vector2 dotSize, bool showDecimals);
 
 private:
     int lifeSegments_ = 3;
 
     // ライフUI
-    std::unique_ptr<Sprite> lifeBg_;
-    std::vector<std::unique_ptr<Sprite>> lifeUnits_;
-    std::vector<std::unique_ptr<Sprite>> lifeDividers_;
+    std::unique_ptr<AreneMikanEngine::Sprite> lifeBg_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> lifeUnits_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> lifeDividers_;
 
     // プログレスバーUI
-    std::unique_ptr<Sprite> progressBg_;
-    std::unique_ptr<Sprite> progressBar_;
-    std::vector<std::unique_ptr<Sprite>> waveTickSprites_;
-    std::vector<std::unique_ptr<Sprite>> waveIconSprites_;
-    std::unique_ptr<Sprite> bossWaveIconSprite_;
-    std::unique_ptr<Sprite> playerMarkerSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> progressBg_;
+    std::unique_ptr<AreneMikanEngine::Sprite> progressBar_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> waveTickSprites_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> waveIconSprites_;
+    std::unique_ptr<AreneMikanEngine::Sprite> bossWaveIconSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> playerMarkerSprite_;
 
-    Vector2 progressPos_ = { 480.0f, 48.0f };
-    Vector2 progressSize_ = { 300.0f, 16.0f };
+    AreneMikanEngine::Vector2 progressPos_ = { 480.0f, 48.0f };
+    AreneMikanEngine::Vector2 progressSize_ = { 300.0f, 16.0f };
     float bossIconScale_ = 24.0f;
     float bossIconSpacing_ = 6.0f;
-    Vector2 gameOverProgressPos_ = { 440.0f, 620.0f };
-    Vector2 gameOverProgressSize_ = { 400.0f, 18.0f };
+    AreneMikanEngine::Vector2 gameOverProgressPos_ = { 440.0f, 620.0f };
+    AreneMikanEngine::Vector2 gameOverProgressSize_ = { 400.0f, 18.0f };
 
     // スコア・タイマーUI
-    std::unique_ptr<Sprite> scoreBg_;
-    std::vector<std::unique_ptr<Sprite>> scoreUnits_;
-    std::unique_ptr<Sprite> timerBg_;
-    std::vector<std::unique_ptr<Sprite>> timerUnits_;
-    std::unique_ptr<Sprite> timerDot_;
+    std::unique_ptr<AreneMikanEngine::Sprite> scoreBg_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> scoreUnits_;
+    std::unique_ptr<AreneMikanEngine::Sprite> timerBg_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> timerUnits_;
+    std::unique_ptr<AreneMikanEngine::Sprite> timerDot_;
 
-    Vector2 timerPos_ = { 550.0f, 70.0f };
-    Vector2 timerBgSize_ = { 160.0f, 42.0f };
-    Vector2 timerDigitSize_ = { 20.0f, 32.0f };
+    AreneMikanEngine::Vector2 timerPos_ = { 550.0f, 70.0f };
+    AreneMikanEngine::Vector2 timerBgSize_ = { 160.0f, 42.0f };
+    AreneMikanEngine::Vector2 timerDigitSize_ = { 20.0f, 32.0f };
     float timerDigitSpacing_ = 30.0f;
-    Vector2 timerDotSize_ = { 4.0f, 4.0f };
+    AreneMikanEngine::Vector2 timerDotSize_ = { 4.0f, 4.0f };
 
-    Vector2 gameOverTimerPos_ = { 540.0f, 310.0f };
-    Vector2 gameOverTimerBgSize_ = { 200.0f, 100.0f };
-    Vector2 gameOverTimerDigitSize_ = { 52.0f, 76.0f };
+    AreneMikanEngine::Vector2 gameOverTimerPos_ = { 540.0f, 310.0f };
+    AreneMikanEngine::Vector2 gameOverTimerBgSize_ = { 200.0f, 100.0f };
+    AreneMikanEngine::Vector2 gameOverTimerDigitSize_ = { 52.0f, 76.0f };
     float gameOverTimerDigitSpacing_ = 60.0f;
-    Vector2 gameOverTimerDotSize_ = { 6.0f, 6.0f };
+    AreneMikanEngine::Vector2 gameOverTimerDotSize_ = { 6.0f, 6.0f };
 
     // ESC / R / 操作説明スプライト
-    std::unique_ptr<Sprite> escTextSprite_;
-    Vector2 escTextPos_ = { 30.0f, 85.0f };
-    Vector2 escTextScale_ = { 160.0f, 40.0f };
+    std::unique_ptr<AreneMikanEngine::Sprite> escTextSprite_;
+    AreneMikanEngine::Vector2 escTextPos_ = { 30.0f, 85.0f };
+    AreneMikanEngine::Vector2 escTextScale_ = { 160.0f, 40.0f };
 
-    std::unique_ptr<Sprite> rTextSprite_;
-    Vector2 rTextPos_ = { 30.0f, 130.0f };
-    Vector2 rTextScale_ = { 160.0f, 40.0f };
+    std::unique_ptr<AreneMikanEngine::Sprite> rTextSprite_;
+    AreneMikanEngine::Vector2 rTextPos_ = { 30.0f, 130.0f };
+    AreneMikanEngine::Vector2 rTextScale_ = { 160.0f, 40.0f };
 
-    std::unique_ptr<Sprite> controlSprite_;
-    Vector2 controlPos_ = { 1120.0f, 620.0f };
-    Vector2 controlScale_ = { 256.0f, 128.0f };
+    std::unique_ptr<AreneMikanEngine::Sprite> controlSprite_;
+    AreneMikanEngine::Vector2 controlPos_ = { 1120.0f, 620.0f };
+    AreneMikanEngine::Vector2 controlScale_ = { 256.0f, 128.0f };
 
     // Ready / Go 帯リール演出
-    std::unique_ptr<Sprite> readyGoRibbon_;
-    std::unique_ptr<Sprite> readyTextSprite_;
-    std::unique_ptr<Sprite> goTextSprite_;
-    Vector2 readyGoRibbonSize_ = { 1280.0f, 130.0f };
-    Vector2 readyTextScale_ = { 320.0f, 160.0f };
-    Vector2 goTextScale_ = { 320.0f, 160.0f };
+    std::unique_ptr<AreneMikanEngine::Sprite> readyGoRibbon_;
+    std::unique_ptr<AreneMikanEngine::Sprite> readyTextSprite_;
+    std::unique_ptr<AreneMikanEngine::Sprite> goTextSprite_;
+    AreneMikanEngine::Vector2 readyGoRibbonSize_ = { 1280.0f, 130.0f };
+    AreneMikanEngine::Vector2 readyTextScale_ = { 320.0f, 160.0f };
+    AreneMikanEngine::Vector2 goTextScale_ = { 320.0f, 160.0f };
     float readyGoRibbonY_ = 360.0f;
     bool isRibbonVisible_ = false;
     bool isReadyVisible_ = false;
     bool isGoVisible_ = false;
 
     // カバー演出UI
-    std::unique_ptr<Sprite> coverOverlay_;
+    std::unique_ptr<AreneMikanEngine::Sprite> coverOverlay_;
     bool showProgressIcons_ = true;
     bool showEscAndRSprites_ = true;
     bool showControlSprite_ = true;

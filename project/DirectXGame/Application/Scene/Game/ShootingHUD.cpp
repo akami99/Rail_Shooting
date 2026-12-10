@@ -10,6 +10,8 @@
 #include "ImGuiManager.h"
 #endif
 
+using namespace AreneMikanEngine;
+
 bool ShootingHUD::LoadLayoutConfig(const std::string& configPath) {
   nlohmann::json root;
   if (!JsonConfig::LoadFromFile(configPath, root)) {

@@ -12,6 +12,8 @@
 #include <vector>
 #include <wrl/client.h>
 
+namespace AreneMikanEngine {
+
 class Camera;
 class Model;
 
@@ -49,7 +51,7 @@ private: // メンバ変数
             }
         }
 
-        Particle* Acquire() {
+        AreneMikanEngine::Particle* Acquire() {
             if (freeIndices_.empty()) {
                 return nullptr;
             }
@@ -91,7 +93,7 @@ private: // メンバ変数
         }
 
     private:
-        std::vector<Particle> pool_;
+        std::vector<AreneMikanEngine::Particle> pool_;
         std::vector<size_t> activeIndices_;
         std::vector<size_t> freeIndices_;
     };
@@ -102,17 +104,17 @@ private: // メンバ変数
         ParticleEmitter emitter;
 
         // マテリアルや定数バッファ関連
-        Model * model = nullptr;           // 現在描画に使用するモデルへのポインタ
-        Model * defaultModel = nullptr;    // 外部から渡されたデフォルトモデル (null = 矩形/Billboard)
-        MaterialData materialData;               // マテリアルデータ
+        AreneMikanEngine::Model * model = nullptr;           // 現在描画に使用するモデルへのポインタ
+        AreneMikanEngine::Model * defaultModel = nullptr;    // 外部から渡されたデフォルトモデル (null = 矩形/Billboard)
+        AreneMikanEngine::MaterialData materialData;               // マテリアルデータ
         ComPtr<ID3D12Resource> materialResource; // CBV用リソース
-        Material* materialMappedData = nullptr;  // マッピングされたポインタ
+        AreneMikanEngine::Material* materialMappedData = nullptr;  // マッピングされたポインタ
         D3D12_GPU_DESCRIPTOR_HANDLE
             instanceSrvHandleGPU; // インスタンシングデータ用SRVインデックス
         ComPtr<ID3D12Resource>
             instanceResource;   // インスタンシングリソース (StructuredBuffer)
         uint32_t instanceCount = 0; // インスタンス数 (初期値0)
-        ParticleInstanceData* mappedData =
+        AreneMikanEngine::ParticleInstanceData* mappedData =
             nullptr; // インスタンシングデータを書き込むためのポインタ
     };
     std::unordered_map<std::string, ParticleGroup> particleGroups_{};
@@ -123,10 +125,10 @@ private: // メンバ変数
     // パイプライン・頂点リソース関連のメンバ変数
     ComPtr<ID3D12RootSignature> particleRootSignature_{};
     ComPtr<ID3D12PipelineState>
-        particlePsoArray_[BlendMode::BlendState::kCountOfBlendMode]{};
+        particlePsoArray_[AreneMikanEngine::BlendMode::BlendState::kCountOfBlendMode]{};
     ComPtr<ID3D12Resource> vertexResource_{};
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
-    VertexData* vertexData_ = nullptr;
+    AreneMikanEngine::VertexData* vertexData_ = nullptr;
 
     ComPtr<ID3D12Resource> indexResource_{};    // インデックスバッファリソース
     D3D12_INDEX_BUFFER_VIEW indexBufferView_{}; // インデックスバッファビュー
@@ -158,19 +160,19 @@ public: // メンバ関数
     // パーティクルグループの生成
     void CreateParticleGroup(const std::string& name,
         const std::string& textureFilePath,
-        Model* model = nullptr);
+        AreneMikanEngine::Model* model = nullptr);
 
     // パーティクルの発生 (Emit)
-    void Emit(const std::string& name, const Vector3& translate, uint32_t count);
+    void Emit(const std::string& name, const AreneMikanEngine::Vector3& translate, uint32_t count);
 
     // カスタムパーティクルの発生 (位置・回転・スケール・色・寿命を直接指定)
-    void EmitCustom(const std::string& name, const Vector3& translate, const Vector3& rotate, const Vector3& scale, const Vector4& color, float lifeTime);
+    void EmitCustom(const std::string& name, const AreneMikanEngine::Vector3& translate, const AreneMikanEngine::Vector3& rotate, const AreneMikanEngine::Vector3& scale, const AreneMikanEngine::Vector4& color, float lifeTime);
 
     // パーティクル生成関数
-    Particle MakeNewParticle(const Vector3& translate, const ParticleGenerateSettings& settings);
+    AreneMikanEngine::Particle MakeNewParticle(const AreneMikanEngine::Vector3& translate, const ParticleGenerateSettings& settings);
 
     // 更新処理
-    void Update(const Camera& camera, float deltaTime);
+    void Update(const AreneMikanEngine::Camera& camera, float deltaTime);
 
     // 状態設定
     void SetIsUpdate(bool isUpdate) { isUpdate_ = isUpdate; }
@@ -178,7 +180,7 @@ public: // メンバ関数
     void SetSeed(uint32_t seed) { randomEngine_.seed(seed); }
 
     // 描画処理
-    void Draw(BlendMode::BlendState blendMode);
+    void Draw(AreneMikanEngine::BlendMode::BlendState blendMode);
 
     void SetEmitter(const std::string& name, const ParticleEmitter& emitter);
 
@@ -196,7 +198,7 @@ public: // メンバ関数
     // JSONファイルからエフェクトを読み込み、グループとエミッターを設定する
     bool LoadEffectFromJson(const std::string& groupName,
                             const std::string& filePath,
-                            BlendMode::BlendState* outBlendMode = nullptr,
+                            AreneMikanEngine::BlendMode::BlendState* outBlendMode = nullptr,
                             bool* outUseBillboard = nullptr);
 
     // パーティクルのクリア処理
@@ -222,6 +224,8 @@ private: // メンバ関数
     // Update 分割ヘルパー
     void UpdateGroupEmitter(ParticleGroup& group, const std::string& name, float deltaTime);
     void UpdateGroupMaterial(ParticleGroup& group, float deltaTime);
-    bool UpdateParticle(Particle& particle, const ParticleGroup& group, float deltaTime);
-    void WriteInstanceData(ParticleGroup& group, const Camera& camera, const Matrix4x4& viewProjectionMatrix, uint32_t& instanceIndex);
+    bool UpdateParticle(AreneMikanEngine::Particle& particle, const ParticleGroup& group, float deltaTime);
+    void WriteInstanceData(ParticleGroup& group, const AreneMikanEngine::Camera& camera, const AreneMikanEngine::Matrix4x4& viewProjectionMatrix, uint32_t& instanceIndex);
 };
+
+} // namespace AreneMikanEngine

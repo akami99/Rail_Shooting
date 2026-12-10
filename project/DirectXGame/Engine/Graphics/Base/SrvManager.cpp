@@ -4,6 +4,8 @@
 
 using namespace Microsoft::WRL;
 
+namespace AreneMikanEngine {
+
 const uint32_t SrvManager::kMaxSRVCount = 512;
 
 std::unique_ptr<SrvManager> SrvManager::instance_ = nullptr;
@@ -188,3 +190,5 @@ void SrvManager::CreateUAVForStructuredBuffer(uint32_t uavIndex,
 	DX12Context::GetInstance()->GetDevice()->CreateUnorderedAccessView(
 		resource.Get(), nullptr, &uavDesc, uavHandleCPU);
 }
+
+} // namespace AreneMikanEngine

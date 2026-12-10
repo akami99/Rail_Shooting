@@ -6,6 +6,8 @@
 #include <cassert> // assert用に必要
 #include <memory> // std::unique_ptr用に必要
 
+namespace AreneMikanEngine {
+
 // SRV管理
 class SrvManager {
 public:
@@ -133,3 +135,5 @@ private: // コンストラクタ周りをprivateへ
 
     friend std::default_delete<SrvManager>;
 };
+
+} // namespace AreneMikanEngine

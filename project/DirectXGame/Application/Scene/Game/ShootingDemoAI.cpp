@@ -6,6 +6,7 @@
 #include "TextureManager.h"
 #include <cmath>
 
+using namespace AreneMikanEngine;
 using namespace MathUtils;
 
 Vector2 ShootingDemoAI::WorldToScreen(const Vector3& worldPos, const Camera* camera) const {

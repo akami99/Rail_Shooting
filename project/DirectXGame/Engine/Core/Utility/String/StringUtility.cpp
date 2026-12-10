@@ -2,6 +2,7 @@
 
 #include "../String/StringUtility.h"
 
+namespace AreneMikanEngine {
 namespace StringUtility {
 // string->wstring
 std::wstring ConvertString(const std::string &str) {
@@ -39,3 +40,4 @@ std::string ConvertString(const std::wstring &str) {
   return result;
 }
 } // namespace StringUtility
+} // namespace AreneMikanEngine

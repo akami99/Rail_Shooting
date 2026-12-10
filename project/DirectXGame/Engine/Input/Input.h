@@ -6,6 +6,8 @@
 #include <wrl.h>                   // ComPtr
 #include <memory>                  // unique_ptr
 
+namespace AreneMikanEngine {
+
 // キーボード入力を管理するクラス
 class Input {
 public:
@@ -109,3 +111,5 @@ public: // マウス関連のメンバ関数
     bool IsMouseButtonTriggered(int button);
 #pragma endregion Mouseここまで
 };
+
+} // namespace AreneMikanEngine

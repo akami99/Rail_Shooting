@@ -3,6 +3,8 @@
 #include "Base/SrvManager.h"
 #include "Base/Win32Window.h"
 
+namespace AreneMikanEngine {
+
 // 初期化
 void ImGuiManager::Initialize() {
 #ifdef USE_IMGUI
@@ -98,3 +100,5 @@ void ImGuiManager::Draw() {
 
 #endif
 }
+
+} // namespace AreneMikanEngine

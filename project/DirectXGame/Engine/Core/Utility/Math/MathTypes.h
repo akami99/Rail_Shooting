@@ -3,6 +3,8 @@
 #ifndef MATH_TYPES_H
 #define MATH_TYPES_H
 
+namespace AreneMikanEngine {
+
 struct Vector2 {
   float x;
   float y;
@@ -96,5 +98,7 @@ struct ConicalPendulum {
   float angle;           // 現在の角度
   float angularVelocity; // 角速度ω
 };
+
+} // namespace AreneMikanEngine
 
 #endif // MATH_TYPES_H

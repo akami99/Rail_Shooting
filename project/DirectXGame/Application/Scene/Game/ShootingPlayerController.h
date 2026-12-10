@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-class Camera;
+namespace AreneMikanEngine { class Camera; }
 class ShootingEffectManager;
 
 /// <summary>
@@ -44,16 +44,16 @@ public:
 
     // 毎フレーム更新
     void TickInvincibleTimer(float deltaTime);
-    void UpdateCoverAndWeapon(bool isDemoMode, bool demoIsCovering, Camera* camera, ShootingEffectManager* effectManager);
-    void UpdateCrosshair(Vector2 mousePos, bool isAiming);
+    void UpdateCoverAndWeapon(bool isDemoMode, bool demoIsCovering, AreneMikanEngine::Camera* camera, ShootingEffectManager* effectManager);
+    void UpdateCrosshair(AreneMikanEngine::Vector2 mousePos, bool isAiming);
     void FadeCrosshair(float remainAlpha);
     bool TryFire(bool isDemoMode, bool demoShootTriggered);
-    void UpdateUI(const Camera& camera, float clientWidth, float clientHeight);
+    void UpdateUI(const AreneMikanEngine::Camera& camera, float clientWidth, float clientHeight);
 
     // イベント・ダメージ
     bool ApplyDamage(int damage);
     void HealToFull() { hp_ = kMaxHp; }
-    void OnEliteEnemyDefeated(const Vector3& worldPos) override;
+    void OnEliteEnemyDefeated(const AreneMikanEngine::Vector3& worldPos) override;
 
     // 描画
     void DrawAmmoAndWeaponUI();
@@ -95,16 +95,16 @@ public:
 
 private:
     struct CrosshairSpriteSettings {
-        Vector4 colorAim;
-        Vector4 colorNoAim;
+        AreneMikanEngine::Vector4 colorAim;
+        AreneMikanEngine::Vector4 colorNoAim;
     };
 
     struct MachineGunAmmoDropEffect {
-        Vector3 baseWorldPos;
+        AreneMikanEngine::Vector3 baseWorldPos;
         float timer = 0.0f;
-        std::unique_ptr<Sprite> sprite;
+        std::unique_ptr<AreneMikanEngine::Sprite> sprite;
         bool isVisible = false;
-        Vector2 absorbStartScreenPos = { 0.0f, 0.0f };
+        AreneMikanEngine::Vector2 absorbStartScreenPos = { 0.0f, 0.0f };
         bool hasAbsorbStartPos = false;
     };
 
@@ -136,16 +136,16 @@ private:
         virtual float GetFireInterval() const = 0;
         virtual bool WantsFireInput(bool isDemoMode, bool demoShootTriggered) const = 0;
         virtual bool TryConsumeShot(bool isInfiniteAmmo) = 0;
-        virtual void UpdateAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
+        virtual void UpdateAmmoUI(const std::vector<std::unique_ptr<AreneMikanEngine::Sprite>>& ammoUnits,
                                   std::vector<float>& currentX,
                                   std::vector<float>& targetX,
-                                  const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits,
+                                  const std::vector<std::unique_ptr<AreneMikanEngine::Sprite>>& mgAmmoUnits,
                                   std::vector<float>& mgCurrentX,
                                   std::vector<float>& mgTargetX) const = 0;
-        virtual void DrawAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
-                                const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits) const = 0;
-        virtual const Vector2& GetCursorTargetPos(const Vector2& handgunPos,
-                                                  const Vector2& machineGunPos) const = 0;
+        virtual void DrawAmmoUI(const std::vector<std::unique_ptr<AreneMikanEngine::Sprite>>& ammoUnits,
+                                const std::vector<std::unique_ptr<AreneMikanEngine::Sprite>>& mgAmmoUnits) const = 0;
+        virtual const AreneMikanEngine::Vector2& GetCursorTargetPos(const AreneMikanEngine::Vector2& handgunPos,
+                                                  const AreneMikanEngine::Vector2& machineGunPos) const = 0;
     };
     class DataDrivenWeapon;
 
@@ -159,33 +159,33 @@ private:
     float ammoGetEffectTimer_ = 0.0f;
 
     // 照準スプライト
-    std::unique_ptr<Sprite> crosshair_;
+    std::unique_ptr<AreneMikanEngine::Sprite> crosshair_;
     CrosshairSpriteSettings crosshairSettings_ = {
         { 1.0f, 0.0f, 0.0f, 1.0f },
         { 0.0f, 1.0f, 0.0f, 0.4f }
     };
 
     // 弾薬UI
-    std::unique_ptr<Sprite> ammoBg_;
-    std::vector<std::unique_ptr<Sprite>> ammoUnits_;
+    std::unique_ptr<AreneMikanEngine::Sprite> ammoBg_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> ammoUnits_;
     std::vector<float> ammoCurrentX_;
     std::vector<float> ammoTargetX_;
-    std::vector<std::unique_ptr<Sprite>> mgAmmoUnits_;
+    std::vector<std::unique_ptr<AreneMikanEngine::Sprite>> mgAmmoUnits_;
     std::vector<float> mgAmmoCurrentX_;
     std::vector<float> mgAmmoTargetX_;
 
     // 武器選択UI
-    std::unique_ptr<Sprite> weaponBg_;
-    std::unique_ptr<Sprite> weaponSelectCursor_;
-    std::unique_ptr<Sprite> weaponHandgunIcon_;
-    std::unique_ptr<Sprite> weaponMachineGunIcon_;
-    std::unique_ptr<Sprite> weaponMachineGunAmmoGetIcon_;
-    Vector2 weaponBgPos_ = { 640.0f, 665.0f };
-    Vector2 weaponBgSize_ = { 220.0f, 90.0f };
-    Vector2 weaponHandgunPos_ = { 585.0f, 665.0f };
-    Vector2 weaponMachineGunPos_ = { 695.0f, 665.0f };
-    Vector2 weaponIconSize_ = { 80.0f, 40.0f };
-    Vector2 weaponCursorSize_ = { 76.0f, 76.0f };
+    std::unique_ptr<AreneMikanEngine::Sprite> weaponBg_;
+    std::unique_ptr<AreneMikanEngine::Sprite> weaponSelectCursor_;
+    std::unique_ptr<AreneMikanEngine::Sprite> weaponHandgunIcon_;
+    std::unique_ptr<AreneMikanEngine::Sprite> weaponMachineGunIcon_;
+    std::unique_ptr<AreneMikanEngine::Sprite> weaponMachineGunAmmoGetIcon_;
+    AreneMikanEngine::Vector2 weaponBgPos_ = { 640.0f, 665.0f };
+    AreneMikanEngine::Vector2 weaponBgSize_ = { 220.0f, 90.0f };
+    AreneMikanEngine::Vector2 weaponHandgunPos_ = { 585.0f, 665.0f };
+    AreneMikanEngine::Vector2 weaponMachineGunPos_ = { 695.0f, 665.0f };
+    AreneMikanEngine::Vector2 weaponIconSize_ = { 80.0f, 40.0f };
+    AreneMikanEngine::Vector2 weaponCursorSize_ = { 76.0f, 76.0f };
 
     // 弾丸ドロップ演出
     std::vector<MachineGunAmmoDropEffect> ammoDropEffects_;

@@ -7,6 +7,8 @@
 #ifndef GRAPHICS_TYPES_H
 #define GRAPHICS_TYPES_H
 
+namespace AreneMikanEngine {
+
 // 頂点データの構造体
 struct VertexData {
   Vector4 position; // ワールド座標系での位置
@@ -68,5 +70,7 @@ struct CameraForGPU {
   Vector3 worldPosition; // カメラのワールド座標
   float padding;          // 4バイトのアライメントを確保するためのパディング
 };
+
+} // namespace AreneMikanEngine
 
 #endif // GRAPHICS_TYPES_H

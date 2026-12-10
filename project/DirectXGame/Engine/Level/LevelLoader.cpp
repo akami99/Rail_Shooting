@@ -2,6 +2,8 @@
 #include <fstream>
 #include <cassert>
 
+namespace AreneMikanEngine {
+
 // ディレクトリ定数の初期化
 const std::string LevelLoader::kDefaultBaseDirectory = "Resources/levels/";
 const std::string LevelLoader::kExtension = ".json";
@@ -160,3 +162,5 @@ void LevelLoader::ParseObject(LevelData::ObjectData& objectData, const nlohmann:
 		}
 	}
 }
+
+} // namespace AreneMikanEngine

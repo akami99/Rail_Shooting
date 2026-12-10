@@ -5,13 +5,15 @@
 #include <algorithm>
 #include <memory>
 
+namespace AreneMikanEngine {
+
 /// <summary>
 /// 背景・赤残像・本体・枠の4枚スプライトで構成される汎用 HP ゲージウィジェット
 /// </summary>
 class HpGaugeWidget {
 public:
-    void Initialize(Vector2 frameScale = { 84.0f, 16.0f },
-                    const Vector4& initialFillColor = { 1.0f, 0.85f, 0.1f, 1.0f }) {
+    void Initialize(AreneMikanEngine::Vector2 frameScale = { 84.0f, 16.0f },
+                    const AreneMikanEngine::Vector4& initialFillColor = { 1.0f, 0.85f, 0.1f, 1.0f }) {
         bgSprite_ = std::make_unique<Sprite>();
         bgSprite_->Initialize("white.png");
         bgSprite_->SetAnchorPoint({ 0.0f, 0.5f });
@@ -43,12 +45,12 @@ public:
     void SetVisible(bool visible) { isVisible_ = visible; }
     bool IsVisible() const { return isVisible_; }
 
-    void Update(Vector2 centerPos,
+    void Update(AreneMikanEngine::Vector2 centerPos,
                 float barWidth,
                 float barHeight,
-                Vector2 frameSize,
+                AreneMikanEngine::Vector2 frameSize,
                 float targetRatio,
-                const Vector4& fillColor,
+                const AreneMikanEngine::Vector4& fillColor,
                 float easingSpeed = 0.12f,
                 float snapEpsilon = 0.005f) {
         const float clampedRatio = std::clamp(targetRatio, 0.0f, 1.0f);
@@ -86,17 +88,17 @@ public:
         isVisible_ = true;
     }
 
-    void UpdateStandard(Vector2 centerPos,
+    void UpdateStandard(AreneMikanEngine::Vector2 centerPos,
                         float barWidth,
                         float barHeight,
-                        Vector2 frameSize,
+                        AreneMikanEngine::Vector2 frameSize,
                         float targetRatio,
                         float lowThreshold = 0.35f,
                         float easingSpeed = 0.12f,
                         float snapEpsilon = 0.005f) {
-        const Vector4 fillColor = (targetRatio <= lowThreshold)
-            ? Vector4{ 1.0f, 0.35f, 0.1f, 1.0f }
-            : Vector4{ 1.0f, 0.85f, 0.1f, 1.0f };
+        const AreneMikanEngine::Vector4 fillColor = (targetRatio <= lowThreshold)
+            ? AreneMikanEngine::Vector4{ 1.0f, 0.35f, 0.1f, 1.0f }
+            : AreneMikanEngine::Vector4{ 1.0f, 0.85f, 0.1f, 1.0f };
         Update(centerPos, barWidth, barHeight, frameSize, targetRatio, fillColor, easingSpeed, snapEpsilon);
     }
 
@@ -116,3 +118,5 @@ private:
     float damageBarRatio_ = 1.0f;
     bool isVisible_ = false;
 };
+
+} // namespace AreneMikanEngine

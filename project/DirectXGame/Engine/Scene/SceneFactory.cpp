@@ -4,6 +4,7 @@
 #include "Game/ShootingScene.h"
 #include "Clear/ClearScene.h"
 
+namespace AreneMikanEngine {
 
 std::unique_ptr<BaseScene> SceneFactory::CreateScene(const std::string& sceneName) {
     // 文字列に応じて、適切なシーンを make_unique して返す
@@ -20,3 +21,5 @@ std::unique_ptr<BaseScene> SceneFactory::CreateScene(const std::string& sceneNam
     // 未知のシーン名なら nullptr を返す（あるいはアサートで止める）
     return nullptr;
 }
+
+} // namespace AreneMikanEngine

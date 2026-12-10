@@ -10,6 +10,8 @@
 #include "ImGuiManager.h"
 #endif
 
+using namespace AreneMikanEngine;
+
 void StageRailManager::InitializeRail(const LevelData* levelData) {
   railPoints_.clear();
   if (levelData) {

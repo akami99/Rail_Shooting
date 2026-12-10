@@ -1,6 +1,7 @@
 #pragma once
 #include "../MathTypes.h"
 
+namespace AreneMikanEngine {
 namespace MathGenerators {
 
 /// <summary>
@@ -118,3 +119,4 @@ Matrix4x4 MakeViewportMatrix(float left, float top, float width, float height,
                              float minDepth, float maxDepth);
 
 } // namespace MathGenerators
+} // namespace AreneMikanEngine

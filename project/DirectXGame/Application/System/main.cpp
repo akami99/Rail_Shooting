@@ -3,13 +3,15 @@
 
 #include "D3DResourceLeakChecker.h"
 
+using namespace AreneMikanEngine;
+
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
   CoInitializeEx(0, COINIT_MULTITHREADED);
   D3DResourceLeakChecker leakCheck; // リソースリークチェック用のオブジェクト
 
   // ゲームオブジェクトの生成
-  std::unique_ptr<RAFramework> game = std::make_unique<MyGame>();
+  std::unique_ptr<AMEFramework> game = std::make_unique<MyGame>();
 
   // ゲームの実行
   game->Run();

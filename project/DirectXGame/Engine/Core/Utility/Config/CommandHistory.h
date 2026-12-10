@@ -7,6 +7,8 @@
 #include <string>
 #include <utility>
 
+namespace AreneMikanEngine {
+
 /// <summary>
 /// Undo / Redo 可能な汎用コマンドインターフェース
 /// </summary>
@@ -131,3 +133,5 @@ private:
     int64_t currentVersion_ = 0;
     int64_t savedVersion_ = 0;
 };
+
+} // namespace AreneMikanEngine

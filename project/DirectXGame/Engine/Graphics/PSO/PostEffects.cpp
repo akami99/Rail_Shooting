@@ -8,6 +8,8 @@
 #include "Math/Functions/MathUtils.h"
 #include <cstring>
 
+namespace AreneMikanEngine {
+
 namespace {
 template <typename T>
 void CreateMappedConstantBuffer(Microsoft::WRL::ComPtr<ID3D12Resource>& resource, T*& mapped) {
@@ -280,3 +282,5 @@ void HSVPostEffect::Apply(ID3D12GraphicsCommandList* commandList, const Camera* 
     }
     commandList->SetGraphicsRootConstantBufferView(0, paramsResource_->GetGPUVirtualAddress());
 }
+
+} // namespace AreneMikanEngine

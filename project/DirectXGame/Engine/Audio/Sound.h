@@ -5,6 +5,8 @@
 #include <wrl/client.h> // ComPtr を使うため
 #include <xaudio2.h> // WAVEFORMATEX, IXAudio2, IXAudio2SourceVoice, XAUDIO2_BUFFER のために必要
 
+namespace AreneMikanEngine {
+
 // チャンクヘッダ
 struct ChunkHeader {
   char id[4];   //!< チャンク毎のID
@@ -61,3 +63,5 @@ private:
 	WAVEFORMATEXTENSIBLE wfex;
   std::vector<BYTE> buffer; // 生ポインタから vector に変更
 };
+
+} // namespace AreneMikanEngine

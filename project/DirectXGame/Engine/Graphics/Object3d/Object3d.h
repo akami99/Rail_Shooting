@@ -7,6 +7,8 @@
 #include <string>
 #include <wrl/client.h>
 
+namespace AreneMikanEngine {
+
 // 前方宣言
 class Model;
 class Camera;
@@ -26,48 +28,48 @@ public: // 定数
 
 private: // メンバ変数
   // モデルのポインタ
-  Model *model_ = nullptr;
+  AreneMikanEngine::Model *model_ = nullptr;
   // カメラのポインタ
-  Camera *camera_ = nullptr;
+  AreneMikanEngine::Camera *camera_ = nullptr;
 
   // 個別のマテリアルバッファ
   ComPtr<ID3D12Resource> materialResource_ = nullptr;
-  Material *materialData_ = nullptr;
+  AreneMikanEngine::Material *materialData_ = nullptr;
   // ワイヤーフレーム用のマテリアルバッファ
   ComPtr<ID3D12Resource> wireframeMaterialResource_ = nullptr;
-  Material *wireframeMaterialData_ = nullptr;
+  AreneMikanEngine::Material *wireframeMaterialData_ = nullptr;
 
   // 変換行列データ
   // バッファリソース
   ComPtr<ID3D12Resource> transformationMatrixResources_[kMaxViews];
   // バッファリソース内のデータを指すポインタ
-  TransformationMatrix *transformationMatrixData_[kMaxViews] = {nullptr};
+  AreneMikanEngine::TransformationMatrix *transformationMatrixData_[kMaxViews] = {nullptr};
 
   // Transform変数を作る
-  Transform transform_ = {
+  AreneMikanEngine::Transform transform_ = {
       {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
 
   // Dirty Flag パターン（World行列・逆転置行列のキャッシュ用）
   bool isWorldDirty_ = true;
-  Matrix4x4 cachedWorldMatrix_{};
-  Matrix4x4 cachedWorldInverseTranspose_{};
+  AreneMikanEngine::Matrix4x4 cachedWorldMatrix_{};
+  AreneMikanEngine::Matrix4x4 cachedWorldInverseTranspose_{};
 
   // 上書き用テクスチャ
   std::string overrideTexturePath_;
 
   // UVスケール
-  Vector2 uvScale_ = {1.0f, 1.0f};
+  AreneMikanEngine::Vector2 uvScale_ = {1.0f, 1.0f};
 
   // 個別のディゾルブ・色設定
   bool useOverrideDissolve_ = false;
   int32_t enableDissolve_ = 0;
   float dissolveThreshold_ = 0.0f;
   float dissolveEdgeRange_ = 0.02f;
-  Vector3 dissolveEdgeColor_ = { 1.0f, 0.4f, 0.3f };
+  AreneMikanEngine::Vector3 dissolveEdgeColor_ = { 1.0f, 0.4f, 0.3f };
   std::string dissolveMaskPath_;
 
   bool useOverrideColor_ = false;
-  Vector4 overrideColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
+  AreneMikanEngine::Vector4 overrideColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 public: // メンバ関数
     ~Object3d();
@@ -77,13 +79,13 @@ public: // メンバ関数
   // 更新
   void Update();
   // 指定したビュー用の更新
-  void Update(uint32_t viewIndex, Camera* camera);
+  void Update(uint32_t viewIndex, AreneMikanEngine::Camera* camera);
 
   // 描画処理 (デフォルトはビュー0)
   void Draw(uint32_t viewIndex = 0);
   // ワイヤーフレーム専用の描画関数（閾値や色を別指定して描けるようにする）
   void DrawWireframe(float dissolveThreshold = 0.0f,
-                     const Vector4 &wireColor = { 0.0f, 1.0f, 0.8f, 1.0f },
+                     const AreneMikanEngine::Vector4 &wireColor = { 0.0f, 1.0f, 0.8f, 1.0f },
                      uint32_t viewIndex = 0);
 
 private: // 作成関数
@@ -96,21 +98,21 @@ private: // 作成関数
 public: // getter
   
   // モデルの取得
-  Model *GetModel() const { return model_; }
+  AreneMikanEngine::Model *GetModel() const { return model_; }
   // 変換行列の取得
-  const Transform &GetTransform() const { return transform_; }
+  const AreneMikanEngine::Transform &GetTransform() const { return transform_; }
   // 座標の取得
-  const Vector3 &GetTranslate() const { return transform_.translate; }
+  const AreneMikanEngine::Vector3 &GetTranslate() const { return transform_.translate; }
   // 回転の取得
-  const Vector3 &GetRotation() const { return transform_.rotate; }
+  const AreneMikanEngine::Vector3 &GetRotation() const { return transform_.rotate; }
   // スケールの取得
-  const Vector3 &GetScale() const { return transform_.scale; }
+  const AreneMikanEngine::Vector3 &GetScale() const { return transform_.scale; }
   // UVスケールの取得
-  const Vector2 &GetUvScale() const { return uvScale_; }
+  const AreneMikanEngine::Vector2 &GetUvScale() const { return uvScale_; }
 
 public: // setter
   // モデルの設定
-  void SetModel(Model *model) {
+  void SetModel(AreneMikanEngine::Model *model) {
     if (model_ != model) {
       model_ = model;
       isWorldDirty_ = true;
@@ -119,10 +121,10 @@ public: // setter
   void SetModel(const std::string &filepath);
 
   // カメラの設定
-  void SetCamera(Camera *camera) { camera_ = camera; };
+  void SetCamera(AreneMikanEngine::Camera *camera) { camera_ = camera; };
 
   // 座標の設定
-  void SetTranslate(const Vector3 &translate) {
+  void SetTranslate(const AreneMikanEngine::Vector3 &translate) {
     if (transform_.translate.x != translate.x ||
         transform_.translate.y != translate.y ||
         transform_.translate.z != translate.z) {
@@ -131,7 +133,7 @@ public: // setter
     }
   }
   // 回転の設定
-  void SetRotation(const Vector3 &rotation) {
+  void SetRotation(const AreneMikanEngine::Vector3 &rotation) {
     if (transform_.rotate.x != rotation.x ||
         transform_.rotate.y != rotation.y ||
         transform_.rotate.z != rotation.z) {
@@ -140,7 +142,7 @@ public: // setter
     }
   }
   // スケールの設定
-  void SetScale(const Vector3 &scale) {
+  void SetScale(const AreneMikanEngine::Vector3 &scale) {
     if (transform_.scale.x != scale.x ||
         transform_.scale.y != scale.y ||
         transform_.scale.z != scale.z) {
@@ -153,11 +155,13 @@ public: // setter
   void SetOverrideTexturePath(const std::string &filePath) { overrideTexturePath_ = filePath; }
 
   // UVスケールの設定
-  void SetUvScale(Vector2 uvScale) { uvScale_ = uvScale; }
+  void SetUvScale(AreneMikanEngine::Vector2 uvScale) { uvScale_ = uvScale; }
 
   // 個別ディゾルブの設定
-  void SetDissolveParams(int32_t enable, float threshold, float edgeRange, const Vector3 &edgeColor);
+  void SetDissolveParams(int32_t enable, float threshold, float edgeRange, const AreneMikanEngine::Vector3 &edgeColor);
   void SetDissolveMaskTexture(const std::string &filePath);
   // 個別カラーの設定
-  void SetColor(const Vector4 &color) { useOverrideColor_ = true; overrideColor_ = color; }
+  void SetColor(const AreneMikanEngine::Vector4 &color) { useOverrideColor_ = true; overrideColor_ = color; }
 };
+
+} // namespace AreneMikanEngine

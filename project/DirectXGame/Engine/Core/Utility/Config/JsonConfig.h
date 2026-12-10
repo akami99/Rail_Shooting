@@ -6,6 +6,7 @@
 #include <fstream>
 #include <string>
 
+namespace AreneMikanEngine {
 namespace JsonConfig {
 
 inline bool LoadFromFile(const std::string& filePath, nlohmann::json& outRoot) {
@@ -81,3 +82,4 @@ inline nlohmann::json ToJson(const Vector4& v) {
 }
 
 } // namespace JsonConfig
+} // namespace AreneMikanEngine

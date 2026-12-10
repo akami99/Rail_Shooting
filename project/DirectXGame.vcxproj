@@ -207,7 +207,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectXGame\Engine\Graphics\Particle\ParticleEmitter.cpp" />
     <ClCompile Include="DirectXGame\Engine\Graphics\Particle\EffectEditor.cpp" />
     <ClCompile Include="DirectXGame\Engine\Graphics\ImGui\ImGuiManager.cpp" />
-    <ClCompile Include="DirectXGame\Application\Core\RAFramework.cpp" />
+    <ClCompile Include="DirectXGame\Engine\Core\AMEFramework.cpp" />
     <ClCompile Include="DirectXGame\Engine\Level\LevelLoader.cpp" />
     <ClCompile Include="DirectXGame\Engine\Scene\SceneManager.cpp" />
     <ClCompile Include="DirectXGame\Engine\Scene\SceneFactory.cpp" />
@@ -435,7 +435,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectXGame\Engine\Graphics\Particle\ParticleEmitter.h" />
     <ClInclude Include="DirectXGame\Engine\Graphics\Particle\EffectEditor.h" />
     <ClInclude Include="DirectXGame\Engine\Graphics\ImGui\ImGuiManager.h" />
-    <ClInclude Include="DirectXGame\Application\Core\RAFramework.h" />
+    <ClInclude Include="DirectXGame\Engine\Core\AMEFramework.h" />
     <ClInclude Include="DirectXGame\Engine\Scene\SceneManager.h" />
     <ClInclude Include="DirectXGame\Engine\Scene\SceneFactory.h" />
     <ClInclude Include="DirectXGame\Engine\Graphics\SkyBox\SkyBox.h" />

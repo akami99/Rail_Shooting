@@ -4,6 +4,8 @@
 #include "ParticleManager.h"
 #include "Logger.h" // ログ用
 
+namespace AreneMikanEngine {
+
 std::unique_ptr<SceneManager> SceneManager::instance_ = nullptr;
 
 SceneManager *SceneManager::GetInstance() {
@@ -93,3 +95,5 @@ void SceneManager::ChangeScene(const std::string& sceneName) {
     // 次のシーンを生成して nextScene_ にセット
     nextScene_ = sceneFactory_->CreateScene(sceneName);
 }
+
+} // namespace AreneMikanEngine

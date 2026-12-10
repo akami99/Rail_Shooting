@@ -16,6 +16,9 @@
 #include <algorithm>
 
 using namespace Microsoft::WRL;
+
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 using namespace MathGenerators;
 
@@ -677,3 +680,5 @@ void Model::SetUvScale(Vector2 uvScale) {
     }
     materialData_->uvTransform = MakeScaleMatrix(Vector3(uvScale.x, uvScale.y, 1.0f));
 }
+
+} // namespace AreneMikanEngine

@@ -19,6 +19,8 @@
 #include "imgui.h"
 #endif // USE_IMGUI
 
+using namespace AreneMikanEngine;
+
 namespace {
 constexpr float kHalfPI = std::numbers::pi_v<float> * 0.5f;
 

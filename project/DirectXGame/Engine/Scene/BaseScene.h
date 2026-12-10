@@ -1,6 +1,8 @@
 #pragma once
 #include "IScene.h"
 
+namespace AreneMikanEngine {
+
 class SceneManager;
 
 // BaseScene.h (共通機能。ISceneを継承)
@@ -10,3 +12,5 @@ public:
     void DrawOffscreen() override {}
     virtual void DrawForeground() {}
 };
+
+} // namespace AreneMikanEngine

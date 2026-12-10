@@ -6,6 +6,8 @@
 #pragma warning(pop)
 #include <cassert>
 
+namespace AreneMikanEngine {
+
 void RenderTexture::Initialize(uint32_t width, uint32_t height) {
     CreateResource(width, height);
     CreateRtv();
@@ -118,3 +120,5 @@ void RenderTexture::CreateSrv() {
     srvIndex_ = SrvManager::GetInstance()->Allocate();
     SrvManager::GetInstance()->CreateSRVForTexture(srvIndex_, resource_, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, 1, false);
 }
+
+} // namespace AreneMikanEngine

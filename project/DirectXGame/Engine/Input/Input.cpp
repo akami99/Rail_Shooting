@@ -5,6 +5,8 @@
 #pragma comment(lib, "dinput8.lib")
 #pragma comment(lib, "dxguid.lib")
 
+namespace AreneMikanEngine {
+
 // スマートポインタの実体定義
 std::unique_ptr<Input> Input::instance_ = nullptr;
 
@@ -174,3 +176,5 @@ bool Input::IsMouseButtonTriggered(int button)
 	return (mouseState_.rgbButtons[button] & 0x80) &&
 		!(preMouseState_.rgbButtons[button] & 0x80);
 }
+
+} // namespace AreneMikanEngine

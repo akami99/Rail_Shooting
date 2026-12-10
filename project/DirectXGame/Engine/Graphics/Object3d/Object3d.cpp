@@ -13,6 +13,9 @@
 #include <assert.h>
 
 using namespace Microsoft::WRL;
+
+namespace AreneMikanEngine {
+
 using namespace MathUtils;
 using namespace MathGenerators;
 
@@ -212,3 +215,5 @@ void Object3d::CreateMaterialResource() {
   materialData_->dissolveEdgeRange = 0.02f;
   materialData_->dissolveEdgeColor = Vector3(1.0f, 0.4f, 0.3f);
 }
+
+} // namespace AreneMikanEngine
