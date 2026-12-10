@@ -1,10 +1,12 @@
 #include "StageRailManager.h"
 #include "Camera.h"
+#include "Config/JsonConfig.h"
 #include "ModelManager.h"
 #include "TextureManager.h"
 #include <numbers>
 
 #ifdef USE_IMGUI
+#include "Config/ImGuiConfigToolbar.h"
 #include "ImGuiManager.h"
 #endif
 
@@ -45,7 +47,60 @@ void StageRailManager::InitializeRail(const LevelData* levelData) {
   isMovementPaused_ = false;
 }
 
+bool StageRailManager::LoadEnvironmentConfig(const std::string& configPath) {
+  nlohmann::json root;
+  if (!JsonConfig::LoadFromFile(configPath, root)) {
+    return false;
+  }
+  if (root.contains("floor") && root["floor"].is_object()) {
+    const auto& f = root["floor"];
+    floorSettings_.position = JsonConfig::ReadVec3(f, "position", floorSettings_.position);
+    floorSettings_.rotation = JsonConfig::ReadVec3(f, "rotation", floorSettings_.rotation);
+    floorSettings_.scale = JsonConfig::ReadVec3(f, "scale", floorSettings_.scale);
+    floorSettings_.uvScale = JsonConfig::ReadVec2(f, "uvScale", floorSettings_.uvScale);
+  }
+  if (root.contains("escalator") && root["escalator"].is_object()) {
+    const auto& e = root["escalator"];
+    escalatorSettings_.position = JsonConfig::ReadVec3(e, "position", escalatorSettings_.position);
+    escalatorSettings_.rotation = JsonConfig::ReadVec3(e, "rotation", escalatorSettings_.rotation);
+    escalatorSettings_.scale = JsonConfig::ReadVec3(e, "scale", escalatorSettings_.scale);
+  }
+  if (root.contains("hill") && root["hill"].is_object()) {
+    const auto& h = root["hill"];
+    hillSettings_.position = JsonConfig::ReadVec3(h, "position", hillSettings_.position);
+    hillSettings_.rotation = JsonConfig::ReadVec3(h, "rotation", hillSettings_.rotation);
+    hillSettings_.scale = JsonConfig::ReadVec3(h, "scale", hillSettings_.scale);
+  }
+  return true;
+}
+
+bool StageRailManager::SaveEnvironmentConfig(const std::string& configPath) const {
+  nlohmann::json root;
+  root["floor"] = {
+      { "position", JsonConfig::ToJson(floorSettings_.position) },
+      { "rotation", JsonConfig::ToJson(floorSettings_.rotation) },
+      { "scale", JsonConfig::ToJson(floorSettings_.scale) },
+      { "uvScale", JsonConfig::ToJson(floorSettings_.uvScale) }
+  };
+  root["escalator"] = {
+      { "position", JsonConfig::ToJson(escalatorSettings_.position) },
+      { "rotation", JsonConfig::ToJson(escalatorSettings_.rotation) },
+      { "scale", JsonConfig::ToJson(escalatorSettings_.scale) }
+  };
+  root["hill"] = {
+      { "position", JsonConfig::ToJson(hillSettings_.position) },
+      { "rotation", JsonConfig::ToJson(hillSettings_.rotation) },
+      { "scale", JsonConfig::ToJson(hillSettings_.scale) }
+  };
+  return JsonConfig::SaveToFile(configPath, root);
+}
+
 void StageRailManager::InitializeTerrain(Camera* camera, const Vector3& transitionEdgeColor) {
+  floorSettings_.rotation = { 0.0f, std::numbers::pi_v<float>, 0.0f };
+  escalatorSettings_.rotation = { 0.0f, std::numbers::pi_v<float>, 0.0f };
+  hillSettings_.rotation = { 0.0f, std::numbers::pi_v<float>, 0.0f };
+  LoadEnvironmentConfig();
+
   TextureManager::GetInstance()->LoadTexture(kTilePath);
 
   ModelManager::GetInstance()->LoadModel(kFloorModelDirectory, kFloorModel);
@@ -58,7 +113,6 @@ void StageRailManager::InitializeTerrain(Camera* camera, const Vector3& transiti
   floorObject_->SetOverrideTexturePath(kTilePath);
   floorObject_->SetUvScale({ floorSettings_.uvScale.x, floorSettings_.uvScale.y });
   floorObject_->SetTranslate(floorSettings_.position);
-  floorSettings_.rotation = { 0.0f, std::numbers::pi_v<float>, 0.0f };
   floorObject_->SetRotation(floorSettings_.rotation);
   floorObject_->SetScale(floorSettings_.scale);
   floorObject_->SetCamera(camera);
@@ -69,7 +123,6 @@ void StageRailManager::InitializeTerrain(Camera* camera, const Vector3& transiti
   escalatorObject_->Initialize();
   escalatorObject_->SetModel(kEscalatorModel);
   escalatorObject_->SetTranslate(escalatorSettings_.position);
-  escalatorSettings_.rotation = { 0.0f, std::numbers::pi_v<float>, 0.0f };
   escalatorObject_->SetRotation(escalatorSettings_.rotation);
   escalatorObject_->SetScale(escalatorSettings_.scale);
   escalatorObject_->SetCamera(camera);
@@ -80,7 +133,6 @@ void StageRailManager::InitializeTerrain(Camera* camera, const Vector3& transiti
   hillObject_->Initialize();
   hillObject_->SetModel(kHillModel);
   hillObject_->SetTranslate(hillSettings_.position);
-  hillSettings_.rotation = { 0.0f, std::numbers::pi_v<float>, 0.0f };
   hillObject_->SetRotation(hillSettings_.rotation);
   hillObject_->SetScale(hillSettings_.scale);
   hillObject_->SetCamera(camera);
@@ -133,53 +185,97 @@ void StageRailManager::Finalize() {
 #ifdef USE_IMGUI
 void StageRailManager::UpdateImGui() {
   if (ImGui::TreeNode("Terrain Objects")) {
+    struct TerrainSnapshot {
+      FloorSettings floor;
+      EscalatorSettings escalator;
+      HillSettings hill;
+    };
+    static CommandHistory sTerrainHistory;
+    static ImGuiConfig::EditSession<TerrainSnapshot> sTerrainEditSession;
+
+    auto capture = [this]() -> TerrainSnapshot {
+      return { floorSettings_, escalatorSettings_, hillSettings_ };
+    };
+    auto apply = [this](const TerrainSnapshot& snap) {
+      floorSettings_ = snap.floor;
+      escalatorSettings_ = snap.escalator;
+      hillSettings_ = snap.hill;
+      if (floorObject_) {
+        floorObject_->SetTranslate(floorSettings_.position);
+        floorObject_->SetRotation(floorSettings_.rotation);
+        floorObject_->SetScale(floorSettings_.scale);
+        floorObject_->SetUvScale(floorSettings_.uvScale);
+      }
+      if (escalatorObject_) {
+        escalatorObject_->SetTranslate(escalatorSettings_.position);
+        escalatorObject_->SetRotation(escalatorSettings_.rotation);
+        escalatorObject_->SetScale(escalatorSettings_.scale);
+      }
+      if (hillObject_) {
+        hillObject_->SetTranslate(hillSettings_.position);
+        hillObject_->SetRotation(hillSettings_.rotation);
+        hillObject_->SetScale(hillSettings_.scale);
+      }
+    };
+
+    ImGuiConfig::DrawConfigToolbar(
+        "TerrainConfigToolbar",
+        sTerrainHistory,
+        [this]() { return SaveEnvironmentConfig(); },
+        [this, &capture, &apply]() {
+          const TerrainSnapshot before = capture();
+          if (!LoadEnvironmentConfig()) {
+            return false;
+          }
+          const TerrainSnapshot after = capture();
+          apply(after);
+          sTerrainHistory.RecordExecuted(std::make_unique<SnapshotCommand<TerrainSnapshot>>(
+              before, after, apply, "Reload stage_environment.json"));
+          return true;
+        });
+
+    auto drawTransformControls = [](Object3d* obj, Vector3& pos, Vector3& rot, Vector3& scale) {
+      bool edited = false;
+      if (ImGui::DragFloat3("translate", &pos.x, 0.1f)) {
+        obj->SetTranslate(pos);
+        edited = true;
+      }
+      if (ImGui::DragFloat3("rotate", &rot.x, 0.01f)) {
+        obj->SetRotation(rot);
+        edited = true;
+      }
+      if (ImGui::DragFloat3("scale", &scale.x, 0.1f)) {
+        obj->SetScale(scale);
+        edited = true;
+      }
+      return edited;
+    };
+
+    sTerrainEditSession.BeginFrame(capture());
+    bool anyEdited = false;
+
     if (floorObject_ && ImGui::TreeNode("Floor Object")) {
-      Vector3 floorPos = floorObject_->GetTranslate();
-      if (ImGui::DragFloat3("translate", &floorPos.x, 0.1f)) {
-        floorObject_->SetTranslate(floorPos);
+      anyEdited |= drawTransformControls(
+          floorObject_.get(), floorSettings_.position, floorSettings_.rotation, floorSettings_.scale);
+      if (ImGui::DragFloat2("UV Scale", &floorSettings_.uvScale.x, 0.1f)) {
+        floorObject_->SetUvScale(floorSettings_.uvScale);
+        anyEdited = true;
       }
-      Vector3 floorRot = floorObject_->GetRotation();
-      if (ImGui::DragFloat3("rotate", &floorRot.x, 0.01f)) {
-        floorObject_->SetRotation(floorRot);
-      }
-      Vector3 floorScale = floorObject_->GetScale();
-      if (ImGui::DragFloat3("scale", &floorScale.x, 0.1f)) {
-        floorObject_->SetScale(floorScale);
-      }
-      ImGui::DragFloat2("UV Scale", &floorSettings_.uvScale.x, 0.1f);
-      floorObject_->SetUvScale(floorSettings_.uvScale);
       ImGui::TreePop();
     }
     if (escalatorObject_ && ImGui::TreeNode("Escalator Object")) {
-      Vector3 escPos = escalatorObject_->GetTranslate();
-      if (ImGui::DragFloat3("translate", &escPos.x, 0.1f)) {
-        escalatorObject_->SetTranslate(escPos);
-      }
-      Vector3 escRot = escalatorObject_->GetRotation();
-      if (ImGui::DragFloat3("rotate", &escRot.x, 0.01f)) {
-        escalatorObject_->SetRotation(escRot);
-      }
-      Vector3 escScale = escalatorObject_->GetScale();
-      if (ImGui::DragFloat3("scale", &escScale.x, 0.1f)) {
-        escalatorObject_->SetScale(escScale);
-      }
+      anyEdited |= drawTransformControls(
+          escalatorObject_.get(), escalatorSettings_.position, escalatorSettings_.rotation, escalatorSettings_.scale);
       ImGui::TreePop();
     }
     if (hillObject_ && ImGui::TreeNode("Hill Object")) {
-      Vector3 hillPos = hillObject_->GetTranslate();
-      if (ImGui::DragFloat3("translate", &hillPos.x, 0.1f)) {
-        hillObject_->SetTranslate(hillPos);
-      }
-      Vector3 hillRot = hillObject_->GetRotation();
-      if (ImGui::DragFloat3("rotate", &hillRot.x, 0.01f)) {
-        hillObject_->SetRotation(hillRot);
-      }
-      Vector3 hillScale = hillObject_->GetScale();
-      if (ImGui::DragFloat3("scale", &hillScale.x, 0.1f)) {
-        hillObject_->SetScale(hillScale);
-      }
+      anyEdited |= drawTransformControls(
+          hillObject_.get(), hillSettings_.position, hillSettings_.rotation, hillSettings_.scale);
       ImGui::TreePop();
     }
+
+    sTerrainEditSession.EndFrame(
+        capture(), anyEdited, sTerrainHistory, apply, "Edit Terrain");
     ImGui::TreePop();
   }
 }

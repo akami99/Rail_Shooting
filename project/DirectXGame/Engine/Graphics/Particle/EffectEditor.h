@@ -1,8 +1,8 @@
 #pragma once
 
 #include "BlendMode/BlendMode.h"
+#include "Config/CommandHistory.h"
 #include "ParticleEmitter.h"
-#include <deque>
 #include <memory>
 #include <string>
 #include <vector>
@@ -55,21 +55,11 @@ public:
 	// Command Pattern による Undo / Redo 操作
 	void Undo();
 	void Redo();
-	bool CanUndo() const { return !undoStack_.empty(); }
-	bool CanRedo() const { return !redoStack_.empty(); }
+	bool CanUndo() const { return commandHistory_.CanUndo(); }
+	bool CanRedo() const { return commandHistory_.CanRedo(); }
 	void ClearHistory();
 
 private:
-	// Command Pattern 基底インターフェース
-	class IEffectCommand {
-	public:
-		virtual ~IEffectCommand() = default;
-		virtual void Execute() = 0;
-		virtual void Undo() = 0;
-		virtual const char* GetLabel() const = 0;
-	};
-	class EditEmitterCommand;
-
 	struct EditorSnapshot {
 		std::string groupName;
 		ParticleEmitter emitter;
@@ -80,7 +70,6 @@ private:
 
 	EditorSnapshot CaptureSnapshot(const std::string& groupName, const ParticleEmitter& emitter) const;
 	void ApplySnapshot(const EditorSnapshot& snapshot);
-	void RecordCommand(std::unique_ptr<IEffectCommand> command);
 
 	void RefreshTextureList();
 	void RefreshJsonFileList();
@@ -119,10 +108,8 @@ private:
 	std::string generatedCode_;
 	bool autoRefreshCode_ = true;
 
-	// Undo / Redo コマンド履歴 (リングバッファ的に O(1) で先頭削除するため deque を使用)
-	static constexpr size_t kMaxHistorySize = 64;
-	std::deque<std::unique_ptr<IEffectCommand>> undoStack_;
-	std::deque<std::unique_ptr<IEffectCommand>> redoStack_;
+	// Undo / Redo コマンド履歴
+	CommandHistory commandHistory_;
 	bool hasPendingEdit_ = false;
 	EditorSnapshot pendingBeforeSnapshot_{};
 

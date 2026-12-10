@@ -32,6 +32,8 @@ public:
     ~ShootingPlayerController() = default;
 
     void Initialize(const std::string& crosshairPath);
+    bool LoadBalanceConfig(const std::string& configPath = "Resources/Configs/shooting_balance.json");
+    bool SaveBalanceConfig(const std::string& configPath = "Resources/Configs/shooting_balance.json") const;
     void Finalize();
 
     // 状態リセット

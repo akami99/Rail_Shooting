@@ -1,4 +1,5 @@
 #include "ShootingHUD.h"
+#include "Config/JsonConfig.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <array>
@@ -9,7 +10,57 @@
 #include "ImGuiManager.h"
 #endif
 
+bool ShootingHUD::LoadLayoutConfig(const std::string& configPath) {
+  nlohmann::json root;
+  if (!JsonConfig::LoadFromFile(configPath, root)) {
+    return false;
+  }
+  if (root.contains("hud") && root["hud"].is_object()) {
+    const auto& h = root["hud"];
+    progressPos_ = JsonConfig::ReadVec2(h, "progressPos", progressPos_);
+    progressSize_ = JsonConfig::ReadVec2(h, "progressSize", progressSize_);
+    bossIconScale_ = h.value("bossIconScale", bossIconScale_);
+    bossIconSpacing_ = h.value("bossIconSpacing", bossIconSpacing_);
+    gameOverProgressPos_ = JsonConfig::ReadVec2(h, "gameOverProgressPos", gameOverProgressPos_);
+    gameOverProgressSize_ = JsonConfig::ReadVec2(h, "gameOverProgressSize", gameOverProgressSize_);
+    timerPos_ = JsonConfig::ReadVec2(h, "timerPos", timerPos_);
+    timerBgSize_ = JsonConfig::ReadVec2(h, "timerBgSize", timerBgSize_);
+    timerDigitSize_ = JsonConfig::ReadVec2(h, "timerDigitSize", timerDigitSize_);
+    timerDigitSpacing_ = h.value("timerDigitSpacing", timerDigitSpacing_);
+    timerDotSize_ = JsonConfig::ReadVec2(h, "timerDotSize", timerDotSize_);
+    escTextPos_ = JsonConfig::ReadVec2(h, "escTextPos", escTextPos_);
+    escTextScale_ = JsonConfig::ReadVec2(h, "escTextScale", escTextScale_);
+    rTextPos_ = JsonConfig::ReadVec2(h, "rTextPos", rTextPos_);
+    rTextScale_ = JsonConfig::ReadVec2(h, "rTextScale", rTextScale_);
+  }
+  return true;
+}
+
+bool ShootingHUD::SaveLayoutConfig(const std::string& configPath) const {
+  nlohmann::json root;
+  JsonConfig::LoadFromFile(configPath, root);
+  root["hud"] = {
+      { "progressPos", JsonConfig::ToJson(progressPos_) },
+      { "progressSize", JsonConfig::ToJson(progressSize_) },
+      { "bossIconScale", bossIconScale_ },
+      { "bossIconSpacing", bossIconSpacing_ },
+      { "gameOverProgressPos", JsonConfig::ToJson(gameOverProgressPos_) },
+      { "gameOverProgressSize", JsonConfig::ToJson(gameOverProgressSize_) },
+      { "timerPos", JsonConfig::ToJson(timerPos_) },
+      { "timerBgSize", JsonConfig::ToJson(timerBgSize_) },
+      { "timerDigitSize", JsonConfig::ToJson(timerDigitSize_) },
+      { "timerDigitSpacing", timerDigitSpacing_ },
+      { "timerDotSize", JsonConfig::ToJson(timerDotSize_) },
+      { "escTextPos", JsonConfig::ToJson(escTextPos_) },
+      { "escTextScale", JsonConfig::ToJson(escTextScale_) },
+      { "rTextPos", JsonConfig::ToJson(rTextPos_) },
+      { "rTextScale", JsonConfig::ToJson(rTextScale_) }
+  };
+  return JsonConfig::SaveToFile(configPath, root);
+}
+
 void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float maxProgress, int lifeSegments, float initialGameTimer) {
+  LoadLayoutConfig();
   lifeSegments_ = lifeSegments;
 
   // 1. ライフUI

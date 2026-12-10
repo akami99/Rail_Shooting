@@ -1,6 +1,7 @@
 #include "ShootingWaveManager.h"
 #include "ApplicationConfig.h"
 #include "Camera.h"
+#include "Config/JsonConfig.h"
 #include "MathUtils.h"
 #include "MatrixGenerators.h"
 #include "Particle/ParticleManager.h"
@@ -14,6 +15,7 @@
 #include <limits>
 
 #ifdef USE_IMGUI
+#include "Config/ImGuiConfigToolbar.h"
 #include "imgui.h"
 #endif // USE_IMGUI
 
@@ -148,6 +150,45 @@ void ShootingWaveManager::ApplyEnemyType(EnemyInfo& enemy, EnemyType type, bool 
     }
 }
 
+bool ShootingWaveManager::LoadBalanceConfig(const std::string& configPath) {
+  nlohmann::json root;
+  if (!JsonConfig::LoadFromFile(configPath, root)) {
+    return false;
+  }
+  if (root.contains("wave") && root["wave"].is_object()) {
+    const auto& w = root["wave"];
+    hitShotRate_ = w.value("hitShotRate", hitShotRate_);
+    missShotSpread_ = w.value("missShotSpread", missShotSpread_);
+    speed_ = w.value("normalBulletSpeed", speed_);
+    engineerProjectileSpeed_ = w.value("engineerBulletSpeed", engineerProjectileSpeed_);
+    jammingProjectileSpeed_ = w.value("jammingBulletSpeed", jammingProjectileSpeed_);
+    projectileSpawnInterval_ = w.value("projectileSpawnInterval", projectileSpawnInterval_);
+    engineerSpawnInterval_ = w.value("engineerSpawnInterval", engineerSpawnInterval_);
+    chargeDuration_ = w.value("chargeDuration", chargeDuration_);
+    maxSquadHitShots_ = w.value("maxSquadHitShots", maxSquadHitShots_);
+    squadHitShotCooldownDuration_ = w.value("squadHitShotCooldownDuration", squadHitShotCooldownDuration_);
+  }
+  return true;
+}
+
+bool ShootingWaveManager::SaveBalanceConfig(const std::string& configPath) const {
+  nlohmann::json root;
+  JsonConfig::LoadFromFile(configPath, root);
+  root["wave"] = {
+      { "hitShotRate", hitShotRate_ },
+      { "missShotSpread", missShotSpread_ },
+      { "normalBulletSpeed", speed_ },
+      { "engineerBulletSpeed", engineerProjectileSpeed_ },
+      { "jammingBulletSpeed", jammingProjectileSpeed_ },
+      { "projectileSpawnInterval", projectileSpawnInterval_ },
+      { "engineerSpawnInterval", engineerSpawnInterval_ },
+      { "chargeDuration", chargeDuration_ },
+      { "maxSquadHitShots", maxSquadHitShots_ },
+      { "squadHitShotCooldownDuration", squadHitShotCooldownDuration_ }
+  };
+  return JsonConfig::SaveToFile(configPath, root);
+}
+
 void ShootingWaveManager::Initialize(const LevelData* levelData,
                                      const StageRailManager& railManager,
                                      Camera* camera,
@@ -156,6 +197,7 @@ void ShootingWaveManager::Initialize(const LevelData* levelData,
                                      const Vector3& introSwarmOffset,
                                      float introSwarmRadius,
                                      uint32_t introSwarmCount) {
+  LoadBalanceConfig();
   enemies_.clear();
   projectiles_.clear();
   squadHitShotCount_ = 0;
@@ -653,13 +695,13 @@ void ShootingWaveManager::UpdateEnemiesAndProjectiles(float deltaTime, float rai
     }
 
     if (enemy.spawnTimer >= 1.0f) {
-      float spawnInterval = enemy.behavior->GetSpawnInterval(kProjectileSpawnInterval, kEngineerSpawnInterval);
-      float chargeStart = spawnInterval - kChargeDuration;
+      float spawnInterval = enemy.behavior->GetSpawnInterval(projectileSpawnInterval_, engineerSpawnInterval_);
+      float chargeStart = spawnInterval - chargeDuration_;
 
       enemy.behavior->PrepareFirstShotIfNeeded(chargeStart, enemy.shootTimer, enemy.isNextHitShot, enemy.hasFiredEliteFirstShot);
 
       if (enemy.isNextHitShot && !enemy.isHitShotReserved && enemy.shootTimer >= chargeStart) {
-        if (squadHitShotCooldown_ <= 0.0f && squadHitShotCount_ < kMaxSquadHitShots) {
+        if (squadHitShotCooldown_ <= 0.0f && squadHitShotCount_ < maxSquadHitShots_) {
           squadHitShotCount_++;
           enemy.isHitShotReserved = true;
         } else {
@@ -669,7 +711,7 @@ void ShootingWaveManager::UpdateEnemiesAndProjectiles(float deltaTime, float rai
       }
 
       if (enemy.isNextHitShot && enemy.isHitShotReserved && enemy.shootTimer >= chargeStart && enemy.shootTimer < spawnInterval) {
-        float t = std::clamp((enemy.shootTimer - chargeStart) / kChargeDuration, 0.0f, 1.0f);
+        float t = std::clamp((enemy.shootTimer - chargeStart) / chargeDuration_, 0.0f, 1.0f);
         float shrinkRate = 1.0f - t;
         Vector3 ringScale = {shrinkRate * 2.5f, shrinkRate * 1.0f, shrinkRate * 2.5f};
 
@@ -695,8 +737,8 @@ void ShootingWaveManager::UpdateEnemiesAndProjectiles(float deltaTime, float rai
         enemy.isHitShotReserved = false;
         if (enemy.isNextHitShot) {
           squadFiredHitShotCount_++;
-          if (squadFiredHitShotCount_ >= kMaxSquadHitShots) {
-            squadHitShotCooldown_ = kSquadHitShotCooldownDuration;
+          if (squadFiredHitShotCount_ >= maxSquadHitShots_) {
+            squadHitShotCooldown_ = squadHitShotCooldownDuration_;
           }
         }
         bool isHitShot = enemy.isNextHitShot;
@@ -1581,9 +1623,50 @@ void ShootingWaveManager::UpdateObject3dImGui(Camera* camera, bool& outRequested
       outRequestedSwarmBattle = true;
     }
 
+    struct SwarmImGuiSnapshot {
+      Swarm::SwarmGlobalConstants settings{};
+      Swarm::ChargeFormationSettings formation{};
+      float droneScale = 1.0f;
+    };
+    static CommandHistory sSwarmHistory;
+    static ImGuiConfig::EditSession<SwarmImGuiSnapshot> sSwarmEditSession;
+
+    auto captureSwarmSnapshot = [this]() {
+      SwarmImGuiSnapshot snap;
+      snap.settings = swarmManager_->GetSettings();
+      snap.formation = swarmManager_->GetChargeFormationSettings();
+      snap.droneScale = swarmManager_->GetDroneScale();
+      return snap;
+    };
+    auto applySwarmSnapshot = [this](const SwarmImGuiSnapshot& snap) {
+      swarmManager_->SetSettings(snap.settings);
+      swarmManager_->SetChargeFormationSettings(snap.formation);
+      swarmManager_->SetDroneScale(snap.droneScale);
+    };
+
+    ImGuiConfig::DrawConfigToolbar(
+        "SwarmConfigToolbar",
+        sSwarmHistory,
+        [this]() { return swarmManager_->SaveConfig(); },
+        [this, &captureSwarmSnapshot, &applySwarmSnapshot]() {
+          const SwarmImGuiSnapshot before = captureSwarmSnapshot();
+          if (!swarmManager_->LoadConfig()) {
+            return false;
+          }
+          swarmManager_->ApplyDefaultConfigToSettings();
+          const SwarmImGuiSnapshot after = captureSwarmSnapshot();
+          sSwarmHistory.RecordExecuted(std::make_unique<SnapshotCommand<SwarmImGuiSnapshot>>(
+              before, after, applySwarmSnapshot, "Reload swarm_config.json"));
+          return true;
+        });
+
+    sSwarmEditSession.BeginFrame(captureSwarmSnapshot());
+    bool anyEdited = false;
+
     float droneScale = swarmManager_->GetDroneScale();
     if (ImGui::SliderFloat("Drone Model Scale", &droneScale, 0.2f, 5.0f, "%.2f")) {
       swarmManager_->SetDroneScale(droneScale);
+      anyEdited = true;
     }
     bool settingsChanged = false;
     settingsChanged |= ImGui::SliderFloat("Max Speed", &settings.maxSpeed, 1.0f, 40.0f, "%.1f");
@@ -1598,7 +1681,10 @@ void ShootingWaveManager::UpdateObject3dImGui(Camera* camera, bool& outRequested
     settingsChanged |= ImGui::SliderFloat("Target Weight", &settings.targetWeight, 0.0f, 5.0f, "%.2f");
     if (settingsChanged) {
       swarmManager_->SetSettings(settings);
+      anyEdited = true;
     }
+    sSwarmEditSession.EndFrame(
+        captureSwarmSnapshot(), anyEdited, sSwarmHistory, applySwarmSnapshot, "Edit Swarm Params");
     ImGui::Separator();
     int maxRespawn = static_cast<int>(swarmManager_->GetMaxRespawnCount());
     if (ImGui::DragInt("Max Respawn Count", &maxRespawn, 10, 0, 5000)) {
@@ -1627,11 +1713,69 @@ void ShootingWaveManager::UpdateObject3dImGui(Camera* camera, bool& outRequested
 
   ImGui::Separator();
   if (ImGui::TreeNode("Projectiles Status")) {
-    ImGui::SliderFloat("Hit Shot Ratio", &hitShotRate_, 0.0f, 1.0f, "%.2f");
-    ImGui::SliderFloat("Miss Shot Spread", &missShotSpread_, 1.5f, 8.0f, "%.1f");
-    ImGui::DragFloat("Normal Bullet Speed", &speed_, 0.02f, 0.1f, 3.0f);
-    ImGui::DragFloat("Engineer Bullet Speed", &engineerProjectileSpeed_, 0.02f, 0.05f, 2.0f);
-    ImGui::DragFloat("Jamming Bullet Speed", &jammingProjectileSpeed_, 0.02f, 0.5f, 5.0f);
+    struct WaveBalanceSnapshot {
+      float hitShotRate;
+      float missShotSpread;
+      float normalSpeed;
+      float engineerSpeed;
+      float jammingSpeed;
+      float projectileSpawnInterval;
+      float engineerSpawnInterval;
+      float chargeDuration;
+      int maxSquadHitShots;
+      float squadHitShotCooldownDuration;
+    };
+    static CommandHistory sWaveBalanceHistory;
+    static ImGuiConfig::EditSession<WaveBalanceSnapshot> sWaveBalanceEditSession;
+
+    auto capture = [this]() -> WaveBalanceSnapshot {
+      return {
+          hitShotRate_, missShotSpread_, speed_, engineerProjectileSpeed_, jammingProjectileSpeed_,
+          projectileSpawnInterval_, engineerSpawnInterval_, chargeDuration_, maxSquadHitShots_, squadHitShotCooldownDuration_
+      };
+    };
+    auto apply = [this](const WaveBalanceSnapshot& snap) {
+      hitShotRate_ = snap.hitShotRate;
+      missShotSpread_ = snap.missShotSpread;
+      speed_ = snap.normalSpeed;
+      engineerProjectileSpeed_ = snap.engineerSpeed;
+      jammingProjectileSpeed_ = snap.jammingSpeed;
+      projectileSpawnInterval_ = snap.projectileSpawnInterval;
+      engineerSpawnInterval_ = snap.engineerSpawnInterval;
+      chargeDuration_ = snap.chargeDuration;
+      maxSquadHitShots_ = snap.maxSquadHitShots;
+      squadHitShotCooldownDuration_ = snap.squadHitShotCooldownDuration;
+    };
+
+    ImGuiConfig::DrawConfigToolbar(
+        "WaveBalanceConfigToolbar",
+        sWaveBalanceHistory,
+        [this]() { return SaveBalanceConfig(); },
+        [this, &capture, &apply]() {
+          const WaveBalanceSnapshot before = capture();
+          if (!LoadBalanceConfig()) {
+            return false;
+          }
+          const WaveBalanceSnapshot after = capture();
+          sWaveBalanceHistory.RecordExecuted(std::make_unique<SnapshotCommand<WaveBalanceSnapshot>>(
+              before, after, apply, "Reload shooting_balance.json"));
+          return true;
+        });
+
+    sWaveBalanceEditSession.BeginFrame(capture());
+    bool anyEdited = false;
+    anyEdited |= ImGui::SliderFloat("Hit Shot Ratio", &hitShotRate_, 0.0f, 1.0f, "%.2f");
+    anyEdited |= ImGui::SliderFloat("Miss Shot Spread", &missShotSpread_, 1.5f, 8.0f, "%.1f");
+    anyEdited |= ImGui::DragFloat("Normal Bullet Speed", &speed_, 0.02f, 0.1f, 3.0f);
+    anyEdited |= ImGui::DragFloat("Engineer Bullet Speed", &engineerProjectileSpeed_, 0.02f, 0.05f, 2.0f);
+    anyEdited |= ImGui::DragFloat("Jamming Bullet Speed", &jammingProjectileSpeed_, 0.02f, 0.5f, 5.0f);
+    anyEdited |= ImGui::DragFloat("Normal Spawn Interval", &projectileSpawnInterval_, 1.0f, 30.0f, 360.0f, "%.0f");
+    anyEdited |= ImGui::DragFloat("Engineer Spawn Interval", &engineerSpawnInterval_, 1.0f, 60.0f, 480.0f, "%.0f");
+    anyEdited |= ImGui::DragFloat("Charge Duration", &chargeDuration_, 1.0f, 10.0f, 120.0f, "%.0f");
+    anyEdited |= ImGui::SliderInt("Max Squad Hit Shots", &maxSquadHitShots_, 1, 5);
+    anyEdited |= ImGui::DragFloat("Squad Hit Cooldown", &squadHitShotCooldownDuration_, 0.1f, 0.0f, 10.0f, "%.1f s");
+    sWaveBalanceEditSession.EndFrame(
+        capture(), anyEdited, sWaveBalanceHistory, apply, "Edit Wave Balance");
     ImGui::Separator();
     ImGui::Text("Active Projectiles: %zu", projectiles_.size());
     for (size_t i = 0; i < projectiles_.size(); ++i) {
@@ -1687,13 +1831,34 @@ bool ShootingWaveManager::UpdateSwarmFormationDebugImGui(int& ioFormationMode, i
   if (!swarmManager_) return false;
   outDroneScale = swarmManager_->GetDroneScale();
 
-  const char* modeNames[] = { "3-Drone (3機編成)", "10-Drone (10機編成)", "Final Attack (最終攻撃時)" };
+  const char* modeNames[] = { "3-Drone (3formation)", "10-Drone (10formation)", "Final Attack (all)" };
   ImGui::Combo("Formation Type", &ioFormationMode, modeNames, IM_ARRAYSIZE(modeNames));
   if (ioFormationMode == 2) {
     ImGui::SliderInt("Final Drone Count", &ioFinalCount, 1, 15);
   }
 
   Swarm::ChargeFormationSettings fs = swarmManager_->GetChargeFormationSettings();
+  static CommandHistory sFormationHistory;
+  static ImGuiConfig::EditSession<Swarm::ChargeFormationSettings> sFormationEditSession;
+  auto applyFormation = [this](const Swarm::ChargeFormationSettings& snap) {
+    swarmManager_->SetChargeFormationSettings(snap);
+  };
+  ImGuiConfig::DrawConfigToolbar(
+      "SwarmFormationToolbar",
+      sFormationHistory,
+      [this]() { return swarmManager_->SaveConfig(); },
+      [this, &applyFormation]() {
+        const Swarm::ChargeFormationSettings before = swarmManager_->GetChargeFormationSettings();
+        if (!swarmManager_->LoadConfig()) {
+          return false;
+        }
+        const Swarm::ChargeFormationSettings after = swarmManager_->GetChargeFormationSettings();
+        sFormationHistory.RecordExecuted(std::make_unique<SnapshotCommand<Swarm::ChargeFormationSettings>>(
+            before, after, applyFormation, "Reload swarm_config.json"));
+        return true;
+      });
+  sFormationEditSession.BeginFrame(fs);
+
   bool changed = false;
 
   ImGui::Separator();
@@ -1730,6 +1895,8 @@ bool ShootingWaveManager::UpdateSwarmFormationDebugImGui(int& ioFormationMode, i
   if (changed) {
     swarmManager_->SetChargeFormationSettings(fs);
   }
+  sFormationEditSession.EndFrame(
+      swarmManager_->GetChargeFormationSettings(), changed, sFormationHistory, applyFormation, "Edit Formation");
   return true;
 }
 

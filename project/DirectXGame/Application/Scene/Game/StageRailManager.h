@@ -20,6 +20,10 @@ public:
     // レールデータの初期化
     void InitializeRail(const LevelData* levelData);
 
+    // 地形設定の外部ファイル読込・保存
+    bool LoadEnvironmentConfig(const std::string& configPath = "Resources/Configs/stage_environment.json");
+    bool SaveEnvironmentConfig(const std::string& configPath = "Resources/Configs/stage_environment.json") const;
+
     // 地形オブジェクトの初期化
     void InitializeTerrain(Camera* camera, const Vector3& transitionEdgeColor);
 

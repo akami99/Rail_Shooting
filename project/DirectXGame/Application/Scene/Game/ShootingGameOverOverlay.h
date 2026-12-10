@@ -2,6 +2,7 @@
 #include "MathTypes.h"
 #include "Sprite.h"
 #include <memory>
+#include <string>
 
 class ShootingHUD;
 class ShootingPlayerController;
@@ -36,6 +37,8 @@ public:
     ~ShootingGameOverOverlay() = default;
 
     void Initialize();
+    bool LoadLayoutConfig(const std::string& configPath = "Resources/Configs/ui_layout.json");
+    bool SaveLayoutConfig(const std::string& configPath = "Resources/Configs/ui_layout.json") const;
     void Begin(DeathReason reason, float& outGameOverTimer);
     UpdateResult Update(float phaseTimer, float& gameOverTimer, const Vector2& mousePos, bool isClick,
                         ShootingHUD* hud, ShootingPlayerController* playerController);

@@ -15,6 +15,8 @@ public:
     static constexpr float kReadyGoTotalDuration = 2.4f;
 
     void Initialize(const std::vector<float>& sectionProgresses, float maxProgress, int lifeSegments, float initialGameTimer);
+    bool LoadLayoutConfig(const std::string& configPath = "Resources/Configs/ui_layout.json");
+    bool SaveLayoutConfig(const std::string& configPath = "Resources/Configs/ui_layout.json") const;
 
     // 各状態での更新
     void UpdateReadyGo(float phaseTimer);

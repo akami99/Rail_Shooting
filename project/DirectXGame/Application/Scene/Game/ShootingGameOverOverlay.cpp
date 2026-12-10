@@ -1,5 +1,6 @@
 #include "ShootingGameOverOverlay.h"
 #include "ApplicationConfig.h"
+#include "Config/JsonConfig.h"
 #include "PostProcessManager.h"
 #include "ShootingHUD.h"
 #include "ShootingPlayerController.h"
@@ -13,14 +14,51 @@
 #include "imgui.h"
 #endif // USE_IMGUI
 
+bool ShootingGameOverOverlay::LoadLayoutConfig(const std::string& configPath) {
+  nlohmann::json root;
+  if (!JsonConfig::LoadFromFile(configPath, root)) {
+    return false;
+  }
+  if (root.contains("gameOver") && root["gameOver"].is_object()) {
+    const auto& g = root["gameOver"];
+    retryPos_ = JsonConfig::ReadVec2(g, "retryPos", retryPos_);
+    retryScale_ = JsonConfig::ReadVec2(g, "retryScale", retryScale_);
+    titlePos_ = JsonConfig::ReadVec2(g, "titlePos", titlePos_);
+    titleScale_ = JsonConfig::ReadVec2(g, "titleScale", titleScale_);
+    deathReasonPos_ = JsonConfig::ReadVec2(g, "deathReasonPos", deathReasonPos_);
+    deathReasonScale_ = JsonConfig::ReadVec2(g, "deathReasonScale", deathReasonScale_);
+  }
+  return true;
+}
+
+bool ShootingGameOverOverlay::SaveLayoutConfig(const std::string& configPath) const {
+  nlohmann::json root;
+  JsonConfig::LoadFromFile(configPath, root);
+  root["gameOver"] = {
+      { "retryPos", JsonConfig::ToJson(retryPos_) },
+      { "retryScale", JsonConfig::ToJson(retryScale_) },
+      { "titlePos", JsonConfig::ToJson(titlePos_) },
+      { "titleScale", JsonConfig::ToJson(titleScale_) },
+      { "deathReasonPos", JsonConfig::ToJson(deathReasonPos_) },
+      { "deathReasonScale", JsonConfig::ToJson(deathReasonScale_) }
+  };
+  return JsonConfig::SaveToFile(configPath, root);
+}
+
 void ShootingGameOverOverlay::Initialize() {
-  TextureManager::GetInstance()->LoadTexture("gameover/selectRetry.png");
-  TextureManager::GetInstance()->LoadTexture("gameover/selectTitle.png");
-  TextureManager::GetInstance()->LoadTexture("gameover/NormalBullet.png");
-  TextureManager::GetInstance()->LoadTexture("gameover/EngineerRocket.png");
-  TextureManager::GetInstance()->LoadTexture("gameover/CoverBlast.png");
-  TextureManager::GetInstance()->LoadTexture("gameover/TimeUp.png");
-  TextureManager::GetInstance()->LoadTexture("gameover/DroneExplosion.png");
+  LoadLayoutConfig();
+  constexpr std::array<const char*, 7> kGameOverTextures = {
+      "gameover/selectRetry.png",
+      "gameover/selectTitle.png",
+      "gameover/NormalBullet.png",
+      "gameover/EngineerRocket.png",
+      "gameover/CoverBlast.png",
+      "gameover/TimeUp.png",
+      "gameover/DroneExplosion.png",
+  };
+  for (const char* texturePath : kGameOverTextures) {
+    TextureManager::GetInstance()->LoadTexture(texturePath);
+  }
 
   retrySprite_ = std::make_unique<Sprite>();
   retrySprite_->Initialize("gameover/selectRetry.png");

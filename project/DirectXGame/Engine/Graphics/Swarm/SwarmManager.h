@@ -151,6 +151,8 @@ public:
 
     // パラメータ取得・設定
     bool LoadConfig(const std::string& configPath = "Resources/Configs/swarm_config.json");
+    bool SaveConfig(const std::string& configPath = "Resources/Configs/swarm_config.json") const;
+    void ApplyDefaultConfigToSettings();
     const Swarm::SwarmGlobalConstants& GetSettings() const { return settings_; }
     void SetSettings(const Swarm::SwarmGlobalConstants& settings) { settings_ = settings; }
     uint32_t GetDroneCount() const { return droneCount_; }

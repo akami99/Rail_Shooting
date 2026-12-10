@@ -52,6 +52,9 @@ public:
     ShootingWaveManager() = default;
     ~ShootingWaveManager() = default;
 
+    bool LoadBalanceConfig(const std::string& configPath = "Resources/Configs/shooting_balance.json");
+    bool SaveBalanceConfig(const std::string& configPath = "Resources/Configs/shooting_balance.json") const;
+
     void Initialize(const LevelData* levelData,
                     const StageRailManager& railManager,
                     Camera* camera,
@@ -218,11 +221,11 @@ private:
 
     static constexpr uint32_t kSpawnSwarmCount = 100;
     static constexpr uint32_t kAmbientSwarmCount = 1000;
-    static constexpr float kProjectileSpawnInterval = 120.0f;
-    static constexpr float kEngineerSpawnInterval = 200.0f;
-    static constexpr float kChargeDuration = 36.0f;
-    static constexpr int kMaxSquadHitShots = 2;
-    static constexpr float kSquadHitShotCooldownDuration = 2.0f;
+    float projectileSpawnInterval_ = 120.0f;
+    float engineerSpawnInterval_ = 200.0f;
+    float chargeDuration_ = 36.0f;
+    int maxSquadHitShots_ = 2;
+    float squadHitShotCooldownDuration_ = 2.0f;
 
     std::vector<EnemyInfo> enemies_;
     std::vector<std::unique_ptr<EnemyProjectile>> projectiles_;

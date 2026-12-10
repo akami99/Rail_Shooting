@@ -1,6 +1,7 @@
 #include "ShootingPlayerController.h"
 #include "ApplicationConfig.h"
 #include "Camera.h"
+#include "Config/JsonConfig.h"
 #include "Input.h"
 #include "MathUtils.h"
 #include "MatrixGenerators.h"
@@ -11,6 +12,7 @@
 #include <cmath>
 
 #ifdef USE_IMGUI
+#include "Config/ImGuiConfigToolbar.h"
 #include "imgui.h"
 #endif // USE_IMGUI
 
@@ -194,7 +196,34 @@ void ShootingPlayerController::ApplyUiAlpha(float alpha) {
     scaleAlpha(weaponMachineGunAmmoGetIcon_.get());
 }
 
+bool ShootingPlayerController::LoadBalanceConfig(const std::string& configPath) {
+  nlohmann::json root;
+  if (!JsonConfig::LoadFromFile(configPath, root)) {
+    return false;
+  }
+  if (root.contains("player") && root["player"].is_object()) {
+    const auto& p = root["player"];
+    eyeHeight_ = p.value("eyeHeight", eyeHeight_);
+    coverDepth_ = p.value("coverDepth", coverDepth_);
+    coverEasingSpeed_ = p.value("coverEasingSpeed", coverEasingSpeed_);
+    coverYTarget_ = coverDepth_ * 0.8f;
+  }
+  return true;
+}
+
+bool ShootingPlayerController::SaveBalanceConfig(const std::string& configPath) const {
+  nlohmann::json root;
+  JsonConfig::LoadFromFile(configPath, root);
+  root["player"] = {
+      { "eyeHeight", eyeHeight_ },
+      { "coverDepth", coverDepth_ },
+      { "coverEasingSpeed", coverEasingSpeed_ }
+  };
+  return JsonConfig::SaveToFile(configPath, root);
+}
+
 void ShootingPlayerController::Initialize(const std::string& crosshairPath) {
+  LoadBalanceConfig();
   handgunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::Handgun));
   machineGunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::MachineGun));
   activeWeapon_ = handgunWeapon_.get();
@@ -711,12 +740,49 @@ void ShootingPlayerController::UpdateGlobalDebugImGui() {
 }
 
 void ShootingPlayerController::UpdateCoverImGui(bool isAutoClearing) {
+  struct PlayerCoverSnapshot {
+    float eyeHeight;
+    float coverDepth;
+    float coverEasingSpeed;
+  };
+  static CommandHistory sCoverHistory;
+  static ImGuiConfig::EditSession<PlayerCoverSnapshot> sCoverEditSession;
+
+  auto capture = [this]() -> PlayerCoverSnapshot {
+    return { eyeHeight_, coverDepth_, coverEasingSpeed_ };
+  };
+  auto apply = [this](const PlayerCoverSnapshot& snap) {
+    eyeHeight_ = snap.eyeHeight;
+    coverDepth_ = snap.coverDepth;
+    coverEasingSpeed_ = snap.coverEasingSpeed;
+    coverYTarget_ = coverDepth_ * 0.8f;
+  };
+
   ImGui::Text("Player Height & Cover");
-  ImGui::DragFloat("Eye Height (m)", &eyeHeight_, 0.05f, 0.0f, 3.0f, "%.2f");
+  ImGuiConfig::DrawConfigToolbar(
+      "PlayerCoverConfigToolbar",
+      sCoverHistory,
+      [this]() { return SaveBalanceConfig(); },
+      [this, &capture, &apply]() {
+        const PlayerCoverSnapshot before = capture();
+        if (!LoadBalanceConfig()) {
+          return false;
+        }
+        const PlayerCoverSnapshot after = capture();
+        sCoverHistory.RecordExecuted(std::make_unique<SnapshotCommand<PlayerCoverSnapshot>>(
+            before, after, apply, "Reload shooting_balance.json"));
+        return true;
+      });
+
+  sCoverEditSession.BeginFrame(capture());
+  bool anyEdited = false;
+  anyEdited |= ImGui::DragFloat("Eye Height (m)", &eyeHeight_, 0.05f, 0.0f, 3.0f, "%.2f");
   if (ImGui::DragFloat("Cover Depth (m)", &coverDepth_, 0.05f, -2.5f, -0.1f, "%.2f")) {
     coverYTarget_ = coverDepth_ * 0.8f;
+    anyEdited = true;
   }
-  ImGui::DragFloat("Cover Easing Speed", &coverEasingSpeed_, 0.01f, 0.02f, 0.5f, "%.2f");
+  anyEdited |= ImGui::DragFloat("Cover Easing Speed", &coverEasingSpeed_, 0.01f, 0.02f, 0.5f, "%.2f");
+  sCoverEditSession.EndFrame(capture(), anyEdited, sCoverHistory, apply, "Edit Player Cover");
   ImGui::Text("Cover Offset: %.2f (Invincible: %s)", coverYOffset_, IsInvincible(isAutoClearing) ? "YES" : "NO");
 }
 

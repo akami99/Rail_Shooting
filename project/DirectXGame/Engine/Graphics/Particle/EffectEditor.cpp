@@ -283,36 +283,6 @@ const IShapeInspector* GetShapeInspector(ParticleShapeType type) {
 // =========================================================================
 // Command Pattern (Undo / Redo) 実装
 // =========================================================================
-class EffectEditor::EditEmitterCommand final : public EffectEditor::IEffectCommand {
-public:
-	EditEmitterCommand(EffectEditor* editor, EditorSnapshot before, EditorSnapshot after, std::string label)
-		: editor_(editor)
-		, before_(std::move(before))
-		, after_(std::move(after))
-		, label_(std::move(label)) {
-	}
-
-	void Execute() override {
-		if (editor_) {
-			editor_->ApplySnapshot(after_);
-		}
-	}
-
-	void Undo() override {
-		if (editor_) {
-			editor_->ApplySnapshot(before_);
-		}
-	}
-
-	const char* GetLabel() const override { return label_.c_str(); }
-
-private:
-	EffectEditor* editor_ = nullptr;
-	EditorSnapshot before_;
-	EditorSnapshot after_;
-	std::string label_;
-};
-
 EffectEditor::EditorSnapshot EffectEditor::CaptureSnapshot(const std::string& groupName, const ParticleEmitter& emitter) const {
 	EditorSnapshot snap;
 	snap.groupName = groupName;
@@ -341,36 +311,18 @@ void EffectEditor::ApplySnapshot(const EditorSnapshot& snapshot) {
 	}
 }
 
-void EffectEditor::RecordCommand(std::unique_ptr<IEffectCommand> command) {
-	if (!command) return;
-	undoStack_.push_back(std::move(command));
-	if (undoStack_.size() > kMaxHistorySize) {
-		undoStack_.pop_front();
-	}
-	redoStack_.clear();
-}
-
 void EffectEditor::Undo() {
-	if (undoStack_.empty()) return;
-	auto cmd = std::move(undoStack_.back());
-	undoStack_.pop_back();
-	cmd->Undo();
-	redoStack_.push_back(std::move(cmd));
+	commandHistory_.Undo();
 	hasPendingEdit_ = false;
 }
 
 void EffectEditor::Redo() {
-	if (redoStack_.empty()) return;
-	auto cmd = std::move(redoStack_.back());
-	redoStack_.pop_back();
-	cmd->Execute();
-	undoStack_.push_back(std::move(cmd));
+	commandHistory_.Redo();
 	hasPendingEdit_ = false;
 }
 
 void EffectEditor::ClearHistory() {
-	undoStack_.clear();
-	redoStack_.clear();
+	commandHistory_.Clear();
 	hasPendingEdit_ = false;
 }
 
@@ -677,7 +629,7 @@ void EffectEditor::UpdateImGui(const Camera* camera) {
 		}
 		ImGui::EndDisabled();
 		ImGui::SameLine();
-		ImGui::TextDisabled("History: %zu / %zu", undoStack_.size(), redoStack_.size());
+		ImGui::TextDisabled("History: %zu / %zu", commandHistory_.GetUndoCount(), commandHistory_.GetRedoCount());
 		ImGui::Separator();
 
 		std::string prevGroup = selectedGroupName_;
@@ -709,8 +661,11 @@ void EffectEditor::UpdateImGui(const Camera* camera) {
 			}
 			if (hasPendingEdit_ && !ImGui::IsAnyItemActive()) {
 				EditorSnapshot afterSnapshot = CaptureSnapshot(selectedGroupName_, *emitter);
-				RecordCommand(std::make_unique<EditEmitterCommand>(
-					this, std::move(pendingBeforeSnapshot_), std::move(afterSnapshot), "Edit Effect"));
+				commandHistory_.RecordExecuted(std::make_unique<SnapshotCommand<EditorSnapshot>>(
+					std::move(pendingBeforeSnapshot_),
+					std::move(afterSnapshot),
+					[this](const EditorSnapshot& snap) { ApplySnapshot(snap); },
+					"Edit Effect"));
 				hasPendingEdit_ = false;
 			}
 

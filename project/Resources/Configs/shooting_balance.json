@@ -1,0 +1,19 @@
+{
+  "player": {
+    "eyeHeight": 1.4,
+    "coverDepth": -0.7,
+    "coverEasingSpeed": 0.15
+  },
+  "wave": {
+    "hitShotRate": 0.35,
+    "missShotSpread": 3.0,
+    "normalBulletSpeed": 1.2,
+    "engineerBulletSpeed": 0.18,
+    "jammingBulletSpeed": 1.8,
+    "projectileSpawnInterval": 120.0,
+    "engineerSpawnInterval": 200.0,
+    "chargeDuration": 36.0,
+    "maxSquadHitShots": 2,
+    "squadHitShotCooldownDuration": 2.0
+  }
+}

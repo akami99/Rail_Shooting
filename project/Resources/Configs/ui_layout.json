@@ -1,0 +1,27 @@
+{
+  "hud": {
+    "progressPos": [480.0, 48.0],
+    "progressSize": [300.0, 16.0],
+    "bossIconScale": 24.0,
+    "bossIconSpacing": 6.0,
+    "gameOverProgressPos": [440.0, 620.0],
+    "gameOverProgressSize": [400.0, 18.0],
+    "timerPos": [550.0, 70.0],
+    "timerBgSize": [160.0, 42.0],
+    "timerDigitSize": [20.0, 32.0],
+    "timerDigitSpacing": 30.0,
+    "timerDotSize": [4.0, 4.0],
+    "escTextPos": [30.0, 85.0],
+    "escTextScale": [160.0, 40.0],
+    "rTextPos": [30.0, 130.0],
+    "rTextScale": [160.0, 40.0]
+  },
+  "gameOver": {
+    "retryPos": [300.0, 360.0],
+    "retryScale": [300.0, 150.0],
+    "titlePos": [980.0, 360.0],
+    "titleScale": [300.0, 150.0],
+    "deathReasonPos": [640.0, 140.0],
+    "deathReasonScale": [512.0, 64.0]
+  }
+}
