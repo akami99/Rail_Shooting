@@ -8,6 +8,7 @@
 #include "StageRailManager.h"
 #include "TextureManager.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <limits>
@@ -19,16 +20,60 @@
 using namespace MathUtils;
 using namespace MathGenerators;
 
+struct ShootingWaveManager::EnemyStatsSpec {
+    ShootingWaveManager::EnemyType type;
+    int maxHp;
+    Vector4 modelColor;
+    bool useBaseHitShotRate;
+    float fixedHitShotRate;
+};
+
+const ShootingWaveManager::EnemyStatsSpec& ShootingWaveManager::FindEnemyStatsSpec(EnemyType type) {
+    static constexpr std::array<EnemyStatsSpec, 3> kEnemyStatsSpecs = {{
+        { EnemyType::Normal,   1, { 1.0f, 1.0f, 1.0f, 1.0f }, true,  0.0f  },
+        { EnemyType::Engineer, 3, { 1.0f, 0.8f, 0.2f, 1.0f }, false, 0.75f },
+        { EnemyType::Elite,    3, { 1.0f, 0.2f, 0.2f, 1.0f }, true,  0.0f  },
+    }};
+    for (const auto& spec : kEnemyStatsSpecs) {
+        if (spec.type == type) {
+            return spec;
+        }
+    }
+    return kEnemyStatsSpecs[0];
+}
+
+ShootingWaveManager::EnemyType ShootingWaveManager::ParseEnemyType(const std::string& typeName) {
+    struct EnemyTypeNameEntry {
+        const char* name;
+        EnemyType type;
+    };
+    constexpr std::array<EnemyTypeNameEntry, 4> kEnemyTypeNames = {{
+        { "ENGINEER", EnemyType::Engineer },
+        { "Engineer", EnemyType::Engineer },
+        { "ELITE",    EnemyType::Elite },
+        { "Elite",    EnemyType::Elite },
+    }};
+    for (const auto& entry : kEnemyTypeNames) {
+        if (typeName == entry.name) {
+            return entry.type;
+        }
+    }
+    return EnemyType::Normal;
+}
+
 class ShootingWaveManager::NormalEnemyBehavior : public ShootingWaveManager::IEnemyBehavior {
 public:
     EnemyType GetType() const override { return EnemyType::Normal; }
-    int GetMaxHp() const override { return 1; }
-    Vector4 GetModelColor() const override { return { 1.0f, 1.0f, 1.0f, 1.0f }; }
+    int GetMaxHp() const override { return FindEnemyStatsSpec(GetType()).maxHp; }
+    Vector4 GetModelColor() const override { return FindEnemyStatsSpec(GetType()).modelColor; }
     float GetSpawnInterval(float normalInterval, float engineerInterval) const override {
         (void)engineerInterval;
         return normalInterval;
     }
-    float GetHitShotRate(float baseRate) const override { return baseRate; }
+    float GetHitShotRate(float baseRate) const override {
+        const auto& spec = FindEnemyStatsSpec(GetType());
+        return spec.useBaseHitShotRate ? baseRate : spec.fixedHitShotRate;
+    }
     Vector4 GetChargeRingColor(int hitShotCount) const override {
         return ((hitShotCount + 1) % 2 == 0) ? Vector4{ 0.1f, 0.65f, 1.0f, 1.0f } : Vector4{ 1.0f, 0.0f, 0.0f, 1.0f };
     }
@@ -41,15 +86,15 @@ public:
 class ShootingWaveManager::EngineerEnemyBehavior final : public ShootingWaveManager::IEnemyBehavior {
 public:
     EnemyType GetType() const override { return EnemyType::Engineer; }
-    int GetMaxHp() const override { return 3; }
-    Vector4 GetModelColor() const override { return { 1.0f, 0.8f, 0.2f, 1.0f }; }
+    int GetMaxHp() const override { return FindEnemyStatsSpec(GetType()).maxHp; }
+    Vector4 GetModelColor() const override { return FindEnemyStatsSpec(GetType()).modelColor; }
     float GetSpawnInterval(float normalInterval, float engineerInterval) const override {
         (void)normalInterval;
         return engineerInterval;
     }
     float GetHitShotRate(float baseRate) const override {
-        (void)baseRate;
-        return 0.75f;
+        const auto& spec = FindEnemyStatsSpec(GetType());
+        return spec.useBaseHitShotRate ? baseRate : spec.fixedHitShotRate;
     }
     Vector4 GetChargeRingColor(int hitShotCount) const override {
         (void)hitShotCount;
@@ -65,8 +110,8 @@ public:
 class ShootingWaveManager::EliteEnemyBehavior final : public ShootingWaveManager::NormalEnemyBehavior {
 public:
     EnemyType GetType() const override { return EnemyType::Elite; }
-    int GetMaxHp() const override { return 3; }
-    Vector4 GetModelColor() const override { return { 1.0f, 0.2f, 0.2f, 1.0f }; }
+    int GetMaxHp() const override { return FindEnemyStatsSpec(GetType()).maxHp; }
+    Vector4 GetModelColor() const override { return FindEnemyStatsSpec(GetType()).modelColor; }
     bool DropsMachineGunAmmoOnDeath() const override { return true; }
     void PrepareFirstShotIfNeeded(float chargeStart, float& shootTimer,
                                   bool& isNextHitShot, bool hasFiredFirstShot) const override {
@@ -140,12 +185,7 @@ void ShootingWaveManager::Initialize(const LevelData* levelData,
       enemy.baseRotation = enemyData.rotation;
       enemy.distance = enemyData.distance;
 
-      EnemyType parsedType = EnemyType::Normal;
-      if (enemyData.enemyType == "ENGINEER" || enemyData.enemyType == "Engineer") {
-        parsedType = EnemyType::Engineer;
-      } else if (enemyData.enemyType == "ELITE" || enemyData.enemyType == "Elite") {
-        parsedType = EnemyType::Elite;
-      }
+      const EnemyType parsedType = ParseEnemyType(enemyData.enemyType);
       ApplyEnemyType(enemy, parsedType, false);
 
       enemy.isActive = false;
@@ -339,19 +379,22 @@ void ShootingWaveManager::ClearProjectiles() {
 }
 
 bool ShootingWaveManager::TryToPoolIndex(EnemyProjectile::Type type, size_t& outIndex) {
-  switch (type) {
-  case EnemyProjectile::Type::Normal:
-    outIndex = 0;
-    return true;
-  case EnemyProjectile::Type::Blast:
-    outIndex = 1;
-    return true;
-  case EnemyProjectile::Type::Jamming:
-    outIndex = 2;
-    return true;
-  default:
-    return false;
+  struct PoolMapping {
+    EnemyProjectile::Type type;
+    size_t poolIndex;
+  };
+  constexpr std::array<PoolMapping, 3> kPoolMappings = {{
+    { EnemyProjectile::Type::Normal,  0 },
+    { EnemyProjectile::Type::Blast,   1 },
+    { EnemyProjectile::Type::Jamming, 2 },
+  }};
+  for (const auto& entry : kPoolMappings) {
+    if (entry.type == type) {
+      outIndex = entry.poolIndex;
+      return true;
+    }
   }
+  return false;
 }
 
 std::unique_ptr<EnemyProjectile> ShootingWaveManager::AcquireProjectile(

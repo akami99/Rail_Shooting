@@ -6,6 +6,7 @@
 #include "MathUtils.h"
 #include "MatrixGenerators.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace {
@@ -47,6 +48,48 @@ namespace {
             rot.z = 0.0f;
         }
         return rot;
+    }
+
+    struct ProjectileSpec {
+        EnemyProjectile::Type type;
+        float radius;
+        int maxHp;
+        bool useCustomColor;
+        Vector4 customColor;
+        const char* trailEffectName;
+        Vector3 trailScale;
+        Vector4 trailColor;
+        float trailDuration;
+    };
+
+    constexpr std::array<ProjectileSpec, 3> kProjectileSpecs = {{
+        {
+            EnemyProjectile::Type::Normal,
+            0.5f, 1,
+            false, { 1.0f, 1.0f, 1.0f, 1.0f },
+            "BulletTrail_Normal", { 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 0.85f }, 0.25f
+        },
+        {
+            EnemyProjectile::Type::Blast,
+            0.7f, 5,
+            true, { 1.0f, 0.8f, 0.0f, 1.0f },
+            "BulletTrail_Blast", { 1.3f, 1.3f, 1.3f }, { 1.0f, 0.75f, 0.1f, 0.9f }, 0.35f
+        },
+        {
+            EnemyProjectile::Type::Jamming,
+            0.5f, 1,
+            true, { 0.0f, 0.5f, 1.0f, 1.0f },
+            "BulletTrail_Jamming", { 1.0f, 1.0f, 1.0f }, { 0.1f, 0.65f, 1.0f, 0.9f }, 0.25f
+        },
+    }};
+
+    const ProjectileSpec& FindProjectileSpec(EnemyProjectile::Type type) {
+        for (const auto& spec : kProjectileSpecs) {
+            if (spec.type == type) {
+                return spec;
+            }
+        }
+        return kProjectileSpecs[0];
     }
 } // namespace
 
@@ -181,24 +224,27 @@ void EnemyProjectile::CreateCustomColoredModel(const Vector4& color) {
     }
 }
 
-// =========================================================================
-// NormalEnemyProjectile
-// =========================================================================
-void NormalEnemyProjectile::SetupVisualAndStats() {
-    ConfigureStats(0.5f, 1);
-    SetSharedModel();
+void EnemyProjectile::SetupVisualAndStats() {
+    const ProjectileSpec& spec = FindProjectileSpec(GetType());
+    ConfigureStats(spec.radius, spec.maxHp);
+    if (spec.useCustomColor) {
+        CreateCustomColoredModel(spec.customColor);
+    } else {
+        SetSharedModel();
+    }
 }
 
-void NormalEnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const {
+void EnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const {
+    const ProjectileSpec& spec = FindProjectileSpec(GetType());
     ParticleManager::GetInstance()->EmitCustom(
-        "BulletTrail_Normal", trailPos, rot, { 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 0.85f }, 0.25f);
+        spec.trailEffectName, trailPos, rot, spec.trailScale, spec.trailColor, spec.trailDuration);
 }
 
 // =========================================================================
 // BlastEnemyProjectile
 // =========================================================================
 void BlastEnemyProjectile::SetupVisualAndStats() {
-    ConfigureStats(0.7f, 5); // ロケット弾イメージで少し大きめ・5回で破壊可能
+    EnemyProjectile::SetupVisualAndStats();
     damageBarRatio_ = 1.0f;
     isHpGaugeVisible_ = false;
 
@@ -221,14 +267,6 @@ void BlastEnemyProjectile::SetupVisualAndStats() {
     hpFrameSprite_->Initialize("ui/enemyHpFrame.png");
     hpFrameSprite_->SetAnchorPoint({0.5f, 0.5f});
     hpFrameSprite_->SetScale({70.0f, 14.0f});
-
-    // 属性弾用に個別のモデルインスタンスを作成
-    CreateCustomColoredModel({1.0f, 0.8f, 0.0f, 1.0f}); // 黄色
-}
-
-void BlastEnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const {
-    ParticleManager::GetInstance()->EmitCustom(
-        "BulletTrail_Blast", trailPos, rot, { 1.3f, 1.3f, 1.3f }, { 1.0f, 0.75f, 0.1f, 0.9f }, 0.35f);
 }
 
 bool BlastEnemyProjectile::ApplyDamage(int damage) {
@@ -329,17 +367,4 @@ void BlastEnemyProjectile::DrawHpGauge() {
     if (hpDamageSprite_) hpDamageSprite_->Draw();
     if (hpFillSprite_) hpFillSprite_->Draw();
     if (hpFrameSprite_) hpFrameSprite_->Draw();
-}
-
-// =========================================================================
-// JammingEnemyProjectile
-// =========================================================================
-void JammingEnemyProjectile::SetupVisualAndStats() {
-    ConfigureStats(0.5f, 1);
-    CreateCustomColoredModel({0.0f, 0.5f, 1.0f, 1.0f}); // 青色
-}
-
-void JammingEnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const {
-    ParticleManager::GetInstance()->EmitCustom(
-        "BulletTrail_Jamming", trailPos, rot, { 1.0f, 1.0f, 1.0f }, { 0.1f, 0.65f, 1.0f, 0.9f }, 0.25f);
 }

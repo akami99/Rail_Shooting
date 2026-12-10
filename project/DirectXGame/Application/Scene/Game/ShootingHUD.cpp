@@ -1,6 +1,7 @@
 #include "ShootingHUD.h"
 #include "TextureManager.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 
@@ -39,9 +40,14 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
   }
 
   // 2. プログレスバーUI
-  TextureManager::GetInstance()->LoadTexture("ui/waveIconNormal.png");
-  TextureManager::GetInstance()->LoadTexture("ui/waveIconBoss.png");
-  TextureManager::GetInstance()->LoadTexture("ui/playerMarker.png");
+  constexpr std::array<const char*, 3> kProgressUiTextures = {
+      "ui/waveIconNormal.png",
+      "ui/waveIconBoss.png",
+      "ui/playerMarker.png",
+  };
+  for (const char* texturePath : kProgressUiTextures) {
+      TextureManager::GetInstance()->LoadTexture(texturePath);
+  }
 
   progressBg_ = std::make_unique<Sprite>();
   progressBg_->Initialize("white.png");

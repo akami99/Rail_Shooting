@@ -145,8 +145,7 @@ private:
         virtual const Vector2& GetCursorTargetPos(const Vector2& handgunPos,
                                                   const Vector2& machineGunPos) const = 0;
     };
-    class HandgunWeapon;
-    class MachineGunWeapon;
+    class DataDrivenWeapon;
 
     // 武器・弾薬状態
     std::unique_ptr<IWeapon> handgunWeapon_;

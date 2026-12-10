@@ -190,6 +190,9 @@ private:
         std::unique_ptr<Sprite> hpFrameSprite;
     };
 
+    struct EnemyStatsSpec;
+    static const EnemyStatsSpec& FindEnemyStatsSpec(EnemyType type);
+    static EnemyType ParseEnemyType(const std::string& typeName);
     static std::unique_ptr<IEnemyBehavior> CreateEnemyBehavior(EnemyType type);
     void ApplyEnemyType(EnemyInfo& enemy, EnemyType type, bool resetHpAndGauge = true) const;
 

@@ -5,6 +5,7 @@
 #include "ShootingPlayerController.h"
 #include "TextureManager.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 
@@ -47,23 +48,24 @@ void ShootingGameOverOverlay::Initialize() {
 }
 
 void ShootingGameOverOverlay::Begin(DeathReason reason, float& outGameOverTimer) {
+  struct DeathReasonTexture {
+    DeathReason reason;
+    const char* texturePath;
+  };
+  constexpr std::array<DeathReasonTexture, 5> kDeathReasonTextures = {{
+    { DeathReason::NormalBullet,   "gameover/NormalBullet.png" },
+    { DeathReason::EngineerRocket, "gameover/EngineerRocket.png" },
+    { DeathReason::CoverBlast,     "gameover/CoverBlast.png" },
+    { DeathReason::TimeUp,         "gameover/TimeUp.png" },
+    { DeathReason::DroneExplosion, "gameover/DroneExplosion.png" },
+  }};
+
   std::string reasonTexturePath = "gameover/NormalBullet.png";
-  switch (reason) {
-  case DeathReason::NormalBullet:
-    reasonTexturePath = "gameover/NormalBullet.png";
-    break;
-  case DeathReason::EngineerRocket:
-    reasonTexturePath = "gameover/EngineerRocket.png";
-    break;
-  case DeathReason::CoverBlast:
-    reasonTexturePath = "gameover/CoverBlast.png";
-    break;
-  case DeathReason::TimeUp:
-    reasonTexturePath = "gameover/TimeUp.png";
-    break;
-  case DeathReason::DroneExplosion:
-    reasonTexturePath = "gameover/DroneExplosion.png";
-    break;
+  for (const auto& entry : kDeathReasonTextures) {
+    if (entry.reason == reason) {
+      reasonTexturePath = entry.texturePath;
+      break;
+    }
   }
 
   if (deathReasonSprite_) {

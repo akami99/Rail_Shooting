@@ -7,6 +7,7 @@
 #include "ShootingEffectManager.h"
 #include "TextureManager.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #ifdef USE_IMGUI
@@ -16,89 +17,77 @@
 using namespace MathUtils;
 using namespace MathGenerators;
 
-class ShootingPlayerController::HandgunWeapon final : public ShootingPlayerController::IWeapon {
-public:
-    WeaponType GetType() const override { return WeaponType::Handgun; }
-    const char* GetName() const override { return "Handgun"; }
-    int GetAmmo() const override { return ammo_; }
-    int GetMaxAmmo() const override { return kMaxAmmo; }
-    void SetAmmo(int ammo) override { ammo_ = std::clamp(ammo, 0, kMaxAmmo); }
-    void AddAmmo(int amount) override { ammo_ = std::clamp(ammo_ + amount, 0, kMaxAmmo); }
-    float GetFireInterval() const override { return kHandgunFireInterval; }
-
-    bool WantsFireInput(bool isDemoMode, bool demoShootTriggered) const override {
-        return isDemoMode ? demoShootTriggered : Input::GetInstance()->IsMouseButtonTriggered(0);
-    }
-
-    bool TryConsumeShot(bool isInfiniteAmmo) override {
-        if (ammo_ <= 0 && !isInfiniteAmmo) {
-            return false;
-        }
-        if (!isInfiniteAmmo) {
-            ammo_--;
-        }
-        return true;
-    }
-
-    void UpdateAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
-                      std::vector<float>& currentX,
-                      std::vector<float>& targetX,
-                      const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits,
-                      std::vector<float>& mgCurrentX,
-                      std::vector<float>& mgTargetX) const override {
-        (void)mgCurrentX;
-        (void)mgTargetX;
-        for (int i = 0; i < kMaxAmmo; ++i) {
-            if (i >= 9 - ammo_) {
-                targetX[i] = 202.0f - (i - 9 + ammo_) * 20.0f;
-                currentX[i] += (targetX[i] - currentX[i]) * 0.15f;
-                ammoUnits[i]->SetTranslate({currentX[i], 648.0f});
-                ammoUnits[i]->SetColor({183.0f / 255.0f, 132.0f / 255.0f, 48.0f / 255.0f, 1.0f});
-            } else {
-                ammoUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
-            }
-            ammoUnits[i]->Update();
-        }
-        for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
-            if (i < static_cast<int>(mgAmmoUnits.size()) && mgAmmoUnits[i]) {
-                mgAmmoUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
-                mgAmmoUnits[i]->Update();
-            }
-        }
-    }
-
-    void DrawAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
-                    const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits) const override {
-        (void)mgAmmoUnits;
-        for (int i = 0; i < kMaxAmmo; ++i) {
-            if (ammoUnits[i]) {
-                ammoUnits[i]->Draw();
-            }
-        }
-    }
-
-    const Vector2& GetCursorTargetPos(const Vector2& handgunPos,
-                                      const Vector2& machineGunPos) const override {
-        (void)machineGunPos;
-        return handgunPos;
-    }
-
-private:
-    int ammo_ = kMaxAmmo;
+namespace {
+struct WeaponSpec {
+    ShootingPlayerController::WeaponType type;
+    const char* name;
+    int maxAmmo;
+    int initialAmmo;
+    float fireInterval;
+    bool holdToFire;
+    bool usePrimaryAmmoUi;
+    float ammoUiBaseX;
+    float ammoUiStepX;
+    Vector4 ammoUiColor;
 };
 
-class ShootingPlayerController::MachineGunWeapon final : public ShootingPlayerController::IWeapon {
+constexpr std::array<WeaponSpec, 2> kWeaponSpecs = {{
+    {
+        ShootingPlayerController::WeaponType::Handgun,
+        "Handgun",
+        ShootingPlayerController::kMaxAmmo,
+        ShootingPlayerController::kMaxAmmo,
+        ShootingPlayerController::kHandgunFireInterval,
+        false,
+        true,
+        202.0f,
+        20.0f,
+        { 183.0f / 255.0f, 132.0f / 255.0f, 48.0f / 255.0f, 1.0f }
+    },
+    {
+        ShootingPlayerController::WeaponType::MachineGun,
+        "MachineGun",
+        ShootingPlayerController::kMaxMachineGunAmmo,
+        0,
+        ShootingPlayerController::kMachineGunFireInterval,
+        true,
+        false,
+        218.0f,
+        3.0f,
+        { 1.0f, 0.65f, 0.15f, 1.0f }
+    }
+}};
+
+const WeaponSpec& FindWeaponSpec(ShootingPlayerController::WeaponType type) {
+    for (const auto& spec : kWeaponSpecs) {
+        if (spec.type == type) {
+            return spec;
+        }
+    }
+    return kWeaponSpecs[0];
+}
+} // namespace
+
+class ShootingPlayerController::DataDrivenWeapon final : public ShootingPlayerController::IWeapon {
 public:
-    WeaponType GetType() const override { return WeaponType::MachineGun; }
-    const char* GetName() const override { return "MachineGun"; }
+    explicit DataDrivenWeapon(const WeaponSpec& spec)
+        : spec_(spec), ammo_(spec.initialAmmo) {}
+
+    WeaponType GetType() const override { return spec_.type; }
+    const char* GetName() const override { return spec_.name; }
     int GetAmmo() const override { return ammo_; }
-    int GetMaxAmmo() const override { return kMaxMachineGunAmmo; }
-    void SetAmmo(int ammo) override { ammo_ = std::clamp(ammo, 0, kMaxMachineGunAmmo); }
-    void AddAmmo(int amount) override { ammo_ = std::clamp(ammo_ + amount, 0, kMaxMachineGunAmmo); }
-    float GetFireInterval() const override { return kMachineGunFireInterval; }
+    int GetMaxAmmo() const override { return spec_.maxAmmo; }
+    void SetAmmo(int ammo) override { ammo_ = std::clamp(ammo, 0, spec_.maxAmmo); }
+    void AddAmmo(int amount) override { ammo_ = std::clamp(ammo_ + amount, 0, spec_.maxAmmo); }
+    float GetFireInterval() const override { return spec_.fireInterval; }
 
     bool WantsFireInput(bool isDemoMode, bool demoShootTriggered) const override {
-        return isDemoMode ? demoShootTriggered : Input::GetInstance()->IsMouseButtonDown(0);
+        if (isDemoMode) {
+            return demoShootTriggered;
+        }
+        return spec_.holdToFire
+            ? Input::GetInstance()->IsMouseButtonDown(0)
+            : Input::GetInstance()->IsMouseButtonTriggered(0);
     }
 
     bool TryConsumeShot(bool isInfiniteAmmo) override {
@@ -117,43 +106,49 @@ public:
                       const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits,
                       std::vector<float>& mgCurrentX,
                       std::vector<float>& mgTargetX) const override {
-        (void)currentX;
-        (void)targetX;
-        for (int i = 0; i < kMaxAmmo; ++i) {
-            ammoUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
-            ammoUnits[i]->Update();
-        }
-        for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
-            if (i >= static_cast<int>(mgAmmoUnits.size()) || !mgAmmoUnits[i]) continue;
-            if (i >= kMaxMachineGunAmmo - ammo_) {
-                mgTargetX[i] = 218.0f - (i - kMaxMachineGunAmmo + ammo_) * 3.0f;
-                mgCurrentX[i] += (mgTargetX[i] - mgCurrentX[i]) * 0.15f;
-                mgAmmoUnits[i]->SetTranslate({mgCurrentX[i], 648.0f});
-                mgAmmoUnits[i]->SetColor({1.0f, 0.65f, 0.15f, 1.0f});
+        const auto& activeUnits = spec_.usePrimaryAmmoUi ? ammoUnits : mgAmmoUnits;
+        auto& activeCurrentX = spec_.usePrimaryAmmoUi ? currentX : mgCurrentX;
+        auto& activeTargetX = spec_.usePrimaryAmmoUi ? targetX : mgTargetX;
+        const auto& inactiveUnits = spec_.usePrimaryAmmoUi ? mgAmmoUnits : ammoUnits;
+
+        const int maxCount = spec_.maxAmmo;
+        for (int i = 0; i < maxCount; ++i) {
+            if (i >= static_cast<int>(activeUnits.size()) || !activeUnits[i]) continue;
+            if (i >= maxCount - ammo_) {
+                activeTargetX[i] = spec_.ammoUiBaseX - (i - maxCount + ammo_) * spec_.ammoUiStepX;
+                activeCurrentX[i] += (activeTargetX[i] - activeCurrentX[i]) * 0.15f;
+                activeUnits[i]->SetTranslate({activeCurrentX[i], 648.0f});
+                activeUnits[i]->SetColor(spec_.ammoUiColor);
             } else {
-                mgAmmoUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
+                activeUnits[i]->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
             }
-            mgAmmoUnits[i]->Update();
+            activeUnits[i]->Update();
+        }
+        for (const auto& unit : inactiveUnits) {
+            if (unit) {
+                unit->SetColor({0.0f, 0.0f, 0.0f, 0.0f});
+                unit->Update();
+            }
         }
     }
 
     void DrawAmmoUI(const std::vector<std::unique_ptr<Sprite>>& ammoUnits,
                     const std::vector<std::unique_ptr<Sprite>>& mgAmmoUnits) const override {
-        (void)ammoUnits;
-        for (int i = 0; i < kMaxMachineGunAmmo; ++i) {
-            if (i < static_cast<int>(mgAmmoUnits.size()) && mgAmmoUnits[i]) {
-                mgAmmoUnits[i]->Draw();
+        const auto& activeUnits = spec_.usePrimaryAmmoUi ? ammoUnits : mgAmmoUnits;
+        for (int i = 0; i < spec_.maxAmmo; ++i) {
+            if (i < static_cast<int>(activeUnits.size()) && activeUnits[i]) {
+                activeUnits[i]->Draw();
             }
         }
     }
 
     const Vector2& GetCursorTargetPos(const Vector2& handgunPos,
                                       const Vector2& machineGunPos) const override {
-        (void)handgunPos;
-        return machineGunPos;
+        return spec_.usePrimaryAmmoUi ? handgunPos : machineGunPos;
     }
 
 private:
+    const WeaponSpec& spec_;
     int ammo_ = 0;
 };
 
@@ -200,8 +195,8 @@ void ShootingPlayerController::ApplyUiAlpha(float alpha) {
 }
 
 void ShootingPlayerController::Initialize(const std::string& crosshairPath) {
-  handgunWeapon_ = std::make_unique<HandgunWeapon>();
-  machineGunWeapon_ = std::make_unique<MachineGunWeapon>();
+  handgunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::Handgun));
+  machineGunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::MachineGun));
   activeWeapon_ = handgunWeapon_.get();
   TextureManager::GetInstance()->LoadTexture(crosshairPath);
   TextureManager::GetInstance()->LoadTexture("white.png");
@@ -304,8 +299,8 @@ void ShootingPlayerController::Finalize() {
 
 void ShootingPlayerController::ResetState(bool resetMachineGunAmmo) {
   hp_ = kMaxHp;
-  if (!handgunWeapon_) handgunWeapon_ = std::make_unique<HandgunWeapon>();
-  if (!machineGunWeapon_) machineGunWeapon_ = std::make_unique<MachineGunWeapon>();
+  if (!handgunWeapon_) handgunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::Handgun));
+  if (!machineGunWeapon_) machineGunWeapon_ = std::make_unique<DataDrivenWeapon>(FindWeaponSpec(WeaponType::MachineGun));
   activeWeapon_ = handgunWeapon_.get();
   handgunWeapon_->SetAmmo(kMaxAmmo);
   if (resetMachineGunAmmo) {

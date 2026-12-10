@@ -68,8 +68,8 @@ protected:
     void ConfigureStats(float radius, int maxHp);
     void SetSharedModel();
     void CreateCustomColoredModel(const Vector4& color);
-    virtual void SetupVisualAndStats() = 0;
-    virtual void EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const = 0;
+    virtual void SetupVisualAndStats();
+    virtual void EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const;
 
 private:
     std::unique_ptr<Object3d> object_;
@@ -93,10 +93,6 @@ private:
 class NormalEnemyProjectile : public EnemyProjectile {
 public:
     Type GetType() const override { return Type::Normal; }
-
-protected:
-    void SetupVisualAndStats() override;
-    void EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const override;
 };
 
 /// <summary>
@@ -114,7 +110,6 @@ public:
 
 protected:
     void SetupVisualAndStats() override;
-    void EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const override;
 
 private:
     float damageBarRatio_ = 1.0f;
@@ -132,8 +127,4 @@ class JammingEnemyProjectile : public EnemyProjectile {
 public:
     Type GetType() const override { return Type::Jamming; }
     bool IsJamming() const override { return true; }
-
-protected:
-    void SetupVisualAndStats() override;
-    void EmitTrailEffect(const Vector3& trailPos, const Vector3& rot) const override;
 };
