@@ -3,6 +3,7 @@
 #include "SwarmTypes.h"
 #include "Model/Model.h"
 #include "Camera/Camera.h"
+#include "Sprite/HpGaugeWidget.h"
 #include "Sprite/Sprite.h"
 #include <d3d12.h>
 #include <wrl/client.h>
@@ -44,14 +45,9 @@ public:
         float hitRadius = 2.2f;
         int hp = 1;
         int maxHp = 1;
-        float damageBarRatio = 1.0f;
         bool isFinalGroup = false;
         bool isDead = false;
-        bool isHpGaugeVisible = false;
-        std::unique_ptr<Sprite> hpBgSprite;
-        std::unique_ptr<Sprite> hpDamageSprite;
-        std::unique_ptr<Sprite> hpFillSprite;
-        std::unique_ptr<Sprite> hpFrameSprite;
+        HpGaugeWidget hpGauge;
     };
 
     // フレームごとのイベント通知（エフェクト・スコア・被弾・クリア判定用）

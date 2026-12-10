@@ -145,8 +145,7 @@ void ShootingWaveManager::ApplyEnemyType(EnemyInfo& enemy, EnemyType type, bool 
     if (resetHpAndGauge && enemy.behavior) {
         enemy.maxHp = enemy.behavior->GetMaxHp();
         enemy.hp = enemy.maxHp;
-        enemy.damageBarRatio = 1.0f;
-        enemy.isHpGaugeVisible = false;
+        enemy.hpGauge.Reset();
     }
 }
 
@@ -206,7 +205,7 @@ void ShootingWaveManager::Initialize(const LevelData* levelData,
   hasPendingSwarmAttack_ = false;
   swarmBattleTimer_ = 0.0f;
   hasSpawnedBossEntrance_ = false;
-  bossDamageBarRatio_ = 1.0f;
+  bossHpGauge_.Reset();
 
   if (levelData) {
     for (const auto& enemyData : levelData->enemies) {
@@ -247,28 +246,7 @@ void ShootingWaveManager::Initialize(const LevelData* levelData,
     for (auto& enemy : enemies_) {
       enemy.maxHp = enemy.behavior->GetMaxHp();
       enemy.hp = enemy.maxHp;
-      enemy.damageBarRatio = 1.0f;
-      enemy.isHpGaugeVisible = false;
-
-      enemy.hpBgSprite = std::make_unique<Sprite>();
-      enemy.hpBgSprite->Initialize("white.png");
-      enemy.hpBgSprite->SetAnchorPoint({0.0f, 0.5f});
-      enemy.hpBgSprite->SetColor({0.08f, 0.08f, 0.08f, 0.85f});
-
-      enemy.hpDamageSprite = std::make_unique<Sprite>();
-      enemy.hpDamageSprite->Initialize("white.png");
-      enemy.hpDamageSprite->SetAnchorPoint({0.0f, 0.5f});
-      enemy.hpDamageSprite->SetColor({1.0f, 0.2f, 0.1f, 0.9f});
-
-      enemy.hpFillSprite = std::make_unique<Sprite>();
-      enemy.hpFillSprite->Initialize("white.png");
-      enemy.hpFillSprite->SetAnchorPoint({0.0f, 0.5f});
-      enemy.hpFillSprite->SetColor({1.0f, 0.85f, 0.1f, 1.0f});
-
-      enemy.hpFrameSprite = std::make_unique<Sprite>();
-      enemy.hpFrameSprite->Initialize("ui/enemyHpFrame.png");
-      enemy.hpFrameSprite->SetAnchorPoint({0.5f, 0.5f});
-      enemy.hpFrameSprite->SetScale({84.0f, 16.0f});
+      enemy.hpGauge.Initialize({ 84.0f, 16.0f });
     }
 
     for (size_t i = 0; i < enemies_.size(); ++i) {
@@ -323,25 +301,7 @@ void ShootingWaveManager::Initialize(const LevelData* levelData,
   ambientSwarmManager_->SetDroneScale(0.24f);
 
   // ボス全体HPゲージUIの初期化
-  bossHpBgSprite_ = std::make_unique<Sprite>();
-  bossHpBgSprite_->Initialize("white.png");
-  bossHpBgSprite_->SetAnchorPoint({0.0f, 0.5f});
-  bossHpBgSprite_->SetColor({0.08f, 0.08f, 0.08f, 0.85f});
-
-  bossHpDamageSprite_ = std::make_unique<Sprite>();
-  bossHpDamageSprite_->Initialize("white.png");
-  bossHpDamageSprite_->SetAnchorPoint({0.0f, 0.5f});
-  bossHpDamageSprite_->SetColor({1.0f, 0.2f, 0.1f, 0.9f});
-
-  bossHpFillSprite_ = std::make_unique<Sprite>();
-  bossHpFillSprite_->Initialize("white.png");
-  bossHpFillSprite_->SetAnchorPoint({0.0f, 0.5f});
-  bossHpFillSprite_->SetColor({0.2f, 0.95f, 0.7f, 1.0f});
-
-  bossHpFrameSprite_ = std::make_unique<Sprite>();
-  bossHpFrameSprite_->Initialize("ui/enemyHpFrame.png");
-  bossHpFrameSprite_->SetAnchorPoint({0.5f, 0.5f});
-  bossHpFrameSprite_->SetScale({380.0f, 22.0f});
+  bossHpGauge_.Initialize({ 380.0f, 22.0f }, { 0.2f, 0.95f, 0.7f, 1.0f });
 }
 
 void ShootingWaveManager::AddObserver(IShootingEventObserver* observer) {
@@ -527,7 +487,7 @@ void ShootingWaveManager::UpdateBossIntro(float phaseTimer, float bossIntroTotal
 
 void ShootingWaveManager::BeginSwarmBattle(const Vector3& basePos, float baseYaw) {
   swarmBattleTimer_ = 0.0f;
-  bossDamageBarRatio_ = 1.0f;
+  bossHpGauge_.Reset();
   if (swarmManager_) {
     swarmManager_->StartBossBattle(kSpawnSwarmCount, basePos, baseYaw, hasSpawnedBossEntrance_);
   }
@@ -975,7 +935,7 @@ void ShootingWaveManager::ProcessPlayerShot(
       hitEnemy->hp = 0;
       hitEnemy->isDead = true;
       hitEnemy->isActive = false;
-      hitEnemy->isHpGaugeVisible = false;
+      hitEnemy->hpGauge.SetVisible(false);
       hitEnemy->deathTimer = 0.0f;
       if (hitEnemy->behavior->DropsMachineGunAmmoOnDeath()) {
         NotifyEliteEnemyDefeated(enemyPos);
@@ -1070,17 +1030,9 @@ ShootingWaveManager::SwarmStepResult ShootingWaveManager::UpdateSwarmSimulation(
 void ShootingWaveManager::UpdateHpGauges(Camera* camera, float clientWidth, float clientHeight,
                                          float railProgress, bool isSwarmBattle) {
   if (!camera) return;
-  const Matrix4x4& vp = camera->GetViewProjectionMatrix();
-  const Vector3& camPos = camera->GetTranslate();
-  const Vector3& camRot = camera->GetRotate();
-  Vector3 camForward = {
-      std::cos(camRot.x) * std::sin(camRot.y),
-      -std::sin(camRot.x),
-      std::cos(camRot.x) * std::cos(camRot.y)
-  };
 
   for (auto& enemy : enemies_) {
-    enemy.isHpGaugeVisible = false;
+    enemy.hpGauge.SetVisible(false);
     if (enemy.isDead || enemy.maxHp <= 1 || enemy.hp >= enemy.maxHp) {
       continue;
     }
@@ -1091,104 +1043,29 @@ void ShootingWaveManager::UpdateHpGauges(Camera* camera, float clientWidth, floa
     }
 
     Vector3 headWorldPos = Add(enemy.object->GetTranslate(), {0.0f, 1.6f, 0.0f});
-    Vector3 toHead = Subtract(headWorldPos, camPos);
-    if (Dot(toHead, camForward) <= 0.1f) continue;
+    Vector2 screenPos{};
+    if (!camera->TryWorldToScreen(headWorldPos, clientWidth, clientHeight, screenPos)) continue;
 
-    Vector3 ndc = TransformPoint(headWorldPos, vp);
-    if (ndc.z < 0.0f || ndc.z > 1.0f) continue;
-
-    float screenX = (ndc.x * 0.5f + 0.5f) * clientWidth;
-    float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
-
-    float targetRatio = (std::max)(0.0f, static_cast<float>(enemy.hp) / static_cast<float>(enemy.maxHp));
-    if (enemy.damageBarRatio > targetRatio) {
-      enemy.damageBarRatio -= (enemy.damageBarRatio - targetRatio) * 0.10f;
-      if (enemy.damageBarRatio - targetRatio < 0.005f) {
-        enemy.damageBarRatio = targetRatio;
-      }
-    } else {
-      enemy.damageBarRatio = targetRatio;
-    }
-
-    const float kBarFullWidth = 74.0f;
-    const float kBarHeight = 8.0f;
-    float barLeftX = screenX - kBarFullWidth * 0.5f;
-
-    if (enemy.hpBgSprite) {
-      enemy.hpBgSprite->SetTranslate({barLeftX, screenY});
-      enemy.hpBgSprite->SetScale({kBarFullWidth, kBarHeight});
-      enemy.hpBgSprite->Update();
-    }
-    if (enemy.hpDamageSprite) {
-      enemy.hpDamageSprite->SetTranslate({barLeftX, screenY});
-      enemy.hpDamageSprite->SetScale({kBarFullWidth * enemy.damageBarRatio, kBarHeight});
-      enemy.hpDamageSprite->Update();
-    }
-    if (enemy.hpFillSprite) {
-      enemy.hpFillSprite->SetTranslate({barLeftX, screenY});
-      enemy.hpFillSprite->SetScale({kBarFullWidth * targetRatio, kBarHeight});
-      enemy.hpFillSprite->SetColor(targetRatio <= 0.35f ? Vector4{1.0f, 0.35f, 0.1f, 1.0f} : Vector4{1.0f, 0.85f, 0.1f, 1.0f});
-      enemy.hpFillSprite->Update();
-    }
-    if (enemy.hpFrameSprite) {
-      enemy.hpFrameSprite->SetTranslate({screenX, screenY});
-      enemy.hpFrameSprite->SetScale({84.0f, 16.0f});
-      enemy.hpFrameSprite->Update();
-    }
-
-    enemy.isHpGaugeVisible = true;
+    const float targetRatio = static_cast<float>(enemy.hp) / static_cast<float>(enemy.maxHp);
+    enemy.hpGauge.UpdateStandard(screenPos, 74.0f, 8.0f, { 84.0f, 16.0f }, targetRatio, 0.35f, 0.10f);
   }
 
   if (swarmManager_ && swarmManager_->IsActive()) {
     swarmManager_->UpdateHpGauges(camera, clientWidth, clientHeight);
 
     if (isSwarmBattle && swarmManager_->IsBossMode()) {
-      float maxHp = static_cast<float>((std::max)(1u, swarmManager_->GetMaxBossHp()));
-      float curHp = static_cast<float>(swarmManager_->GetAliveDroneCount());
-      float targetRatio = std::clamp(curHp / maxHp, 0.0f, 1.0f);
-      if (bossDamageBarRatio_ > targetRatio) {
-        bossDamageBarRatio_ -= (bossDamageBarRatio_ - targetRatio) * 0.10f;
-        if (bossDamageBarRatio_ - targetRatio < 0.003f) {
-          bossDamageBarRatio_ = targetRatio;
-        }
-      } else {
-        bossDamageBarRatio_ = targetRatio;
-      }
+      const float maxHp = static_cast<float>((std::max)(1u, swarmManager_->GetMaxBossHp()));
+      const float curHp = static_cast<float>(swarmManager_->GetAliveDroneCount());
+      const float targetRatio = std::clamp(curHp / maxHp, 0.0f, 1.0f);
 
-      const float kBossBarWidth = 360.0f;
-      const float kBossBarHeight = 12.0f;
-      const float kBossBarCenterX = 640.0f;
-      const float kBossBarCenterY = 128.0f;
-      float barLeftX = kBossBarCenterX - kBossBarWidth * 0.5f;
-
-      if (bossHpBgSprite_) {
-        bossHpBgSprite_->SetTranslate({barLeftX, kBossBarCenterY});
-        bossHpBgSprite_->SetScale({kBossBarWidth, kBossBarHeight});
-        bossHpBgSprite_->Update();
+      const int bPhase = swarmManager_->GetBossPhase();
+      Vector4 bossColor = { 0.2f, 0.95f, 0.7f, 1.0f };
+      if (bPhase == 3) {
+        bossColor = { 1.0f, 0.2f, 0.15f, 1.0f };
+      } else if (bPhase == 2) {
+        bossColor = { 1.0f, 0.75f, 0.1f, 1.0f };
       }
-      if (bossHpDamageSprite_) {
-        bossHpDamageSprite_->SetTranslate({barLeftX, kBossBarCenterY});
-        bossHpDamageSprite_->SetScale({kBossBarWidth * bossDamageBarRatio_, kBossBarHeight});
-        bossHpDamageSprite_->Update();
-      }
-      if (bossHpFillSprite_) {
-        bossHpFillSprite_->SetTranslate({barLeftX, kBossBarCenterY});
-        bossHpFillSprite_->SetScale({kBossBarWidth * targetRatio, kBossBarHeight});
-        int bPhase = swarmManager_->GetBossPhase();
-        if (bPhase == 3) {
-          bossHpFillSprite_->SetColor({1.0f, 0.2f, 0.15f, 1.0f});
-        } else if (bPhase == 2) {
-          bossHpFillSprite_->SetColor({1.0f, 0.75f, 0.1f, 1.0f});
-        } else {
-          bossHpFillSprite_->SetColor({0.2f, 0.95f, 0.7f, 1.0f});
-        }
-        bossHpFillSprite_->Update();
-      }
-      if (bossHpFrameSprite_) {
-        bossHpFrameSprite_->SetTranslate({kBossBarCenterX, kBossBarCenterY});
-        bossHpFrameSprite_->SetScale({kBossBarWidth + 20.0f, kBossBarHeight + 10.0f});
-        bossHpFrameSprite_->Update();
-      }
+      bossHpGauge_.Update({ 640.0f, 128.0f }, 360.0f, 12.0f, { 380.0f, 22.0f }, targetRatio, bossColor, 0.10f, 0.003f);
     }
   }
 
@@ -1414,7 +1291,7 @@ void ShootingWaveManager::JumpToBossBattle(const Vector3& basePos, float baseYaw
   for (auto& enemy : enemies_) {
     enemy.isDead = true;
     enemy.isActive = false;
-    enemy.isHpGaugeVisible = false;
+    enemy.hpGauge.SetVisible(false);
     enemy.deathTimer = 1.0f;
   }
   projectiles_.clear();
@@ -1427,7 +1304,7 @@ void ShootingWaveManager::JumpToBossBattle(const Vector3& basePos, float baseYaw
     ambientSwarmManager_->ClearDrones();
   }
   swarmBattleTimer_ = 0.0f;
-  bossDamageBarRatio_ = 1.0f;
+  bossHpGauge_.Reset();
 }
 
 void ShootingWaveManager::KillAllForAutoClear() {
@@ -1441,7 +1318,7 @@ void ShootingWaveManager::KillAllForAutoClear() {
   for (auto& enemy : enemies_) {
     enemy.isDead = true;
     enemy.isActive = false;
-    enemy.isHpGaugeVisible = false;
+    enemy.hpGauge.SetVisible(false);
     enemy.isHitShotReserved = false;
     enemy.deathTimer = 1.0f;
   }
@@ -1475,22 +1352,14 @@ void ShootingWaveManager::DrawEnemiesAndProjectiles(float railProgress, bool dra
 }
 
 void ShootingWaveManager::DrawHpGauges(bool isSwarmBattle) {
-  for (auto& enemy : enemies_) {
-    if (enemy.isHpGaugeVisible) {
-      if (enemy.hpBgSprite) enemy.hpBgSprite->Draw();
-      if (enemy.hpDamageSprite) enemy.hpDamageSprite->Draw();
-      if (enemy.hpFillSprite) enemy.hpFillSprite->Draw();
-      if (enemy.hpFrameSprite) enemy.hpFrameSprite->Draw();
-    }
+  for (const auto& enemy : enemies_) {
+    enemy.hpGauge.Draw();
   }
 
   if (swarmManager_ && swarmManager_->IsActive()) {
     swarmManager_->DrawHpGauges();
     if (isSwarmBattle && swarmManager_->IsBossMode()) {
-      if (bossHpBgSprite_) bossHpBgSprite_->Draw();
-      if (bossHpDamageSprite_) bossHpDamageSprite_->Draw();
-      if (bossHpFillSprite_) bossHpFillSprite_->Draw();
-      if (bossHpFrameSprite_) bossHpFrameSprite_->Draw();
+      bossHpGauge_.Draw();
     }
   }
 

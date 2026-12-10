@@ -1,4 +1,5 @@
 #pragma once
+#include "HpGaugeWidget.h"
 #include "Object3d.h"
 #include "Sprite.h"
 #include <memory>
@@ -112,12 +113,7 @@ protected:
     void SetupVisualAndStats() override;
 
 private:
-    float damageBarRatio_ = 1.0f;
-    bool isHpGaugeVisible_ = false;
-    std::unique_ptr<Sprite> hpBgSprite_;
-    std::unique_ptr<Sprite> hpDamageSprite_;
-    std::unique_ptr<Sprite> hpFillSprite_;
-    std::unique_ptr<Sprite> hpFrameSprite_;
+    HpGaugeWidget hpGauge_;
 };
 
 /// <summary>

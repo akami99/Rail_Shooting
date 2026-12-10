@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <d3d12.h>
+#include <memory>
 #include <wrl/client.h>
 #include <string>
 
@@ -88,6 +89,24 @@ public: // メンバ関数
 
   // 描画処理
   void Draw();
+
+  // 生成＋初期設定をまとめたヘルパー
+  static std::unique_ptr<Sprite> Create(
+      const std::string& texturePath,
+      const Vector2& translate = { 0.0f, 0.0f },
+      const Vector2& scale = { -1.0f, -1.0f },
+      const Vector4& color = { 1.0f, 1.0f, 1.0f, 1.0f },
+      const Vector2& anchorPoint = { 0.0f, 0.0f }) {
+    auto sprite = std::make_unique<Sprite>();
+    sprite->Initialize(texturePath);
+    sprite->SetAnchorPoint(anchorPoint);
+    sprite->SetTranslate(translate);
+    if (scale.x >= 0.0f && scale.y >= 0.0f) {
+      sprite->SetScale(scale);
+    }
+    sprite->SetColor(color);
+    return sprite;
+  }
 
   // getter
 

@@ -64,30 +64,18 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
   lifeSegments_ = lifeSegments;
 
   // 1. ライフUI
-  lifeBg_ = std::make_unique<Sprite>();
-  lifeBg_->Initialize("white.png");
-  lifeBg_->SetTranslate({ 1140.0f, 30.0f });
-  lifeBg_->SetScale({ 110.0f, 50.0f });
-  lifeBg_->SetColor({ 0.2f, 0.2f, 0.2f, 0.8f });
+  lifeBg_ = Sprite::Create("white.png", { 1140.0f, 30.0f }, { 110.0f, 50.0f }, { 0.2f, 0.2f, 0.2f, 0.8f });
 
   lifeUnits_.clear();
   for (int i = 0; i < lifeSegments_; ++i) {
-    auto unit = std::make_unique<Sprite>();
-    unit->Initialize("white.png");
-    unit->SetTranslate({ 1150.0f + i * 30.0f, 37.0f });
-    unit->SetScale({ 30.0f, 36.0f });
-    unit->SetColor({ 1.0f, 0.0f, 0.0f, 1.0f });
-    lifeUnits_.push_back(std::move(unit));
+    lifeUnits_.push_back(Sprite::Create(
+        "white.png", { 1150.0f + i * 30.0f, 37.0f }, { 30.0f, 36.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }));
   }
 
   lifeDividers_.clear();
   for (int i = 0; i < lifeSegments_ - 1; ++i) {
-    auto divider = std::make_unique<Sprite>();
-    divider->Initialize("white.png");
-    divider->SetTranslate({ 1150.0f + (i + 1) * 30.0f - 1.0f, 37.0f });
-    divider->SetScale({ 2.0f, 36.0f });
-    divider->SetColor({ 0.15f, 0.15f, 0.15f, 0.95f });
-    lifeDividers_.push_back(std::move(divider));
+    lifeDividers_.push_back(Sprite::Create(
+        "white.png", { 1150.0f + (i + 1) * 30.0f - 1.0f, 37.0f }, { 2.0f, 36.0f }, { 0.15f, 0.15f, 0.15f, 0.95f }));
   }
 
   // 2. プログレスバーUI
@@ -100,17 +88,8 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
       TextureManager::GetInstance()->LoadTexture(texturePath);
   }
 
-  progressBg_ = std::make_unique<Sprite>();
-  progressBg_->Initialize("white.png");
-  progressBg_->SetTranslate(progressPos_);
-  progressBg_->SetScale(progressSize_);
-  progressBg_->SetColor({ 0.1f, 0.15f, 0.35f, 0.75f });
-
-  progressBar_ = std::make_unique<Sprite>();
-  progressBar_->Initialize("white.png");
-  progressBar_->SetTranslate(progressPos_);
-  progressBar_->SetScale({ 0.0f, 16.0f });
-  progressBar_->SetColor({ 0.2f, 0.9f, 1.0f, 1.0f });
+  progressBg_ = Sprite::Create("white.png", progressPos_, progressSize_, { 0.1f, 0.15f, 0.35f, 0.75f });
+  progressBar_ = Sprite::Create("white.png", progressPos_, { 0.0f, 16.0f }, { 0.2f, 0.9f, 1.0f, 1.0f });
 
   waveTickSprites_.clear();
   waveIconSprites_.clear();
@@ -119,34 +98,22 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
     ratio = std::clamp(ratio, 0.0f, 1.0f);
     float markerX = progressPos_.x + progressSize_.x * ratio;
 
-    auto tick = std::make_unique<Sprite>();
-    tick->Initialize("white.png");
-    tick->SetAnchorPoint({ 0.5f, 0.5f });
-    tick->SetTranslate({ markerX, 56.0f });
-    tick->SetScale({ 2.0f, 20.0f });
-    tick->SetColor({ 1.0f, 1.0f, 1.0f, 0.85f });
-    waveTickSprites_.push_back(std::move(tick));
-
-    auto icon = std::make_unique<Sprite>();
-    icon->Initialize("ui/waveIconNormal.png");
-    icon->SetAnchorPoint({ 0.5f, 0.5f });
-    icon->SetTranslate({ markerX, 37.0f });
-    icon->SetScale({ 20.0f, 20.0f });
-    waveIconSprites_.push_back(std::move(icon));
+    waveTickSprites_.push_back(Sprite::Create(
+        "white.png", { markerX, 56.0f }, { 2.0f, 20.0f }, { 1.0f, 1.0f, 1.0f, 0.85f }, { 0.5f, 0.5f }));
+    waveIconSprites_.push_back(Sprite::Create(
+        "ui/waveIconNormal.png", { markerX, 37.0f }, { 20.0f, 20.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f }));
   }
 
-  bossWaveIconSprite_ = std::make_unique<Sprite>();
-  bossWaveIconSprite_->Initialize("ui/waveIconBoss.png");
-  bossWaveIconSprite_->SetAnchorPoint({ 0.5f, 0.5f });
-  bossWaveIconSprite_->SetTranslate({ progressPos_.x + progressSize_.x + bossIconScale_ * 0.5f + bossIconSpacing_,
-                                      progressPos_.y + progressSize_.y * 0.5f });
-  bossWaveIconSprite_->SetScale({ bossIconScale_, bossIconScale_ });
+  bossWaveIconSprite_ = Sprite::Create(
+      "ui/waveIconBoss.png",
+      { progressPos_.x + progressSize_.x + bossIconScale_ * 0.5f + bossIconSpacing_,
+        progressPos_.y + progressSize_.y * 0.5f },
+      { bossIconScale_, bossIconScale_ },
+      { 1.0f, 1.0f, 1.0f, 1.0f },
+      { 0.5f, 0.5f });
 
-  playerMarkerSprite_ = std::make_unique<Sprite>();
-  playerMarkerSprite_->Initialize("ui/playerMarker.png");
-  playerMarkerSprite_->SetAnchorPoint({ 0.5f, 0.5f });
-  playerMarkerSprite_->SetTranslate({ 480.0f, 48.0f });
-  playerMarkerSprite_->SetScale({ 16.0f, 16.0f });
+  playerMarkerSprite_ = Sprite::Create(
+      "ui/playerMarker.png", { 480.0f, 48.0f }, { 16.0f, 16.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
 
   std::vector<bool> emptyCleared(sectionProgresses.size(), false);
   UpdateGameplayProgressBar(0.0f, maxProgress, sectionProgresses, emptyCleared, false, false, 0.0f);

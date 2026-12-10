@@ -245,33 +245,12 @@ void EnemyProjectile::EmitTrailEffect(const Vector3& trailPos, const Vector3& ro
 // =========================================================================
 void BlastEnemyProjectile::SetupVisualAndStats() {
     EnemyProjectile::SetupVisualAndStats();
-    damageBarRatio_ = 1.0f;
-    isHpGaugeVisible_ = false;
-
-    hpBgSprite_ = std::make_unique<Sprite>();
-    hpBgSprite_->Initialize("white.png");
-    hpBgSprite_->SetAnchorPoint({0.0f, 0.5f});
-    hpBgSprite_->SetColor({0.08f, 0.08f, 0.08f, 0.85f});
-
-    hpDamageSprite_ = std::make_unique<Sprite>();
-    hpDamageSprite_->Initialize("white.png");
-    hpDamageSprite_->SetAnchorPoint({0.0f, 0.5f});
-    hpDamageSprite_->SetColor({1.0f, 0.2f, 0.1f, 0.9f});
-
-    hpFillSprite_ = std::make_unique<Sprite>();
-    hpFillSprite_->Initialize("white.png");
-    hpFillSprite_->SetAnchorPoint({0.0f, 0.5f});
-    hpFillSprite_->SetColor({1.0f, 0.85f, 0.1f, 1.0f});
-
-    hpFrameSprite_ = std::make_unique<Sprite>();
-    hpFrameSprite_->Initialize("ui/enemyHpFrame.png");
-    hpFrameSprite_->SetAnchorPoint({0.5f, 0.5f});
-    hpFrameSprite_->SetScale({70.0f, 14.0f});
+    hpGauge_.Initialize({ 70.0f, 14.0f });
 }
 
 bool BlastEnemyProjectile::ApplyDamage(int damage) {
     if (EnemyProjectile::ApplyDamage(damage)) {
-        isHpGaugeVisible_ = false;
+        hpGauge_.SetVisible(false);
         return true;
     }
     return false;
@@ -279,92 +258,27 @@ bool BlastEnemyProjectile::ApplyDamage(int damage) {
 
 void BlastEnemyProjectile::Reset(const Vector3& position, const Vector3& velocity) {
     EnemyProjectile::Reset(position, velocity);
-    damageBarRatio_ = 1.0f;
-    isHpGaugeVisible_ = false;
+    hpGauge_.Reset();
 }
 
 void BlastEnemyProjectile::UpdateHpGauge(Camera* camera, float clientWidth, float clientHeight) {
-    isHpGaugeVisible_ = false;
+    hpGauge_.SetVisible(false);
     // 生存中 かつ 一度でもダメージを受けている（hp < maxHp）場合のみ表示
     if (IsDead() || !camera || GetMaxHp() <= 1 || GetHp() >= GetMaxHp()) {
         return;
     }
 
-    Vector3 camPos = camera->GetTranslate();
-    Vector3 camRot = camera->GetRotate();
-    Vector3 camForward = {
-        std::cos(camRot.x) * std::sin(camRot.y),
-        -std::sin(camRot.x),
-        std::cos(camRot.x) * std::cos(camRot.y)
-    };
-
     // ランチャー弾の上部ワールド座標（中心からY+0.9m上）
     Vector3 headWorldPos = MathUtils::Add(GetPosition(), {0.0f, 0.9f, 0.0f});
-    Vector3 toHead = MathUtils::Subtract(headWorldPos, camPos);
-    if (MathUtils::Dot(toHead, camForward) <= 0.1f) {
+    Vector2 screenPos{};
+    if (!camera->TryWorldToScreen(headWorldPos, clientWidth, clientHeight, screenPos)) {
         return;
     }
 
-    Matrix4x4 vp = camera->GetViewProjectionMatrix();
-    Vector3 ndc = MathUtils::TransformPoint(headWorldPos, vp);
-    if (ndc.z < 0.0f || ndc.z > 1.0f) {
-        return;
-    }
-
-    float screenX = (ndc.x * 0.5f + 0.5f) * clientWidth;
-    float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
-
-    // 目標HP比率と赤残像バーのイージング追従
-    float targetRatio = static_cast<float>(GetHp()) / static_cast<float>(GetMaxHp());
-    if (targetRatio < 0.0f) targetRatio = 0.0f;
-    if (damageBarRatio_ > targetRatio) {
-        damageBarRatio_ -= (damageBarRatio_ - targetRatio) * 0.12f;
-        if (damageBarRatio_ - targetRatio < 0.005f) {
-            damageBarRatio_ = targetRatio;
-        }
-    } else {
-        damageBarRatio_ = targetRatio;
-    }
-
-    const float kBarFullWidth = 62.0f;
-    const float kBarHeight = 7.0f;
-    float barLeftX = screenX - kBarFullWidth * 0.5f;
-
-    if (hpBgSprite_) {
-        hpBgSprite_->SetTranslate({barLeftX, screenY});
-        hpBgSprite_->SetScale({kBarFullWidth, kBarHeight});
-        hpBgSprite_->Update();
-    }
-    if (hpDamageSprite_) {
-        hpDamageSprite_->SetTranslate({barLeftX, screenY});
-        hpDamageSprite_->SetScale({kBarFullWidth * damageBarRatio_, kBarHeight});
-        hpDamageSprite_->Update();
-    }
-    if (hpFillSprite_) {
-        hpFillSprite_->SetTranslate({barLeftX, screenY});
-        hpFillSprite_->SetScale({kBarFullWidth * targetRatio, kBarHeight});
-        if (targetRatio <= 0.4f) {
-            hpFillSprite_->SetColor({1.0f, 0.35f, 0.1f, 1.0f});
-        } else {
-            hpFillSprite_->SetColor({1.0f, 0.85f, 0.1f, 1.0f});
-        }
-        hpFillSprite_->Update();
-    }
-    if (hpFrameSprite_) {
-        hpFrameSprite_->SetTranslate({screenX, screenY});
-        hpFrameSprite_->SetScale({70.0f, 14.0f});
-        hpFrameSprite_->Update();
-    }
-
-    isHpGaugeVisible_ = true;
+    const float targetRatio = static_cast<float>(GetHp()) / static_cast<float>(GetMaxHp());
+    hpGauge_.UpdateStandard(screenPos, 62.0f, 7.0f, { 70.0f, 14.0f }, targetRatio, 0.4f);
 }
 
 void BlastEnemyProjectile::DrawHpGauge() {
-    if (!isHpGaugeVisible_) {
-        return;
-    }
-    if (hpBgSprite_) hpBgSprite_->Draw();
-    if (hpDamageSprite_) hpDamageSprite_->Draw();
-    if (hpFillSprite_) hpFillSprite_->Draw();
-    if (hpFrameSprite_) hpFrameSprite_->Draw();
+    hpGauge_.Draw();
 }

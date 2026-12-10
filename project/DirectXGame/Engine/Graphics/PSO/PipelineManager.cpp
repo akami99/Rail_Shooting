@@ -586,22 +586,7 @@ void PipelineManager::CreateRootSignature() {
 	spriteRootSignatureDesc.NumStaticSamplers = _countof(staticSamplers);
 
 	// シリアライズと生成
-	ComPtr<ID3DBlob> spriteSignatureBlob = nullptr;
-	ComPtr<ID3DBlob> spriteErrorBlob = nullptr;
-
-	hr = D3D12SerializeRootSignature(&spriteRootSignatureDesc,
-		D3D_ROOT_SIGNATURE_VERSION_1,
-		&spriteSignatureBlob, &spriteErrorBlob);
-	// エラーチェックと生成処理...
-	if (FAILED(hr)) {
-		Logger::Log("ERROR: " + std::string(reinterpret_cast<char*>(spriteErrorBlob->GetBufferPointer())));
-		assert(false);
-	}
-	hr = DX12Context::GetInstance()->GetDevice()->CreateRootSignature(
-		0, spriteSignatureBlob->GetBufferPointer(),
-		spriteSignatureBlob->GetBufferSize(),
-		IID_PPV_ARGS(&rootSignatureSprite_));
-	assert(SUCCEEDED(hr));
+	rootSignatureSprite_ = CreateRootSignatureFromDesc(spriteRootSignatureDesc);
 
 #pragma endregion Sprite用のRootSignature作成ここまで
 
@@ -723,22 +708,8 @@ void PipelineManager::CreateRootSignature() {
 	object3dRootSignatureDesc.pStaticSamplers = staticSamplers;
 	object3dRootSignatureDesc.NumStaticSamplers = _countof(staticSamplers);
 
-	// シリアライズしてバイナリにする
-	ComPtr<ID3DBlob> object3dSignatureBlob = nullptr;
-	ComPtr<ID3DBlob> object3dErrorBlob = nullptr;
-
-	hr = D3D12SerializeRootSignature(&object3dRootSignatureDesc,
-		D3D_ROOT_SIGNATURE_VERSION_1,
-		&object3dSignatureBlob, &object3dErrorBlob);
-	if (FAILED(hr)) {
-		Logger::Log("ERROR: " + std::string(reinterpret_cast<char*>(object3dErrorBlob->GetBufferPointer())));
-		assert(false);
-	}
-	// バイナリを元に生成
-	hr = DX12Context::GetInstance()->GetDevice()->CreateRootSignature(
-		0, object3dSignatureBlob->GetBufferPointer(),
-		object3dSignatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature3D_));
-	assert(SUCCEEDED(hr));
+	// シリアライズして生成
+	rootSignature3D_ = CreateRootSignatureFromDesc(object3dRootSignatureDesc);
 
 #pragma endregion Object3d用のRootSignature作成ここまで
 
@@ -800,23 +771,8 @@ void PipelineManager::CreateRootSignature() {
 	particleRootSignatureDesc.pStaticSamplers = staticSamplers;
 	particleRootSignatureDesc.NumStaticSamplers = _countof(staticSamplers);
 
-	// シリアライズしてバイナリにする
-	ComPtr<ID3DBlob> particleSignatureBlob = nullptr;
-	ComPtr<ID3DBlob> particleErrorBlob = nullptr;
-
-	hr = D3D12SerializeRootSignature(&particleRootSignatureDesc,
-		D3D_ROOT_SIGNATURE_VERSION_1,
-		&particleSignatureBlob, &particleErrorBlob);
-	if (FAILED(hr)) {
-		Logger::Log("ERROR: " + std::string(reinterpret_cast<char*>(particleErrorBlob->GetBufferPointer())));
-		assert(false);
-	}
-	// バイナリを元に生成
-	hr = DX12Context::GetInstance()->GetDevice()->CreateRootSignature(
-		0, particleSignatureBlob->GetBufferPointer(),
-		particleSignatureBlob->GetBufferSize(),
-		IID_PPV_ARGS(&rootSignatureParticle_));
-	assert(SUCCEEDED(hr));
+	// シリアライズして生成
+	rootSignatureParticle_ = CreateRootSignatureFromDesc(particleRootSignatureDesc);
 
 #pragma endregion Particle用のRootSignature作成ここまで
 
@@ -860,24 +816,8 @@ void PipelineManager::CreateRootSignature() {
 	skyboxRootSignatureDesc.pStaticSamplers = staticSamplers;
 	skyboxRootSignatureDesc.NumStaticSamplers = _countof(staticSamplers);
 
-	// シリアライズしてバイナリにする
-	ComPtr<ID3DBlob> skyboxSignatureBlob = nullptr;
-	ComPtr<ID3DBlob> skyboxErrorBlob = nullptr;
-
-	hr = D3D12SerializeRootSignature(&skyboxRootSignatureDesc,
-		D3D_ROOT_SIGNATURE_VERSION_1,
-		&skyboxSignatureBlob, &skyboxErrorBlob);
-	if (FAILED(hr)) {
-		Logger::Log("ERROR: " + std::string(reinterpret_cast<char*>(skyboxErrorBlob->GetBufferPointer())));
-		assert(false);
-	}
-
-	// バイナリを元に生成
-	hr = DX12Context::GetInstance()->GetDevice()->CreateRootSignature(
-		0, skyboxSignatureBlob->GetBufferPointer(),
-		skyboxSignatureBlob->GetBufferSize(),
-		IID_PPV_ARGS(&rootSignatureSkybox_));
-	assert(SUCCEEDED(hr));
+	// シリアライズして生成
+	rootSignatureSkybox_ = CreateRootSignatureFromDesc(skyboxRootSignatureDesc);
 
 #pragma endregion Skybox用のRootSignature作成ここまで
 
@@ -922,13 +862,27 @@ void PipelineManager::CreateRootSignature() {
 	postProcessRootSignatureDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_NONE;
 
 
-	ComPtr<ID3DBlob> postProcessSignatureBlob = nullptr;
-	ComPtr<ID3DBlob> postProcessErrorBlob = nullptr;
-	hr = D3D12SerializeRootSignature(&postProcessRootSignatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &postProcessSignatureBlob, &postProcessErrorBlob);
-	assert(SUCCEEDED(hr));
-	hr = DX12Context::GetInstance()->GetDevice()->CreateRootSignature(0, postProcessSignatureBlob->GetBufferPointer(), postProcessSignatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignaturePostProcess_));
-	assert(SUCCEEDED(hr));
+	rootSignaturePostProcess_ = CreateRootSignatureFromDesc(postProcessRootSignatureDesc);
 #pragma endregion
+}
+
+ComPtr<ID3D12RootSignature> PipelineManager::CreateRootSignatureFromDesc(
+	const D3D12_ROOT_SIGNATURE_DESC& desc) {
+	ComPtr<ID3DBlob> signatureBlob = nullptr;
+	ComPtr<ID3DBlob> errorBlob = nullptr;
+	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
+	if (FAILED(hr)) {
+		if (errorBlob) {
+			Logger::Log("ERROR: " + std::string(reinterpret_cast<char*>(errorBlob->GetBufferPointer())));
+		}
+		assert(false && "Failed to serialize root signature");
+	}
+
+	ComPtr<ID3D12RootSignature> rootSignature = nullptr;
+	hr = DX12Context::GetInstance()->GetDevice()->CreateRootSignature(
+		0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
+	assert(SUCCEEDED(hr));
+	return rootSignature;
 }
 
 // Compute PSOを生成して返す関数
@@ -956,19 +910,5 @@ ComPtr<ID3D12PipelineState> PipelineManager::CreateComputePSO(
 // Compute用RootSignatureを生成して返す関数
 ComPtr<ID3D12RootSignature> PipelineManager::CreateComputeRootSignature(
 	const D3D12_ROOT_SIGNATURE_DESC& desc) {
-	ComPtr<ID3DBlob> signatureBlob = nullptr;
-	ComPtr<ID3DBlob> errorBlob = nullptr;
-	HRESULT hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlob);
-	if (FAILED(hr)) {
-		if (errorBlob) {
-			Logger::Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-		}
-		assert(false && "Failed to serialize compute root signature");
-	}
-
-	ComPtr<ID3D12RootSignature> rootSignature = nullptr;
-	hr = DX12Context::GetInstance()->GetDevice()->CreateRootSignature(
-		0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-	assert(SUCCEEDED(hr));
-	return rootSignature;
+	return CreateRootSignatureFromDesc(desc);
 }

@@ -8,6 +8,7 @@
 #include "Camera.h"
 #include "DebugCamera.h"
 #include "Object3d.h"
+#include "HpGaugeWidget.h"
 #include "Sprite.h"
 #include "LightTypes.h"
 #include "Game/EnemyProjectile.h"
@@ -264,12 +265,7 @@ private:
     bool isElite_ = false;
     bool isInvincible_ = false;
     Vector4 color_ = {1.0f, 1.0f, 1.0f, 1.0f};
-    float damageBarRatio_ = 1.0f;
-    bool isHpGaugeVisible_ = false;
-    std::unique_ptr<Sprite> hpBgSprite_;
-    std::unique_ptr<Sprite> hpDamageSprite_;
-    std::unique_ptr<Sprite> hpFillSprite_;
-    std::unique_ptr<Sprite> hpFrameSprite_;
+    HpGaugeWidget hpGauge_;
 
     void ChangeState(std::unique_ptr<ITargetState> nextState) {
       state_ = std::move(nextState);

@@ -7,6 +7,7 @@
 #include "Math/Matrix/MatrixGenerators.h"
 
 #include <assert.h>
+#include <cmath>
 
 using namespace MathUtils;
 using namespace MathGenerators;
@@ -70,4 +71,25 @@ void Camera::Update() {
   Matrix4x4 viewMatrix = Inverse(worldMatrix);
 
   UpdateProjectionAndConstantBuffer(worldMatrix, viewMatrix);
+}
+
+bool Camera::TryWorldToScreen(const Vector3& worldPos, float clientWidth, float clientHeight, Vector2& outScreenPos) const {
+  const Vector3 camForward = {
+      std::cos(transform_.rotate.x) * std::sin(transform_.rotate.y),
+      -std::sin(transform_.rotate.x),
+      std::cos(transform_.rotate.x) * std::cos(transform_.rotate.y)
+  };
+  const Vector3 toTarget = Subtract(worldPos, transform_.translate);
+  if (Dot(toTarget, camForward) <= 0.1f) {
+    return false;
+  }
+
+  const Vector3 ndc = TransformPoint(worldPos, viewProjectionMatrix_);
+  if (ndc.z < 0.0f || ndc.z > 1.0f) {
+    return false;
+  }
+
+  outScreenPos.x = (ndc.x * 0.5f + 0.5f) * clientWidth;
+  outScreenPos.y = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
+  return true;
 }

@@ -664,152 +664,116 @@ void TitleScene::Initialize() {
   TextureManager::GetInstance()->LoadTexture("ui/enemyHpFrame.png");
 
   // オブジェクトの初期化
+  auto createTitleObject = [&](const std::string& modelPath,
+                               const std::string& overrideTex,
+                               bool useDissolveMask,
+                               const Vector3& pos,
+                               const Vector3& rot = {0.0f, 0.0f, 0.0f},
+                               const Vector3& scale = {1.0f, 1.0f, 1.0f},
+                               const Vector2* uvScale = nullptr) {
+    auto obj = std::make_unique<Object3d>();
+    obj->Initialize();
+    obj->SetModel(modelPath);
+    if (!overrideTex.empty()) {
+      obj->SetOverrideTexturePath(overrideTex);
+    }
+    if (useDissolveMask) {
+      obj->SetDissolveMaskTexture("masks/noise0.png");
+    }
+    if (uvScale) {
+      obj->SetUvScale(*uvScale);
+    }
+    obj->SetTranslate(pos);
+    obj->SetRotation(rot);
+    obj->SetScale(scale);
+    obj->SetCamera(camera_.get());
+    return obj;
+  };
+
   /// === タイル画像をタイリングするためにUVスケールを設定 ===
   // --- フロアオブジェクト生成 ---
-  floorObject_ = std::make_unique<Object3d>();
-  floorObject_->Initialize();
-  floorObject_->SetModel(floorModelPath_);
-  floorObject_->SetOverrideTexturePath(tilePath_);
-  floorObject_->SetDissolveMaskTexture("masks/noise0.png");
-  floorObject_->SetUvScale(floorObjectSettings_.uvScale_);
-  floorObject_->SetTranslate(floorObjectSettings_.position_);
-  floorObject_->SetScale(floorObjectSettings_.scale_);
-  floorObject_->SetCamera(camera_.get());
+  floorObject_ = createTitleObject(
+      floorModelPath_, tilePath_, true,
+      floorObjectSettings_.position_, {0.0f, 0.0f, 0.0f}, floorObjectSettings_.scale_,
+      &floorObjectSettings_.uvScale_);
 
   // --- バックウォールオブジェクト生成 ---
-  backWallObject_ = std::make_unique<Object3d>();
-  backWallObject_->Initialize();
-  backWallObject_->SetModel(backWallModelPath_);
-  backWallObject_->SetOverrideTexturePath(tilePath_);
-  backWallObject_->SetDissolveMaskTexture("masks/noise0.png");
-  backWallObject_->SetUvScale(backWallObjectSettings_.uvScale_);
-  backWallObject_->SetTranslate(backWallObjectSettings_.position_);
-  backWallObject_->SetScale(backWallObjectSettings_.scale_);
-  backWallObject_->SetCamera(camera_.get());
+  backWallObject_ = createTitleObject(
+      backWallModelPath_, tilePath_, true,
+      backWallObjectSettings_.position_, {0.0f, 0.0f, 0.0f}, backWallObjectSettings_.scale_,
+      &backWallObjectSettings_.uvScale_);
 
   // --- 背景遮蔽壁オブジェクト生成（ディゾルブ解体時の初期クリア色露出防止） ---
-  backdropWallObject_ = std::make_unique<Object3d>();
-  backdropWallObject_->Initialize();
-  backdropWallObject_->SetModel(backWallModelPath_);
-  backdropWallObject_->SetOverrideTexturePath("white.png");
+  backdropWallObject_ = createTitleObject(
+      backWallModelPath_, "white.png", false,
+      backdropWallSettings_.position_, {0.0f, 0.0f, 0.0f}, backdropWallSettings_.scale_);
   backdropWallObject_->SetColor(backdropWallSettings_.color_);
-  backdropWallObject_->SetTranslate(backdropWallSettings_.position_);
-  backdropWallObject_->SetScale(backdropWallSettings_.scale_);
-  backdropWallObject_->SetCamera(camera_.get());
 
   // --- プレイヤーカバーオブジェクト生成 ---
-  playerCoverObject_ = std::make_unique<Object3d>();
-  playerCoverObject_->Initialize();
-  playerCoverObject_->SetModel(playerCoverModelPath_);
-  playerCoverObject_->SetOverrideTexturePath(tilePath_);
-  playerCoverObject_->SetDissolveMaskTexture("masks/noise0.png");
-  playerCoverObject_->SetUvScale(playerCoverObjectSettings_.uvScale_);
-  playerCoverObject_->SetTranslate(playerCoverObjectSettings_.position_);
-  playerCoverObject_->SetCamera(camera_.get());
+  playerCoverObject_ = createTitleObject(
+      playerCoverModelPath_, tilePath_, true,
+      playerCoverObjectSettings_.position_, {0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f},
+      &playerCoverObjectSettings_.uvScale_);
 
   // --- ターゲットカバーオブジェクト生成 ---
   for (int i = 0; i < 4; ++i) {
     TargetCoverInfo cover;
-    cover.object_ = std::make_unique<Object3d>();
-    cover.object_->Initialize();
-    cover.object_->SetModel(targetCoverModelPath_);
-    cover.object_->SetOverrideTexturePath(tilePath_);
-    cover.object_->SetDissolveMaskTexture("masks/noise0.png");
-    cover.object_->SetUvScale(cover.uvScale_);
-    cover.object_->SetCamera(camera_.get());
     cover.position_ = coverConfigs_[i].pos;
     if (coverConfigs_[i].isVertical) {
       // 縦長: Z軸90度回転、AABBサイズ(幅1.0m, 高さ1.8m, 奥行0.5m)
       cover.rotation_ = kCoverVerticalRotate;
       cover.aabbSize_ = kCoverVerticalSize;
     }
-    cover.object_->SetTranslate(cover.position_);
-    cover.object_->SetRotation(cover.rotation_);
+    cover.object_ = createTitleObject(
+        targetCoverModelPath_, tilePath_, true,
+        cover.position_, cover.rotation_, {1.0f, 1.0f, 1.0f}, &cover.uvScale_);
     targetCovers_.push_back(std::move(cover));
   }
   /// === ここまで ===
 
   // --- スタートボードオブジェクト生成 ---
-  startBoardObject_ = std::make_unique<Object3d>();
-  startBoardObject_->Initialize();
-  startBoardObject_->SetModel(startBoardModelPath_);
-  startBoardObject_->SetOverrideTexturePath(startBoardTexPath_);
-  startBoardObject_->SetDissolveMaskTexture("masks/noise0.png");
-  startBoardObject_->SetTranslate(startBoardObjectSettings_.position_);
-  startBoardObject_->SetRotation(startBoardObjectSettings_.rotation_);
-  startBoardObject_->SetCamera(camera_.get());
+  startBoardObject_ = createTitleObject(
+      startBoardModelPath_, startBoardTexPath_, true,
+      startBoardObjectSettings_.position_, startBoardObjectSettings_.rotation_);
 
   // --- チュートリアルボードオブジェクト生成 ---
-  tutorialBoardObject_ = std::make_unique<Object3d>();
-  tutorialBoardObject_->Initialize();
-  tutorialBoardObject_->SetModel(startBoardModelPath_);
-  tutorialBoardObject_->SetOverrideTexturePath(tutorialBoardTexPath_);
-  tutorialBoardObject_->SetDissolveMaskTexture("masks/noise0.png");
-  tutorialBoardObject_->SetTranslate(tutorialBoardSettings_.position_);
-  tutorialBoardObject_->SetRotation(tutorialBoardSettings_.rotation_);
-  tutorialBoardObject_->SetScale(tutorialBoardSettings_.scale_);
-  tutorialBoardObject_->SetCamera(camera_.get());
+  tutorialBoardObject_ = createTitleObject(
+      startBoardModelPath_, tutorialBoardTexPath_, true,
+      tutorialBoardSettings_.position_, tutorialBoardSettings_.rotation_, tutorialBoardSettings_.scale_);
 
   // --- ターゲットボードオブジェクト生成 ---
   for (int i = 0; i < 4; ++i) {
     TargetBoardInfo info;
-    info.object_ = std::make_unique<Object3d>();
-    info.object_->Initialize();
-    info.object_->SetModel(targetBoardModelPath_);
-    info.object_->SetDissolveMaskTexture("masks/noise0.png");
     info.basePosition_ = configs_[i].pos;
     info.isMoving_ = configs_[i].isMoving;
     info.moveSpeed_ = configs_[i].speed;
     info.moveAmplitude_ = 1.0f; // ±1.0m (計2m往復)
-    info.object_->SetTranslate(info.basePosition_);
-    info.object_->SetRotation(info.rotation_);
+    info.object_ = createTitleObject(
+        targetBoardModelPath_, "", true, info.basePosition_, info.rotation_);
     info.object_->SetCamera(camera_.get());
     info.ChangeState(std::make_unique<StandingTargetState>());
 
     // HPゲージ用スプライト生成（本編と同じ構造）
-    info.hpBgSprite_ = std::make_unique<Sprite>();
-    info.hpBgSprite_->Initialize("white.png");
-    info.hpBgSprite_->SetAnchorPoint({0.0f, 0.5f});
-    info.hpBgSprite_->SetColor({0.08f, 0.08f, 0.08f, 0.85f});
-
-    info.hpDamageSprite_ = std::make_unique<Sprite>();
-    info.hpDamageSprite_->Initialize("white.png");
-    info.hpDamageSprite_->SetAnchorPoint({0.0f, 0.5f});
-    info.hpDamageSprite_->SetColor({1.0f, 0.2f, 0.1f, 0.9f});
-
-    info.hpFillSprite_ = std::make_unique<Sprite>();
-    info.hpFillSprite_->Initialize("white.png");
-    info.hpFillSprite_->SetAnchorPoint({0.0f, 0.5f});
-    info.hpFillSprite_->SetColor({1.0f, 0.85f, 0.1f, 1.0f});
-
-    info.hpFrameSprite_ = std::make_unique<Sprite>();
-    info.hpFrameSprite_->Initialize("ui/enemyHpFrame.png");
-    info.hpFrameSprite_->SetAnchorPoint({0.5f, 0.5f});
-    info.hpFrameSprite_->SetScale({84.0f, 16.0f});
+    info.hpGauge_.Initialize({ 84.0f, 16.0f });
 
     targetBoards_.push_back(std::move(info));
   }
 
   // スプライトの初期化
   // --- タイトルテキストスプライト生成 ---
-  titleTextSprite_ = std::make_unique<Sprite>();
-  titleTextSprite_->Initialize(titleTextPath_);
-  titleTextSprite_->SetAnchorPoint({0.5f, 0.5f});
-  titleTextSprite_->SetTranslate(titleTextSpriteSettings_.translate_);
-  titleTextSprite_->SetScale(titleTextSpriteSettings_.scale_);
+  titleTextSprite_ = Sprite::Create(
+      titleTextPath_, titleTextSpriteSettings_.translate_, titleTextSpriteSettings_.scale_,
+      { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
 
   // --- コントロールスプライト生成 ---
-  controlSprite_ = std::make_unique<Sprite>();
-  controlSprite_->Initialize(controlPath_);
-  controlSprite_->SetAnchorPoint({0.5f, 0.5f});
-  controlSprite_->SetTranslate(controlSpriteSettings_.translate_);
-  controlSprite_->SetScale(controlSpriteSettings_.scale_);
+  controlSprite_ = Sprite::Create(
+      controlPath_, controlSpriteSettings_.translate_, controlSpriteSettings_.scale_,
+      { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
 
   // --- クロスヘアスプライト生成 ---
-  crosshairSprite_ = std::make_unique<Sprite>();
-  crosshairSprite_->Initialize(crosshairPath_);
-  crosshairSprite_->SetAnchorPoint({0.5f, 0.5f});
-  crosshairSprite_->SetColor(crosshairSpriteSettings_.colorNoAim_);
+  crosshairSprite_ = Sprite::Create(
+      crosshairPath_, { 0.0f, 0.0f }, { -1.0f, -1.0f },
+      crosshairSpriteSettings_.colorNoAim_, { 0.5f, 0.5f });
 
   // TitleScene.cpp (Initialize関数内)
   TextureManager::GetInstance()->LoadTexture("white.png");
@@ -860,17 +824,13 @@ void TitleScene::Initialize() {
   tutorialPlayerController_ = std::make_unique<ShootingPlayerController>();
   tutorialPlayerController_->Initialize(crosshairPath_);
 
-  tutorialStepControlSprite_ = std::make_unique<Sprite>();
-  tutorialStepControlSprite_->Initialize(tutorialShotControlPath_);
-  tutorialStepControlSprite_->SetAnchorPoint({0.5f, 0.5f});
-  tutorialStepControlSprite_->SetTranslate(controlSpriteSettings_.translate_);
-  tutorialStepControlSprite_->SetScale(controlSpriteSettings_.scale_);
+  tutorialStepControlSprite_ = Sprite::Create(
+      tutorialShotControlPath_, controlSpriteSettings_.translate_, controlSpriteSettings_.scale_,
+      { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
 
-  tutorialTextSprite_ = std::make_unique<Sprite>();
-  tutorialTextSprite_->Initialize(tutorialShotTextPath_);
-  tutorialTextSprite_->SetAnchorPoint({0.5f, 0.5f});
-  tutorialTextSprite_->SetTranslate(tutorialTextSpriteSettings_.translate_);
-  tutorialTextSprite_->SetScale(tutorialTextSpriteSettings_.scale_);
+  tutorialTextSprite_ = Sprite::Create(
+      tutorialShotTextPath_, tutorialTextSpriteSettings_.translate_, tutorialTextSpriteSettings_.scale_,
+      { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
 
   tutorialController_ = std::make_unique<TutorialController>();
   isTutorialUiActive_ = false;
@@ -1360,8 +1320,7 @@ TutorialController::Context TitleScene::BuildTutorialContext() {
       }
     };
     view.forceRise = [&tb]() {
-      tb.damageBarRatio_ = 1.0f;
-      tb.isHpGaugeVisible_ = false;
+      tb.hpGauge_.Reset();
       if (!tb.state_ || !tb.state_->CanBeShot()) {
         tb.ChangeState(std::make_unique<RisingTargetState>());
       }
@@ -1380,84 +1339,31 @@ TutorialController::Context TitleScene::BuildTutorialContext() {
 
 void TitleScene::UpdateTutorialTargetHpGauges() {
   if (!camera_) return;
-  const Matrix4x4& vp = camera_->GetViewProjectionMatrix();
-  const Vector3& camPos = camera_->GetTranslate();
-  const Vector3& camRot = camera_->GetRotate();
-  Vector3 camForward = {
-      std::cos(camRot.x) * std::sin(camRot.y),
-      -std::sin(camRot.x),
-      std::cos(camRot.x) * std::cos(camRot.y)
-  };
   const float clientWidth = static_cast<float>(Win32Window::kClientWidth);
   const float clientHeight = static_cast<float>(Win32Window::kClientHeight);
 
   for (auto& target : targetBoards_) {
-    target.isHpGaugeVisible_ = false;
+    target.hpGauge_.SetVisible(false);
     if (!target.object_ || !target.state_ || !target.state_->CanBeShot()) {
       continue;
     }
     if (target.maxHp_ <= 1 || target.hp_ <= 0 || target.hp_ >= target.maxHp_) {
-      target.damageBarRatio_ = 1.0f;
+      target.hpGauge_.Reset();
       continue;
     }
 
     Vector3 headWorldPos = Add(target.object_->GetTranslate(), {0.0f, 1.8f, 0.0f});
-    Vector3 toHead = Subtract(headWorldPos, camPos);
-    if (Dot(toHead, camForward) <= 0.1f) continue;
+    Vector2 screenPos{};
+    if (!camera_->TryWorldToScreen(headWorldPos, clientWidth, clientHeight, screenPos)) continue;
 
-    Vector3 ndc = TransformPoint(headWorldPos, vp);
-    if (ndc.z < 0.0f || ndc.z > 1.0f) continue;
-
-    float screenX = (ndc.x * 0.5f + 0.5f) * clientWidth;
-    float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
-
-    float targetRatio = (std::max)(0.0f, static_cast<float>(target.hp_) / static_cast<float>(target.maxHp_));
-    if (target.damageBarRatio_ > targetRatio) {
-      target.damageBarRatio_ -= (target.damageBarRatio_ - targetRatio) * 0.10f;
-      if (target.damageBarRatio_ - targetRatio < 0.005f) {
-        target.damageBarRatio_ = targetRatio;
-      }
-    } else {
-      target.damageBarRatio_ = targetRatio;
-    }
-
-    const float kBarFullWidth = 74.0f;
-    const float kBarHeight = 8.0f;
-    float barLeftX = screenX - kBarFullWidth * 0.5f;
-
-    if (target.hpBgSprite_) {
-      target.hpBgSprite_->SetTranslate({barLeftX, screenY});
-      target.hpBgSprite_->SetScale({kBarFullWidth, kBarHeight});
-      target.hpBgSprite_->Update();
-    }
-    if (target.hpDamageSprite_) {
-      target.hpDamageSprite_->SetTranslate({barLeftX, screenY});
-      target.hpDamageSprite_->SetScale({kBarFullWidth * target.damageBarRatio_, kBarHeight});
-      target.hpDamageSprite_->Update();
-    }
-    if (target.hpFillSprite_) {
-      target.hpFillSprite_->SetTranslate({barLeftX, screenY});
-      target.hpFillSprite_->SetScale({kBarFullWidth * targetRatio, kBarHeight});
-      target.hpFillSprite_->SetColor(targetRatio <= 0.35f ? Vector4{1.0f, 0.35f, 0.1f, 1.0f} : Vector4{1.0f, 0.85f, 0.1f, 1.0f});
-      target.hpFillSprite_->Update();
-    }
-    if (target.hpFrameSprite_) {
-      target.hpFrameSprite_->SetTranslate({screenX, screenY});
-      target.hpFrameSprite_->SetScale({84.0f, 16.0f});
-      target.hpFrameSprite_->Update();
-    }
-
-    target.isHpGaugeVisible_ = true;
+    const float targetRatio = static_cast<float>(target.hp_) / static_cast<float>(target.maxHp_);
+    target.hpGauge_.UpdateStandard(screenPos, 74.0f, 8.0f, { 84.0f, 16.0f }, targetRatio, 0.35f, 0.10f);
   }
 }
 
 void TitleScene::DrawTutorialTargetHpGauges() {
   for (const auto& target : targetBoards_) {
-    if (!target.isHpGaugeVisible_) continue;
-    if (target.hpBgSprite_) target.hpBgSprite_->Draw();
-    if (target.hpDamageSprite_) target.hpDamageSprite_->Draw();
-    if (target.hpFillSprite_) target.hpFillSprite_->Draw();
-    if (target.hpFrameSprite_) target.hpFrameSprite_->Draw();
+    target.hpGauge_.Draw();
   }
 }
 

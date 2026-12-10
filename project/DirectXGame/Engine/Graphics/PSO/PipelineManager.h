@@ -175,6 +175,7 @@ private: // メンバ関数
     void LoadShader();
     // ルートシグネチャの作成
     void CreateRootSignature();
+    ComPtr<ID3D12RootSignature> CreateRootSignatureFromDesc(const D3D12_ROOT_SIGNATURE_DESC& desc);
 
 private: // コンストラクタ関連（隠蔽）
     ~PipelineManager() = default;

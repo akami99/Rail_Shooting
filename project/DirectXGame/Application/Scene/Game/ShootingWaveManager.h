@@ -5,6 +5,7 @@
 #include "Model.h"
 #include "Object3d.h"
 #include "ShootingDemoAI.h"
+#include "HpGaugeWidget.h"
 #include "Sprite.h"
 #include "Swarm/SwarmManager.h"
 #include <array>
@@ -185,12 +186,7 @@ private:
         float deathTimer = 0.0f;
         int hp = 1;
         int maxHp = 1;
-        float damageBarRatio = 1.0f;
-        bool isHpGaugeVisible = false;
-        std::unique_ptr<Sprite> hpBgSprite;
-        std::unique_ptr<Sprite> hpDamageSprite;
-        std::unique_ptr<Sprite> hpFillSprite;
-        std::unique_ptr<Sprite> hpFrameSprite;
+        HpGaugeWidget hpGauge;
     };
 
     struct EnemyStatsSpec;
@@ -249,9 +245,5 @@ private:
     bool hasSpawnedBossEntrance_ = false;
 
     // ボス全体HPゲージUI
-    std::unique_ptr<Sprite> bossHpBgSprite_;
-    std::unique_ptr<Sprite> bossHpDamageSprite_;
-    std::unique_ptr<Sprite> bossHpFillSprite_;
-    std::unique_ptr<Sprite> bossHpFrameSprite_;
-    float bossDamageBarRatio_ = 1.0f;
+    HpGaugeWidget bossHpGauge_;
 };

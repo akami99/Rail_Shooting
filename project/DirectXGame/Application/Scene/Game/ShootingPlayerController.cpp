@@ -575,10 +575,7 @@ void ShootingPlayerController::UpdateUI(const Camera& camera, float clientWidth,
   }
 
   // 3. エリート兵撃破時の弾薬ドロップ頭上アイコン演出の更新
-  const Matrix4x4& vp = camera.GetViewProjectionMatrix();
-  const Vector3& camPos = camera.GetTranslate();
   const Vector3& camRot = camera.GetRotate();
-  Vector3 camForward = Normalize(TransformVector({0.0f, 0.0f, 1.0f}, MakeRotateXYZMatrix(camRot)));
   Vector3 camRight = {std::cos(camRot.y), 0.0f, -std::sin(camRot.y)};
 
   constexpr float kPopupMoveDuration = 0.55f;
@@ -611,22 +608,16 @@ void ShootingPlayerController::UpdateUI(const Camera& camera, float clientWidth,
           it->baseWorldPos.z + camRight.z * xOffset
       };
 
-      Vector3 toPos = Subtract(currentWorldPos, camPos);
-      if (Dot(toPos, camForward) > 0.1f && it->sprite) {
-        Vector3 ndc = TransformPoint(currentWorldPos, vp);
-        if (ndc.z >= 0.0f && ndc.z <= 1.0f) {
-          float screenX = (ndc.x * 0.5f + 0.5f) * clientWidth;
-          float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
+      Vector2 screenPos{};
+      if (it->sprite && camera.TryWorldToScreen(currentWorldPos, clientWidth, clientHeight, screenPos)) {
+        it->absorbStartScreenPos = screenPos;
+        it->hasAbsorbStartPos = true;
 
-          it->absorbStartScreenPos = {screenX, screenY};
-          it->hasAbsorbStartPos = true;
-
-          it->sprite->SetTranslate({screenX, screenY});
-          it->sprite->SetScale({64.0f, 32.0f});
-          it->sprite->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
-          it->sprite->Update();
-          it->isVisible = true;
-        }
+        it->sprite->SetTranslate(screenPos);
+        it->sprite->SetScale({64.0f, 32.0f});
+        it->sprite->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+        it->sprite->Update();
+        it->isVisible = true;
       }
     } else if (it->sprite) {
       // フェーズ2：武器アイコン（マシンガン）へ向かって吸収されるように移動

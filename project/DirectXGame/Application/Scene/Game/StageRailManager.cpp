@@ -107,37 +107,37 @@ void StageRailManager::InitializeTerrain(Camera* camera, const Vector3& transiti
   ModelManager::GetInstance()->LoadModel(kEscalatorModelDirectory, kEscalatorModel);
   ModelManager::GetInstance()->LoadModel(kHillModelDirectory, kHillModel);
 
-  floorObject_ = std::make_unique<Object3d>();
-  floorObject_->Initialize();
-  floorObject_->SetModel(kFloorModel);
-  floorObject_->SetOverrideTexturePath(kTilePath);
-  floorObject_->SetUvScale({ floorSettings_.uvScale.x, floorSettings_.uvScale.y });
-  floorObject_->SetTranslate(floorSettings_.position);
-  floorObject_->SetRotation(floorSettings_.rotation);
-  floorObject_->SetScale(floorSettings_.scale);
-  floorObject_->SetCamera(camera);
-  floorObject_->SetDissolveMaskTexture("masks/noise0.png");
-  floorObject_->SetDissolveParams(1, 1.0f, 0.05f, transitionEdgeColor);
+  auto createTerrainObject = [&](const std::string& modelName,
+                                 const Vector3& pos,
+                                 const Vector3& rot,
+                                 const Vector3& scale,
+                                 const std::string& overrideTex = "",
+                                 const Vector2* uvScale = nullptr) {
+    auto obj = std::make_unique<Object3d>();
+    obj->Initialize();
+    obj->SetModel(modelName);
+    if (!overrideTex.empty()) {
+      obj->SetOverrideTexturePath(overrideTex);
+    }
+    if (uvScale) {
+      obj->SetUvScale(*uvScale);
+    }
+    obj->SetTranslate(pos);
+    obj->SetRotation(rot);
+    obj->SetScale(scale);
+    obj->SetCamera(camera);
+    obj->SetDissolveMaskTexture("masks/noise0.png");
+    obj->SetDissolveParams(1, 1.0f, 0.05f, transitionEdgeColor);
+    return obj;
+  };
 
-  escalatorObject_ = std::make_unique<Object3d>();
-  escalatorObject_->Initialize();
-  escalatorObject_->SetModel(kEscalatorModel);
-  escalatorObject_->SetTranslate(escalatorSettings_.position);
-  escalatorObject_->SetRotation(escalatorSettings_.rotation);
-  escalatorObject_->SetScale(escalatorSettings_.scale);
-  escalatorObject_->SetCamera(camera);
-  escalatorObject_->SetDissolveMaskTexture("masks/noise0.png");
-  escalatorObject_->SetDissolveParams(1, 1.0f, 0.05f, transitionEdgeColor);
-
-  hillObject_ = std::make_unique<Object3d>();
-  hillObject_->Initialize();
-  hillObject_->SetModel(kHillModel);
-  hillObject_->SetTranslate(hillSettings_.position);
-  hillObject_->SetRotation(hillSettings_.rotation);
-  hillObject_->SetScale(hillSettings_.scale);
-  hillObject_->SetCamera(camera);
-  hillObject_->SetDissolveMaskTexture("masks/noise0.png");
-  hillObject_->SetDissolveParams(1, 1.0f, 0.05f, transitionEdgeColor);
+  floorObject_ = createTerrainObject(
+      kFloorModel, floorSettings_.position, floorSettings_.rotation, floorSettings_.scale,
+      kTilePath, &floorSettings_.uvScale);
+  escalatorObject_ = createTerrainObject(
+      kEscalatorModel, escalatorSettings_.position, escalatorSettings_.rotation, escalatorSettings_.scale);
+  hillObject_ = createTerrainObject(
+      kHillModel, hillSettings_.position, hillSettings_.rotation, hillSettings_.scale);
 }
 
 void StageRailManager::UpdateTerrain(uint32_t viewIndex, Camera* camera) {

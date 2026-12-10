@@ -981,9 +981,7 @@ void SwarmManager::CreateChargeGroup(const std::vector<uint32_t>& indices, bool 
     group.isFinalGroup = isFinalGroup;
     group.maxHp = static_cast<int>(indices.size());
     group.hp = group.maxHp;
-    group.damageBarRatio = 1.0f;
     group.isDead = false;
-    group.isHpGaugeVisible = true;
 
     Vector3 forward = { std::sin(bossBaseYaw_), 0.0f, std::cos(bossBaseYaw_) };
     Vector3 up = { 0.0f, 1.0f, 0.0f };
@@ -1018,25 +1016,8 @@ void SwarmManager::CreateChargeGroup(const std::vector<uint32_t>& indices, bool 
     ComputeChargeFormationSlots(indices.size(), isFinalGroup, group.localOffsets, group.orbitableFlags);
 
     // 頭上HPゲージスプライトの初期化
-    group.hpBgSprite = std::make_unique<Sprite>();
-    group.hpBgSprite->Initialize("white.png");
-    group.hpBgSprite->SetAnchorPoint({ 0.0f, 0.5f });
-    group.hpBgSprite->SetColor({ 0.08f, 0.08f, 0.08f, 0.85f });
-
-    group.hpDamageSprite = std::make_unique<Sprite>();
-    group.hpDamageSprite->Initialize("white.png");
-    group.hpDamageSprite->SetAnchorPoint({ 0.0f, 0.5f });
-    group.hpDamageSprite->SetColor({ 1.0f, 0.2f, 0.1f, 0.9f });
-
-    group.hpFillSprite = std::make_unique<Sprite>();
-    group.hpFillSprite->Initialize("white.png");
-    group.hpFillSprite->SetAnchorPoint({ 0.0f, 0.5f });
-    group.hpFillSprite->SetColor({ 1.0f, 0.85f, 0.1f, 1.0f });
-
-    group.hpFrameSprite = std::make_unique<Sprite>();
-    group.hpFrameSprite->Initialize("ui/enemyHpFrame.png");
-    group.hpFrameSprite->SetAnchorPoint({ 0.5f, 0.5f });
-    group.hpFrameSprite->SetScale({ 90.0f, 16.0f });
+    group.hpGauge.Initialize({ 90.0f, 16.0f });
+    group.hpGauge.SetVisible(true);
 
     frameEvents_.chargeStartPositions.push_back(group.centerPos);
     chargeGroups_.push_back(std::move(group));
@@ -1204,7 +1185,7 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
             if (group.hp <= 0) {
                 group.hp = 0;
                 group.isDead = true;
-                group.isHpGaugeVisible = false;
+                group.hpGauge.SetVisible(false);
                 for (uint32_t dIdx : group.droneIndices) {
                     auto& cd = dronesShadow_[dIdx];
                     cd.hp = 0.0f;
@@ -1362,7 +1343,7 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
 
                 // グループ化を解除して残りは本隊へ帰還（最終グループで全機消滅した場合は撃破）
                 group.isDead = true;
-                group.isHpGaugeVisible = false;
+                group.hpGauge.SetVisible(false);
                 if (group.isFinalGroup && remainingAliveInGroup == 0) {
                     isBossDefeated_ = true;
                     frameEvents_.bossDefeated = true;
@@ -1388,12 +1369,12 @@ void SwarmManager::UpdateBossSimulation(float deltaTime, const Vector3& playerPo
                         }
                     }
                     group.isDead = true;
-                    group.isHpGaugeVisible = false;
+                    group.hpGauge.SetVisible(false);
                     continue;
                 } else {
                     // 第二形態の通常突撃グループは自爆消滅し、機体分ボス全体HPが減る
                     group.isDead = true;
-                    group.isHpGaugeVisible = false;
+                    group.hpGauge.SetVisible(false);
                     for (uint32_t dIdx : group.droneIndices) {
                         dronesShadow_[dIdx].hp = 0.0f;
                         dronesShadow_[dIdx].state = 2; // Dead
@@ -1821,83 +1802,28 @@ int SwarmManager::GetBossPhase() const {
 void SwarmManager::UpdateHpGauges(Camera* camera, float clientWidth, float clientHeight) {
     if (!isActive_ || !camera) return;
 
-    Vector3 camPos = camera->GetTranslate();
-    Vector3 camRot = camera->GetRotate();
-    Vector3 camForward = {
-        std::cos(camRot.x) * std::sin(camRot.y),
-        -std::sin(camRot.x),
-        std::cos(camRot.x) * std::cos(camRot.y)
-    };
-    Matrix4x4 vp = camera->GetViewProjectionMatrix();
-
     for (auto& group : chargeGroups_) {
-        group.isHpGaugeVisible = false;
+        group.hpGauge.SetVisible(false);
         if (group.isDead || group.maxHp <= 0) continue;
 
         float yOffset = group.isFinalGroup ? 2.2f : 1.7f;
         Vector3 headWorldPos = MathUtils::Add(group.centerPos, { 0.0f, yOffset, 0.0f });
-        Vector3 toHead = MathUtils::Subtract(headWorldPos, camPos);
-        if (MathUtils::Dot(toHead, camForward) <= 0.1f) continue;
+        Vector2 screenPos{};
+        if (!camera->TryWorldToScreen(headWorldPos, clientWidth, clientHeight, screenPos)) continue;
 
-        Vector3 ndc = MathUtils::TransformPoint(headWorldPos, vp);
-        if (ndc.z < 0.0f || ndc.z > 1.0f) continue;
-
-        float screenX = (ndc.x * 0.5f + 0.5f) * clientWidth;
-        float screenY = (1.0f - (ndc.y * 0.5f + 0.5f)) * clientHeight;
-
-        float targetRatio = static_cast<float>(group.hp) / static_cast<float>(group.maxHp);
-        if (targetRatio < 0.0f) targetRatio = 0.0f;
-        if (group.damageBarRatio > targetRatio) {
-            group.damageBarRatio -= (group.damageBarRatio - targetRatio) * 0.12f;
-            if (group.damageBarRatio - targetRatio < 0.005f) {
-                group.damageBarRatio = targetRatio;
-            }
-        } else {
-            group.damageBarRatio = targetRatio;
-        }
-
+        const float targetRatio = static_cast<float>(group.hp) / static_cast<float>(group.maxHp);
         const float kBarFullWidth = group.isFinalGroup ? 110.0f : 78.0f;
         const float kBarHeight = group.isFinalGroup ? 11.0f : 8.0f;
-        float barLeftX = screenX - kBarFullWidth * 0.5f;
-
-        if (group.hpBgSprite) {
-            group.hpBgSprite->SetTranslate({ barLeftX, screenY });
-            group.hpBgSprite->SetScale({ kBarFullWidth, kBarHeight });
-            group.hpBgSprite->Update();
-        }
-        if (group.hpDamageSprite) {
-            group.hpDamageSprite->SetTranslate({ barLeftX, screenY });
-            group.hpDamageSprite->SetScale({ kBarFullWidth * group.damageBarRatio, kBarHeight });
-            group.hpDamageSprite->Update();
-        }
-        if (group.hpFillSprite) {
-            group.hpFillSprite->SetTranslate({ barLeftX, screenY });
-            group.hpFillSprite->SetScale({ kBarFullWidth * targetRatio, kBarHeight });
-            if (targetRatio <= 0.35f) {
-                group.hpFillSprite->SetColor({ 1.0f, 0.35f, 0.1f, 1.0f });
-            } else {
-                group.hpFillSprite->SetColor({ 1.0f, 0.85f, 0.1f, 1.0f });
-            }
-            group.hpFillSprite->Update();
-        }
-        if (group.hpFrameSprite) {
-            group.hpFrameSprite->SetTranslate({ screenX, screenY });
-            group.hpFrameSprite->SetScale({ kBarFullWidth + 10.0f, kBarHeight + 8.0f });
-            group.hpFrameSprite->Update();
-        }
-
-        group.isHpGaugeVisible = true;
+        group.hpGauge.UpdateStandard(
+            screenPos, kBarFullWidth, kBarHeight, { kBarFullWidth + 10.0f, kBarHeight + 8.0f }, targetRatio);
     }
 }
 
 void SwarmManager::DrawHpGauges() {
     if (!isActive_) return;
     for (const auto& group : chargeGroups_) {
-        if (!group.isDead && group.isHpGaugeVisible) {
-            if (group.hpBgSprite) group.hpBgSprite->Draw();
-            if (group.hpDamageSprite) group.hpDamageSprite->Draw();
-            if (group.hpFillSprite) group.hpFillSprite->Draw();
-            if (group.hpFrameSprite) group.hpFrameSprite->Draw();
+        if (!group.isDead) {
+            group.hpGauge.Draw();
         }
     }
 }

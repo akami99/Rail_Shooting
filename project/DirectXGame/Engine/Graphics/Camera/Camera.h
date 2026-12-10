@@ -65,6 +65,8 @@ public: // メンバ関数
   const Matrix4x4 &GetViewProjectionMatrix() const {
     return viewProjectionMatrix_;
   }
+  // ワールド座標をスクリーン座標へ投影（カメラ前面・深度範囲内のとき true）
+  bool TryWorldToScreen(const Vector3& worldPos, float clientWidth, float clientHeight, Vector2& outScreenPos) const;
   // 回転の取得
   const Vector3 &GetRotate() const { return transform_.rotate; }
   // 座標の取得
