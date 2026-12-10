@@ -64,18 +64,33 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
   lifeSegments_ = lifeSegments;
 
   // 1. ライフUI
-  lifeBg_ = Sprite::Create("white.png", { 1140.0f, 30.0f }, { 110.0f, 50.0f }, { 0.2f, 0.2f, 0.2f, 0.8f });
+  constexpr Vector2 kLifeBgPos = { 1140.0f, 30.0f };
+  constexpr Vector2 kLifeBgSize = { 110.0f, 50.0f };
+  constexpr float kLifeUnitStartX = 1150.0f;
+  constexpr float kLifeUnitY = 37.0f;
+  constexpr float kLifeUnitWidth = 30.0f;
+  constexpr float kLifeUnitHeight = 36.0f;
+  constexpr float kLifeDividerWidth = 2.0f;
+  constexpr float kLifeDividerOffsetX = 1.0f;
+
+  lifeBg_ = Sprite::Create("white.png", kLifeBgPos, kLifeBgSize, { 0.2f, 0.2f, 0.2f, 0.8f });
 
   lifeUnits_.clear();
   for (int i = 0; i < lifeSegments_; ++i) {
     lifeUnits_.push_back(Sprite::Create(
-        "white.png", { 1150.0f + i * 30.0f, 37.0f }, { 30.0f, 36.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }));
+        "white.png",
+        { kLifeUnitStartX + i * kLifeUnitWidth, kLifeUnitY },
+        { kLifeUnitWidth, kLifeUnitHeight },
+        { 1.0f, 0.0f, 0.0f, 1.0f }));
   }
 
   lifeDividers_.clear();
   for (int i = 0; i < lifeSegments_ - 1; ++i) {
     lifeDividers_.push_back(Sprite::Create(
-        "white.png", { 1150.0f + (i + 1) * 30.0f - 1.0f, 37.0f }, { 2.0f, 36.0f }, { 0.15f, 0.15f, 0.15f, 0.95f }));
+        "white.png",
+        { kLifeUnitStartX + (i + 1) * kLifeUnitWidth - kLifeDividerOffsetX, kLifeUnitY },
+        { kLifeDividerWidth, kLifeUnitHeight },
+        { 0.15f, 0.15f, 0.15f, 0.95f }));
   }
 
   // 2. プログレスバーUI
@@ -88,8 +103,14 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
       TextureManager::GetInstance()->LoadTexture(texturePath);
   }
 
+  constexpr float kWaveTickY = 56.0f;
+  constexpr Vector2 kWaveTickSize = { 2.0f, 20.0f };
+  constexpr float kWaveIconY = 37.0f;
+  constexpr Vector2 kWaveIconSize = { 20.0f, 20.0f };
+  constexpr Vector2 kPlayerMarkerSize = { 16.0f, 16.0f };
+
   progressBg_ = Sprite::Create("white.png", progressPos_, progressSize_, { 0.1f, 0.15f, 0.35f, 0.75f });
-  progressBar_ = Sprite::Create("white.png", progressPos_, { 0.0f, 16.0f }, { 0.2f, 0.9f, 1.0f, 1.0f });
+  progressBar_ = Sprite::Create("white.png", progressPos_, { 0.0f, progressSize_.y }, { 0.2f, 0.9f, 1.0f, 1.0f });
 
   waveTickSprites_.clear();
   waveIconSprites_.clear();
@@ -99,9 +120,9 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
     float markerX = progressPos_.x + progressSize_.x * ratio;
 
     waveTickSprites_.push_back(Sprite::Create(
-        "white.png", { markerX, 56.0f }, { 2.0f, 20.0f }, { 1.0f, 1.0f, 1.0f, 0.85f }, { 0.5f, 0.5f }));
+        "white.png", { markerX, kWaveTickY }, kWaveTickSize, { 1.0f, 1.0f, 1.0f, 0.85f }, { 0.5f, 0.5f }));
     waveIconSprites_.push_back(Sprite::Create(
-        "ui/waveIconNormal.png", { markerX, 37.0f }, { 20.0f, 20.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f }));
+        "ui/waveIconNormal.png", { markerX, kWaveIconY }, kWaveIconSize, { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f }));
   }
 
   bossWaveIconSprite_ = Sprite::Create(
@@ -113,7 +134,7 @@ void ShootingHUD::Initialize(const std::vector<float>& sectionProgresses, float 
       { 0.5f, 0.5f });
 
   playerMarkerSprite_ = Sprite::Create(
-      "ui/playerMarker.png", { 480.0f, 48.0f }, { 16.0f, 16.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
+      "ui/playerMarker.png", progressPos_, kPlayerMarkerSize, { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
 
   std::vector<bool> emptyCleared(sectionProgresses.size(), false);
   UpdateGameplayProgressBar(0.0f, maxProgress, sectionProgresses, emptyCleared, false, false, 0.0f);

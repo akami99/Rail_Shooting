@@ -995,21 +995,35 @@ void SwarmManager::CreateChargeGroup(const std::vector<uint32_t>& indices, bool 
     }
     group.centerPos = MathUtils::Multiply(1.0f / static_cast<float>(indices.size()), sumPos);
 
+    constexpr float kFinalGroupMinDistance = 18.0f;
+    constexpr float kFinalGroupFallbackForward = 21.0f;
+    constexpr float kFinalGroupFallbackUp = 4.0f;
+    constexpr float kFinalGroupSpeed = 4.2f;       // 15発（リロード1回含む）撃ち込める速度
+    constexpr float kFinalGroupHitRadius = 2.8f;   // まとめた塊への当たり判定半径
+    constexpr size_t kSmallSquadThreshold = 4;
+    constexpr float kSmallSquadSpeed = 6.8f;
+    constexpr float kLargeSquadSpeed = 4.8f;
+    constexpr float kSmallSquadHitRadius = 2.0f;
+    constexpr float kLargeSquadHitRadius = 2.6f;
+
     // 最終突撃グループの場合は確実に正面少し上から突撃開始できるよう距離を確保
     if (isFinalGroup) {
         Vector3 toGroup = MathUtils::Subtract(group.centerPos, playerPos);
-        if (MathUtils::Length(toGroup) < 18.0f) {
+        if (MathUtils::Length(toGroup) < kFinalGroupMinDistance) {
             group.centerPos = MathUtils::Add(
                 bossPlayerBasePos_,
-                MathUtils::Add(MathUtils::Multiply(21.0f, forward), MathUtils::Multiply(4.0f, up))
+                MathUtils::Add(
+                    MathUtils::Multiply(kFinalGroupFallbackForward, forward),
+                    MathUtils::Multiply(kFinalGroupFallbackUp, up))
             );
         }
-        group.speed = 4.2f;     // 15発（リロード1回含む）撃ち込める速度
-        group.hitRadius = 2.8f; // まとめた塊への当たり判定半径
+        group.speed = kFinalGroupSpeed;
+        group.hitRadius = kFinalGroupHitRadius;
     } else {
         // 第二形態の突撃グループ（3機ならやや速め、10機なら中速）
-        group.speed = (indices.size() <= 4) ? 6.8f : 4.8f;
-        group.hitRadius = (indices.size() <= 4) ? 2.0f : 2.6f;
+        const bool isSmallSquad = (indices.size() <= kSmallSquadThreshold);
+        group.speed = isSmallSquad ? kSmallSquadSpeed : kLargeSquadSpeed;
+        group.hitRadius = isSmallSquad ? kSmallSquadHitRadius : kLargeSquadHitRadius;
     }
 
     // 編隊フォーメーションスロットを生成（中心以外は螺旋回転対象）

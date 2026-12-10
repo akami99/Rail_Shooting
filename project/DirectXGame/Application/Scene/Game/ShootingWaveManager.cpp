@@ -914,13 +914,18 @@ void ShootingWaveManager::ProcessPlayerShot(
     }
   }
 
+  constexpr int kPlayerShotDamage = 1;
+  constexpr int kScoreDestroyProjectile = 5;
+  constexpr int kScoreDefeatEnemy = 10;
+  constexpr float kMaxGroundRayDistance = 120.0f;
+
   if (hitType == HitTargetType::BlastProjectile && hitProjectile) {
     Vector3 pPos = hitProjectile->GetPosition();
     if (effectManager) effectManager->EmitPlayerHit(pPos);
-    bool isDestroyed = hitProjectile->ApplyDamage(1);
+    bool isDestroyed = hitProjectile->ApplyDamage(kPlayerShotDamage);
     if (isDestroyed) {
       if (effectManager) effectManager->EmitSpark(pPos, 24);
-      NotifyScoreEarned(5);
+      NotifyScoreEarned(kScoreDestroyProjectile);
     } else {
       if (effectManager) effectManager->EmitAmmoSpark(pPos, 6);
     }
@@ -949,14 +954,14 @@ void ShootingWaveManager::ProcessPlayerShot(
       if (hitEnemy->model) {
         hitEnemy->model->SetDissolveParams(1, 0.0f, 0.05f, Vector3(1.0f, 0.4f, 0.3f));
       }
-      NotifyScoreEarned(10);
+      NotifyScoreEarned(kScoreDefeatEnemy);
       if (effectManager) effectManager->EmitCylinder(enemyPos, 32);
     }
   } else if (hitType == HitTargetType::None) {
     bool hitSwarm = (swarmManager_ && swarmManager_->IsActive() && swarmManager_->IsRayHitting(nearPos, rayDir));
     if (!hitSwarm && rayDir.y < -0.01f && nearPos.y > 0.0f) {
       float tGround = -nearPos.y / rayDir.y;
-      if (tGround > 0.0f && tGround < 120.0f) {
+      if (tGround > 0.0f && tGround < kMaxGroundRayDistance) {
         Vector3 groundHitPos = Add(nearPos, Multiply(tGround, rayDir));
         groundHitPos.y += 0.05f;
         if (effectManager) effectManager->EmitPlayerHit(groundHitPos);
@@ -1020,7 +1025,8 @@ ShootingWaveManager::SwarmStepResult ShootingWaveManager::UpdateSwarmSimulation(
     }
   }
 
-  NotifyScoreEarned(swarmEvents.dronesKilledByPlayer * 5);
+  constexpr int kScoreDefeatDrone = 5;
+  NotifyScoreEarned(swarmEvents.dronesKilledByPlayer * kScoreDefeatDrone);
   res.groupBlastHits = swarmEvents.playerGroupBlastHits;
   res.directHits = swarmEvents.playerDirectHits;
   res.bossDefeated = swarmEvents.bossDefeated;

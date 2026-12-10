@@ -21,6 +21,26 @@
 
 namespace {
 constexpr float kHalfPI = std::numbers::pi_v<float> * 0.5f;
+
+// ビネット／ポストエフェクト演出定数
+constexpr float kVignetteClosedScale = 0.0f;
+constexpr float kVignetteClosedExponent = 5.0f;
+constexpr float kVignetteOpenScale = 16.0f;
+constexpr float kVignetteOpenExponent = 0.8f;
+constexpr float kDefaultSmoothingKernel = 31.0f;
+constexpr float kFallbackEyeHeight = 1.4f;
+
+// イントロまばたきタイムライン定数
+constexpr float kBlinkHalfOpenEnd = 0.35f;
+constexpr float kBlinkRecloseEnd = 0.55f;
+constexpr float kBlinkHalfOpenness = 0.45f;
+constexpr float kBlinkReclosedOpenness = 0.15f;
+
+// 高速移動・スウォーム注視演出定数
+constexpr float kRadialBlurMaxWidth = 0.04f;
+constexpr int kRadialBlurSamples = 12;
+constexpr float kShowcaseEaseInEnd = 0.30f;
+constexpr float kShowcaseHoldEnd = 0.70f;
 }
 
 // =========================================================================
@@ -133,29 +153,29 @@ bool ShootingTransitionDirector::IsIntroReadyGoActive() const {
 }
 
 void ShootingTransitionDirector::InitializeBlackout() {
-  vignetteScale_ = 0.0f;
-  vignetteExponent_ = 5.0f;
+  vignetteScale_ = kVignetteClosedScale;
+  vignetteExponent_ = kVignetteClosedExponent;
   PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeVignette);
   PostProcessManager::GetInstance()->SetVignetteParams(vignetteScale_, vignetteExponent_);
 }
 
 void ShootingTransitionDirector::BeginClearVignette() {
-  vignetteScale_ = 16.0f;
-  vignetteExponent_ = 0.8f;
+  vignetteScale_ = kVignetteOpenScale;
+  vignetteExponent_ = kVignetteOpenExponent;
   PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeVignette);
   PostProcessManager::GetInstance()->SetVignetteParams(vignetteScale_, vignetteExponent_);
 }
 
 void ShootingTransitionDirector::BeginReturnToTitleVignette() {
-  vignetteScale_ = 16.0f;
-  vignetteExponent_ = 0.8f;
+  vignetteScale_ = kVignetteOpenScale;
+  vignetteExponent_ = kVignetteOpenExponent;
   PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeVignette);
   PostProcessManager::GetInstance()->SetStrength(1.0f);
   PostProcessManager::GetInstance()->SetVignetteParams(vignetteScale_, vignetteExponent_);
 }
 
 void ShootingTransitionDirector::BeginRestartSmoothing() {
-  smoothingKernel_ = 31.0f;
+  smoothingKernel_ = kDefaultSmoothingKernel;
   PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeSmoothing);
   PostProcessManager::GetInstance()->SetSmoothingParams(static_cast<int>(smoothingKernel_));
 }
@@ -181,20 +201,20 @@ bool ShootingTransitionDirector::UpdateIntroConstruct(float& phaseTimer, StageRa
     if (phaseTimer < kBlinkDuration) {
       float t = phaseTimer / kBlinkDuration;
       float openness = 0.0f;
-      if (t < 0.35f) {
-        float p = t / 0.35f;
-        openness = 0.45f * std::sin(p * kHalfPI);
-      } else if (t < 0.55f) {
-        float p = (t - 0.35f) / 0.20f;
-        openness = 0.45f + (0.15f - 0.45f) * std::sin(p * kHalfPI);
+      if (t < kBlinkHalfOpenEnd) {
+        float p = t / kBlinkHalfOpenEnd;
+        openness = kBlinkHalfOpenness * std::sin(p * kHalfPI);
+      } else if (t < kBlinkRecloseEnd) {
+        float p = (t - kBlinkHalfOpenEnd) / (kBlinkRecloseEnd - kBlinkHalfOpenEnd);
+        openness = kBlinkHalfOpenness + (kBlinkReclosedOpenness - kBlinkHalfOpenness) * std::sin(p * kHalfPI);
       } else {
-        float p = (t - 0.55f) / 0.45f;
+        float p = (t - kBlinkRecloseEnd) / (1.0f - kBlinkRecloseEnd);
         float eased = 1.0f - (1.0f - p) * (1.0f - p);
-        openness = 0.15f + (1.0f - 0.15f) * eased;
+        openness = kBlinkReclosedOpenness + (1.0f - kBlinkReclosedOpenness) * eased;
       }
 
-      float scale = 16.0f * openness;
-      float exponent = 5.0f + (0.8f - 5.0f) * openness;
+      float scale = kVignetteOpenScale * openness;
+      float exponent = kVignetteClosedExponent + (kVignetteOpenExponent - kVignetteClosedExponent) * openness;
       PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeVignette);
       PostProcessManager::GetInstance()->SetVignetteParams(scale, exponent);
     } else {
@@ -260,12 +280,12 @@ bool ShootingTransitionDirector::UpdateIntroFastForward(float& phaseTimer, Stage
     float t = phaseTimer / kFastForwardDuration;
     float ease = t * t;
     railManager->SetProgress(ease * railManager->GetMaxProgress());
-    float eyeH = playerController ? playerController->GetEyeHeight() : 1.4f;
+    float eyeH = playerController ? playerController->GetEyeHeight() : kFallbackEyeHeight;
     camera->SetTranslate(railManager->GetCameraRailPosition(railManager->GetProgress(), eyeH));
 
     PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeRadialBlur);
-    float blurWidth = 0.04f * (1.0f - std::abs(t - 0.5f) * 2.0f);
-    PostProcessManager::GetInstance()->SetRadialBlurParams(0.5f, 0.5f, blurWidth, 12);
+    float blurWidth = kRadialBlurMaxWidth * (1.0f - std::abs(t - 0.5f) * 2.0f);
+    PostProcessManager::GetInstance()->SetRadialBlurParams(0.5f, 0.5f, blurWidth, kRadialBlurSamples);
   }
 
   camera->Update();
@@ -299,17 +319,17 @@ bool ShootingTransitionDirector::UpdateIntroSwarmShowcase(float& phaseTimer, Sta
   } else {
     float t = phaseTimer / kSwarmShowcaseDuration;
     float weight = 0.0f;
-    if (t < 0.30f) {
-      float p = t / 0.30f;
+    if (t < kShowcaseEaseInEnd) {
+      float p = t / kShowcaseEaseInEnd;
       weight = std::sin(p * kHalfPI);
-    } else if (t < 0.70f) {
+    } else if (t < kShowcaseHoldEnd) {
       weight = 1.0f;
     } else {
-      float p = (t - 0.70f) / 0.30f;
+      float p = (t - kShowcaseHoldEnd) / (1.0f - kShowcaseHoldEnd);
       weight = std::cos(p * kHalfPI);
     }
     railManager->SetProgress(railManager->GetMaxProgress() - introCameraStopOffset_);
-    float eyeH = playerController ? playerController->GetEyeHeight() : 1.4f;
+    float eyeH = playerController ? playerController->GetEyeHeight() : kFallbackEyeHeight;
     camera->SetTranslate(railManager->GetCameraRailPosition(railManager->GetProgress(), eyeH));
     camera->SetRotate({
         cameraBasePitch + weight * introCameraPitch_,

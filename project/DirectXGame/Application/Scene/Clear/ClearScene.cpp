@@ -26,8 +26,16 @@ using namespace MathGenerators;
 using namespace BlendMode;
 
 namespace {
+constexpr float kClientCenterX = static_cast<float>(Win32Window::kClientWidth) * 0.5f;
+constexpr float kClientCenterY = static_cast<float>(Win32Window::kClientHeight) * 0.5f;
+constexpr float kDefaultFovDegrees = 45.0f;
+constexpr float kVignetteClosedScale = 0.0f;
+constexpr float kVignetteClosedExponent = 5.0f;
+constexpr float kBaseClearTimeSeconds = 60.0f;
+constexpr float kMaxDisplayTimeSeconds = 99.99f;
+
 Vector2 WorldToScreen(const Vector3& worldPos, Camera* camera) {
-    if (!camera) return { 640.0f, 360.0f };
+    if (!camera) return { kClientCenterX, kClientCenterY };
     const Matrix4x4& matViewProj = camera->GetViewProjectionMatrix();
     float x = worldPos.x * matViewProj.m[0][0] + worldPos.y * matViewProj.m[1][0] + worldPos.z * matViewProj.m[2][0] + matViewProj.m[3][0];
     float y = worldPos.x * matViewProj.m[0][1] + worldPos.y * matViewProj.m[1][1] + worldPos.z * matViewProj.m[2][1] + matViewProj.m[3][1];
@@ -59,7 +67,7 @@ void ClearScene::Initialize()
     isCovering_ = false;
     coverYOffset_ = 0.0f;
     PostProcessManager::GetInstance()->SetMode(PostProcessManager::kModeVignette);
-    PostProcessManager::GetInstance()->SetVignetteParams(0.0f, 5.0f);
+    PostProcessManager::GetInstance()->SetVignetteParams(kVignetteClosedScale, kVignetteClosedExponent);
 
     // カメラ生成（タイトルシーンと同様の視点）
     camera_ = std::make_unique<Camera>();
@@ -68,7 +76,7 @@ void ClearScene::Initialize()
     gameCameraTranslate_ = { 0.0f, 1.5f, -1.5f };
     camera_->SetRotate(gameCameraRotate_);
     camera_->SetTranslate(gameCameraTranslate_);
-    camera_->SetFovY(45.0f * (std::numbers::pi_v<float> / 180.0f));
+    camera_->SetFovY(kDefaultFovDegrees * (std::numbers::pi_v<float> / 180.0f));
 
     debugCamera_.Initialize();
 
@@ -137,13 +145,13 @@ void ClearScene::Initialize()
     clearTextSprite_ = std::make_unique<Sprite>();
     clearTextSprite_->Initialize(clearTextPath_);
     clearTextSprite_->SetAnchorPoint({ 0.5f, 0.5f });
-    clearTextSprite_->SetTranslate({ 640.0f, 150.0f });
+    clearTextSprite_->SetTranslate({ kClientCenterX, 150.0f });
     clearTextSprite_->SetScale({ 420.0f, 105.0f });
 
     // 2. タイムテキスト & 経過時間数値スプライト（クリアテキスト中央の少し左下に配置）
-    float elapsedTime = 60.0f - GameSession::GetInstance().GetClearRemainingTime();
+    float elapsedTime = kBaseClearTimeSeconds - GameSession::GetInstance().GetClearRemainingTime();
     if (elapsedTime < 0.0f) elapsedTime = 0.0f;
-    if (elapsedTime > 99.99f) elapsedTime = 99.99f;
+    if (elapsedTime > kMaxDisplayTimeSeconds) elapsedTime = kMaxDisplayTimeSeconds;
 
     timeTextSprite_ = std::make_unique<Sprite>();
     timeTextSprite_->Initialize(timeTextPath_);
