@@ -153,7 +153,7 @@ public: // setter
   void SetOverrideTexturePath(const std::string &filePath) { overrideTexturePath_ = filePath; }
 
   // UVスケールの設定
-  void SetUvScale(const Vector2 &uvScale) { uvScale_ = uvScale; }
+  void SetUvScale(Vector2 uvScale) { uvScale_ = uvScale; }
 
   // 個別ディゾルブの設定
   void SetDissolveParams(int32_t enable, float threshold, float edgeRange, const Vector3 &edgeColor);

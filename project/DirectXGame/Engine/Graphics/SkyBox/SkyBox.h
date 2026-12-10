@@ -54,7 +54,7 @@ public:
     // 通常のキューブマップ用初期化
     void Initialize(const std::string& cubeMapPath = "skybox.dds");
     // タイリング用初期化
-    void InitializeTile(const std::string& texturePath = "tile.png", const Vector2& uvScale = { 20.0f, 20.0f });
+    void InitializeTile(const std::string& texturePath = "tile.png", Vector2 uvScale = { 20.0f, 20.0f });
 
 	// 全ビュー更新
     void Update();
@@ -75,7 +75,7 @@ public:
 
     // UVスケール（タイリング調整）
     const Vector2& GetUvScale() const { return uvScale_; }
-    void SetUvScale(const Vector2& uvScale) { uvScale_ = uvScale; }
+    void SetUvScale(Vector2 uvScale) { uvScale_ = uvScale; }
 
     // ゲッター・セッター
     const Vector3& GetScale() const { return scale_; }

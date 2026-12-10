@@ -35,7 +35,7 @@ void Skybox::Initialize(const std::string& cubeMapPath) {
 	SetCubeMap(cubeMapPath);
 }
 
-void Skybox::InitializeTile(const std::string& texturePath, const Vector2& uvScale) {
+void Skybox::InitializeTile(const std::string& texturePath, Vector2 uvScale) {
 	CreateVertexResource();
 	CreateIndexResource();
 	CreateTransformResource();

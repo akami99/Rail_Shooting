@@ -40,7 +40,7 @@ public:
     bool LoadLayoutConfig(const std::string& configPath = "Resources/Configs/ui_layout.json");
     bool SaveLayoutConfig(const std::string& configPath = "Resources/Configs/ui_layout.json") const;
     void Begin(DeathReason reason, float& outGameOverTimer);
-    UpdateResult Update(float phaseTimer, float& gameOverTimer, const Vector2& mousePos, bool isClick,
+    UpdateResult Update(float phaseTimer, float& gameOverTimer, Vector2 mousePos, bool isClick,
                         ShootingHUD* hud, ShootingPlayerController* playerController);
     void Draw();
 
@@ -52,7 +52,7 @@ public:
 #endif // USE_IMGUI
 
 private:
-    static bool IsPointInRect(const Vector2& point, const Vector2& center, const Vector2& size);
+    static bool IsPointInRect(Vector2 point, Vector2 center, Vector2 size);
 
     static constexpr float kGameOverBlinkDuration = 0.6f;
     static constexpr float kGameOverFadeOutDuration = 0.8f;

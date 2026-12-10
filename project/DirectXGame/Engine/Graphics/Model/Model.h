@@ -124,7 +124,7 @@ public: // メンバ関数
   void SetTextureFilePath(const std::string &filePath);
 
   // UVスケールの設定
-  void SetUvScale(const Vector2 &uvScale);
+  void SetUvScale(Vector2 uvScale);
 
 private: // メンバ関数
   // .objファイルの読み取り

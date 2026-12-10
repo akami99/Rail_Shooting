@@ -45,7 +45,7 @@ public:
     // 毎フレーム更新
     void TickInvincibleTimer(float deltaTime);
     void UpdateCoverAndWeapon(bool isDemoMode, bool demoIsCovering, Camera* camera, ShootingEffectManager* effectManager);
-    void UpdateCrosshair(const Vector2& mousePos, bool isAiming);
+    void UpdateCrosshair(Vector2 mousePos, bool isAiming);
     void FadeCrosshair(float remainAlpha);
     bool TryFire(bool isDemoMode, bool demoShootTriggered);
     void UpdateUI(const Camera& camera, float clientWidth, float clientHeight);

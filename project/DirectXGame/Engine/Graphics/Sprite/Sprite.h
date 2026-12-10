@@ -93,10 +93,10 @@ public: // メンバ関数
   // 生成＋初期設定をまとめたヘルパー
   static std::unique_ptr<Sprite> Create(
       const std::string& texturePath,
-      const Vector2& translate = { 0.0f, 0.0f },
-      const Vector2& scale = { -1.0f, -1.0f },
+      Vector2 translate = { 0.0f, 0.0f },
+      Vector2 scale = { -1.0f, -1.0f },
       const Vector4& color = { 1.0f, 1.0f, 1.0f, 1.0f },
-      const Vector2& anchorPoint = { 0.0f, 0.0f }) {
+      Vector2 anchorPoint = { 0.0f, 0.0f }) {
     auto sprite = std::make_unique<Sprite>();
     sprite->Initialize(texturePath);
     sprite->SetAnchorPoint(anchorPoint);
@@ -142,21 +142,21 @@ public: // メンバ関数
   // setter
 
   // 座標の設定
-  void SetTranslate(const Vector2 &translate) {
+  void SetTranslate(Vector2 translate) {
     if (translate_.x != translate.x || translate_.y != translate.y) {
       translate_ = translate;
       isDirty_ = true;
     }
   }
   // 回転の設定
-  void SetRotation(const float &rotation) {
+  void SetRotation(float rotation) {
     if (rotation_ != rotation) {
       rotation_ = rotation;
       isDirty_ = true;
     }
   }
   // スケールの設定
-  void SetScale(const Vector2 &scale) {
+  void SetScale(Vector2 scale) {
     if (scale_.x != scale.x || scale_.y != scale.y) {
       scale_ = scale;
       isDirty_ = true;
@@ -196,35 +196,35 @@ public: // メンバ関数
   // SRVインデックスを直接設定するためのセッター
   void SetTexture(uint32_t srvIndex);
   // アンカーポイントの設定
-  void SetAnchorPoint(const Vector2 &anchorPoint) {
+  void SetAnchorPoint(Vector2 anchorPoint) {
     if (anchorPoint_.x != anchorPoint.x || anchorPoint_.y != anchorPoint.y) {
       anchorPoint_ = anchorPoint;
       isDirty_ = true;
     }
   }
   // 左右フリップの設定
-  void SetFlipX(const bool &isFlipX) {
+  void SetFlipX(bool isFlipX) {
     if (isFlipX_ != isFlipX) {
       isFlipX_ = isFlipX;
       isDirty_ = true;
     }
   }
   // 上下フリップの設定
-  void SetFlipY(const bool &isFlipY) {
+  void SetFlipY(bool isFlipY) {
     if (isFlipY_ != isFlipY) {
       isFlipY_ = isFlipY;
       isDirty_ = true;
     }
   }
   // テクスチャ左上座標の設定
-  void SetTextureLeftTop(const Vector2 &textureLeftTop) {
+  void SetTextureLeftTop(Vector2 textureLeftTop) {
     if (textureLeftTop_.x != textureLeftTop.x || textureLeftTop_.y != textureLeftTop.y) {
       textureLeftTop_ = textureLeftTop;
       isDirty_ = true;
     }
   }
   // テクスチャ切り出しサイズの設定
-  void SetTextureSize(const Vector2 &textureSize) {
+  void SetTextureSize(Vector2 textureSize) {
     if (textureSize_.x != textureSize.x || textureSize_.y != textureSize.y) {
       textureSize_ = textureSize;
       isDirty_ = true;

@@ -181,7 +181,7 @@ Matrix4x4 Transpose(const Matrix4x4 &m);
 /// <param name="scalar">掛けるスカラー</param>
 /// <param name="vector">掛けるベクトル</param>
 /// <returns>ベクトルの積</returns>
-Vector3 Multiply(const float &scalar, const Vector3 &vector);
+Vector3 Multiply(float scalar, const Vector3 &vector);
 
 /// <summary>
 /// スカラーと4x4行列の積
@@ -189,7 +189,7 @@ Vector3 Multiply(const float &scalar, const Vector3 &vector);
 /// <param name="scalar">掛けるスカラー</param>
 /// <param name="matrix">掛ける4x4行列</param>
 /// <returns>4x4行列の積</returns>
-Matrix4x4 Multiply(const float &scalar,
+Matrix4x4 Multiply(float scalar,
                    const Matrix4x4 &matrix); // ここはMatrix4x4にしておきました
 
 // 変換
@@ -243,7 +243,7 @@ inline Vector3 operator-=(Vector3 &v1, const Vector3 &v2) {
   v1 = Subtract(v1, v2);
   return v1;
 }
-inline Vector3 operator*=(Vector3 &v, const float &s) {
+inline Vector3 operator*=(Vector3 &v, float s) {
   v = Multiply(s, v);
   return v;
 }

@@ -337,7 +337,7 @@ Matrix4x4 Transpose(const Matrix4x4 &m) {
 // スカラー倍
 
 // スカラーとベクトルの積
-Vector3 Multiply(const float &scalar, const Vector3 &vector) {
+Vector3 Multiply(float scalar, const Vector3 &vector) {
   Vector3 result = {};
   result.x = scalar * vector.x;
   result.y = scalar * vector.y;
@@ -346,7 +346,7 @@ Vector3 Multiply(const float &scalar, const Vector3 &vector) {
 }
 
 // スカラーと4x4行列の積
-Matrix4x4 Multiply(const float &scalar, const Matrix4x4 &matrix) {
+Matrix4x4 Multiply(float scalar, const Matrix4x4 &matrix) {
   Matrix4x4 result = {};
   for (int i = 0; i < 4; i++) {
     for (int j = 0; j < 4; j++) {

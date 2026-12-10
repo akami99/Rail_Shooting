@@ -26,7 +26,7 @@ public:
     void ResetLifeGauge(int playerHp, int maxPlayerHp);
 
     void UpdateScoreAndGuides(int score, bool isCovering);
-    void UpdateProgressBar(const Vector2& basePos, const Vector2& baseSize,
+    void UpdateProgressBar(Vector2 basePos, Vector2 baseSize,
                            float progress, float maxProgress,
                            const std::vector<float>& sectionProgresses,
                            const std::vector<bool>& sectionCleared,
@@ -67,8 +67,8 @@ public:
 #endif
 
 private:
-    void UpdateTimerInternal(float timeValue, const Vector2& basePos, const Vector2& bgSize,
-                             const Vector2& digitSize, float spacing, const Vector2& dotSize, bool showDecimals);
+    void UpdateTimerInternal(float timeValue, Vector2 basePos, Vector2 bgSize,
+                             Vector2 digitSize, float spacing, Vector2 dotSize, bool showDecimals);
 
 private:
     int lifeSegments_ = 3;

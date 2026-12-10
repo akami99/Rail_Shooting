@@ -141,10 +141,10 @@ Model* PlaneShape::GetOrBuildModel(const std::string& texPath) {
 }
 
 namespace {
-nlohmann::json ShapeVecToJson(const Vector2& v) { return nlohmann::json::array({ v.x, v.y }); }
+nlohmann::json ShapeVecToJson(Vector2 v) { return nlohmann::json::array({ v.x, v.y }); }
 nlohmann::json ShapeVecToJson(const Vector4& v) { return nlohmann::json::array({ v.x, v.y, v.z, v.w }); }
 
-Vector2 ShapeVec2FromJson(const nlohmann::json& j, const Vector2& def) {
+Vector2 ShapeVec2FromJson(const nlohmann::json& j, Vector2 def) {
     if (j.is_array() && j.size() >= 2) {
         return { j[0].get<float>(), j[1].get<float>() };
     }

@@ -125,7 +125,7 @@ void ShootingGameOverOverlay::Begin(DeathReason reason, float& outGameOverTimer)
 }
 
 ShootingGameOverOverlay::UpdateResult ShootingGameOverOverlay::Update(
-    float phaseTimer, float& gameOverTimer, const Vector2& mousePos, bool isClick,
+    float phaseTimer, float& gameOverTimer, Vector2 mousePos, bool isClick,
     ShootingHUD* hud, ShootingPlayerController* playerController) {
   UpdateResult result;
 
@@ -249,7 +249,7 @@ void ShootingGameOverOverlay::Draw() {
   }
 }
 
-bool ShootingGameOverOverlay::IsPointInRect(const Vector2& point, const Vector2& center, const Vector2& size) {
+bool ShootingGameOverOverlay::IsPointInRect(Vector2 point, Vector2 center, Vector2 size) {
   float halfW = size.x * 0.5f;
   float halfH = size.y * 0.5f;
   return (point.x >= center.x - halfW && point.x <= center.x + halfW &&

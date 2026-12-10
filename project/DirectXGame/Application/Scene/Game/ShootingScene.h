@@ -100,7 +100,7 @@ private:
     std::unique_ptr<ShootingGameOverOverlay> gameOverOverlay_;
 
     // 照準が攻撃対象に重なっているか判定
-    bool CheckCrosshairAiming(const Vector2& mousePos) const;
+    bool CheckCrosshairAiming(Vector2 mousePos) const;
 
     // オフスクリーン用分岐戦闘の際には記述する
 

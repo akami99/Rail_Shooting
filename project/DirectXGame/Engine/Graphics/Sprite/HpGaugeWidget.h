@@ -10,7 +10,7 @@
 /// </summary>
 class HpGaugeWidget {
 public:
-    void Initialize(const Vector2& frameScale = { 84.0f, 16.0f },
+    void Initialize(Vector2 frameScale = { 84.0f, 16.0f },
                     const Vector4& initialFillColor = { 1.0f, 0.85f, 0.1f, 1.0f }) {
         bgSprite_ = std::make_unique<Sprite>();
         bgSprite_->Initialize("white.png");
@@ -43,10 +43,10 @@ public:
     void SetVisible(bool visible) { isVisible_ = visible; }
     bool IsVisible() const { return isVisible_; }
 
-    void Update(const Vector2& centerPos,
+    void Update(Vector2 centerPos,
                 float barWidth,
                 float barHeight,
-                const Vector2& frameSize,
+                Vector2 frameSize,
                 float targetRatio,
                 const Vector4& fillColor,
                 float easingSpeed = 0.12f,
@@ -86,10 +86,10 @@ public:
         isVisible_ = true;
     }
 
-    void UpdateStandard(const Vector2& centerPos,
+    void UpdateStandard(Vector2 centerPos,
                         float barWidth,
                         float barHeight,
-                        const Vector2& frameSize,
+                        Vector2 frameSize,
                         float targetRatio,
                         float lowThreshold = 0.35f,
                         float easingSpeed = 0.12f,

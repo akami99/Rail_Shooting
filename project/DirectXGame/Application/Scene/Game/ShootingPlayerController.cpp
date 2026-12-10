@@ -431,7 +431,7 @@ void ShootingPlayerController::UpdateCoverAndWeapon(bool isDemoMode, bool demoIs
   coverYOffset_ += (targetOffset - coverYOffset_) * coverEasingSpeed_;
 }
 
-void ShootingPlayerController::UpdateCrosshair(const Vector2& mousePos, bool isAiming) {
+void ShootingPlayerController::UpdateCrosshair(Vector2 mousePos, bool isAiming) {
   if (!crosshair_) return;
   crosshair_->SetTranslate(mousePos);
   crosshair_->SetColor(isAiming ? crosshairSettings_.colorAim : crosshairSettings_.colorNoAim);

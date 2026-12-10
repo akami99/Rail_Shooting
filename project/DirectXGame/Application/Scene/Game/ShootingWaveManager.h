@@ -88,7 +88,7 @@ public:
                                           const Vector3& railTargetPos, const Vector3& camPos,
                                           int playerHp, int directDamage);
     void RemoveDeadProjectiles();
-    void ProcessPlayerShot(const Vector2& mousePos, float clientWidth, float clientHeight,
+    void ProcessPlayerShot(Vector2 mousePos, float clientWidth, float clientHeight,
                            Camera* camera, float railProgress, ShootingEffectManager* effectManager);
     bool UpdateAutoClearBossAttack(float deltaTime, Camera* camera, float& autoClearAttackTimer, Vector3& outTargetPos);
 

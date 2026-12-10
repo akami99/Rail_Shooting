@@ -81,11 +81,11 @@ public: // メンバ関数
     transform_.translate = translate;
   }
   // 垂直方向視野角の設定
-  void SetFovY(const float &fovY) { fovY_ = fovY; }
+  void SetFovY(float fovY) { fovY_ = fovY; }
   // アスペクト比の設定
-  void SetAspectRatio(const float &aspectRatio) { aspectRatio_ = aspectRatio; }
+  void SetAspectRatio(float aspectRatio) { aspectRatio_ = aspectRatio; }
   // ニアクリップ距離の設定
-  void SetNearClip_(const float &nearClip) { nearClip_ = nearClip; }
+  void SetNearClip_(float nearClip) { nearClip_ = nearClip; }
   // ファークリップ距離の設定
-  void SetFarClip(const float &farClip) { farClip_ = farClip; }
+  void SetFarClip(float farClip) { farClip_ = farClip; }
 };

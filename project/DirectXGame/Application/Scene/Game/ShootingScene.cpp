@@ -1398,7 +1398,7 @@ void ShootingScene::UpdateRailMovement() {
   }
 }
 
-bool ShootingScene::CheckCrosshairAiming(const Vector2& mPos) const {
+bool ShootingScene::CheckCrosshairAiming(Vector2 mPos) const {
   if (!playerController_ || playerController_->IsCovering() || !playerController_->HasCurrentWeaponAmmo() || !waveManager_) {
     return false;
   }

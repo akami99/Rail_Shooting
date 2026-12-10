@@ -355,7 +355,7 @@ void ShootingHUD::UpdateScoreAndGuides(int score, bool isCovering) {
   if (controlSprite_) controlSprite_->Update();
 }
 
-void ShootingHUD::UpdateProgressBar(const Vector2& basePos, const Vector2& baseSize,
+void ShootingHUD::UpdateProgressBar(Vector2 basePos, Vector2 baseSize,
                                     float progress, float maxProgress,
                                     const std::vector<float>& sectionProgresses,
                                     const std::vector<bool>& sectionCleared,
@@ -450,8 +450,8 @@ void ShootingHUD::UpdateGameOverTimer(float gameOverTimer) {
   UpdateTimerInternal(gameOverTimer, gameOverTimerPos_, gameOverTimerBgSize_, gameOverTimerDigitSize_, gameOverTimerDigitSpacing_, gameOverTimerDotSize_, false);
 }
 
-void ShootingHUD::UpdateTimerInternal(float timeValue, const Vector2& basePos, const Vector2& bgSize,
-                                      const Vector2& digitSize, float spacing, const Vector2& dotSize, bool showDecimals) {
+void ShootingHUD::UpdateTimerInternal(float timeValue, Vector2 basePos, Vector2 bgSize,
+                                      Vector2 digitSize, float spacing, Vector2 dotSize, bool showDecimals) {
   if (!timerBg_) return;
 
   timerBg_->SetTranslate(basePos);

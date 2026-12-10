@@ -24,11 +24,11 @@ using json = nlohmann::json;
 
 namespace {
 
-json ToJson(const Vector2& v) { return json::array({ v.x, v.y }); }
+json ToJson(Vector2 v) { return json::array({ v.x, v.y }); }
 json ToJson(const Vector3& v) { return json::array({ v.x, v.y, v.z }); }
 json ToJson(const Vector4& v) { return json::array({ v.x, v.y, v.z, v.w }); }
 
-std::string FmtVec2(const Vector2& v) {
+std::string FmtVec2(Vector2 v) {
 	std::ostringstream oss;
 	oss << std::fixed << std::setprecision(3) << "{" << v.x << "f, " << v.y << "f}";
 	return oss.str();

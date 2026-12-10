@@ -856,7 +856,7 @@ void ShootingWaveManager::RemoveDeadProjectiles() {
 }
 
 void ShootingWaveManager::ProcessPlayerShot(
-    const Vector2& mousePos, float clientWidth, float clientHeight,
+    Vector2 mousePos, float clientWidth, float clientHeight,
     Camera* camera, float railProgress, ShootingEffectManager* effectManager) {
   if (!camera) return;
 

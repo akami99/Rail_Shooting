@@ -670,7 +670,7 @@ void Model::SetTextureFilePath(const std::string &filePath) {
   TextureManager::GetInstance()->LoadTexture(filePath);
 }
 
-void Model::SetUvScale(const Vector2 &uvScale) {
+void Model::SetUvScale(Vector2 uvScale) {
     if (materialData_ == nullptr) {
         Logger::Log("ERROR: Material data is not initialized.");
         return;

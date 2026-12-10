@@ -35,7 +35,7 @@ inline bool SaveToFile(const std::string& filePath, const nlohmann::json& root, 
     return file.good();
 }
 
-inline Vector2 ReadVec2(const nlohmann::json& obj, const char* key, const Vector2& fallback) {
+inline Vector2 ReadVec2(const nlohmann::json& obj, const char* key, Vector2 fallback) {
     if (!obj.contains(key) || !obj[key].is_array() || obj[key].size() < 2) {
         return fallback;
     }
@@ -68,7 +68,7 @@ inline Vector4 ReadVec4(const nlohmann::json& obj, const char* key, const Vector
     };
 }
 
-inline nlohmann::json ToJson(const Vector2& v) {
+inline nlohmann::json ToJson(Vector2 v) {
     return nlohmann::json::array({ v.x, v.y });
 }
 

@@ -781,7 +781,7 @@ void ParticleManager::Draw(BlendMode::BlendState blendMode) {
 }
 
 namespace {
-Vector2 FromJsonVec2(const nlohmann::json& j, const Vector2& fallback = { 0.0f, 0.0f }) {
+Vector2 FromJsonVec2(const nlohmann::json& j, Vector2 fallback = { 0.0f, 0.0f }) {
 	if (j.is_array() && j.size() >= 2) {
 		return { j[0].get<float>(), j[1].get<float>() };
 	}
